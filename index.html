@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SkyNet Play · Televisión, radio y cine gratis</title>
+<meta name="description" content="SkyNet Play: canales en vivo, emisoras de radio y cine clásico gratis en español. Un servicio de SkyNet Genesis.">
+<meta name="theme-color" content="#07080B">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<style>
+:root{--bg:#07080B;--sup:#12141A;--sup2:#1B1E26;--rojo:#D7263D;--rojo2:#FF4D5E;--txt:#E8E8EC;--suave:#9A9DA8;--borde:#262A35}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Public Sans',system-ui,sans-serif}
+header{position:sticky;top:0;z-index:20;background:rgba(7,8,11,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--borde)}
+.barra{display:flex;align-items:center;gap:14px;padding:12px 18px;flex-wrap:wrap}
+.marca{display:flex;align-items:center;gap:10px;font-family:'Barlow Condensed',sans-serif;font-size:28px;letter-spacing:2px;font-weight:700}
+.marca b{color:var(--rojo2)}
+.buscar{flex:1;min-width:160px;max-width:360px;margin-left:auto}
+.buscar input{width:100%;padding:10px 14px;border-radius:24px;border:1px solid var(--borde);background:var(--sup);color:var(--txt);font:inherit}
+nav{display:flex;gap:8px;padding:0 18px 12px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;border:1px solid var(--borde);background:var(--sup);color:var(--txt);padding:8px 16px;border-radius:20px;font:600 14px 'Public Sans',sans-serif;cursor:pointer}
+nav button.activo{background:var(--rojo);border-color:var(--rojo);color:#fff}
+main{padding:18px}
+h2{font-family:'Barlow Condensed',sans-serif;font-size:26px;letter-spacing:1px;margin:8px 0 14px}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.tarjeta{background:var(--sup);border:1px solid var(--borde);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s}
+.tarjeta:hover{transform:scale(1.04);border-color:var(--rojo)}
+.tarjeta .img{aspect-ratio:16/10;background:#fff center/70% no-repeat;display:flex;align-items:center;justify-content:center;color:#333;font:700 20px 'Barlow Condensed',sans-serif;text-align:center;padding:6px}
+.tarjeta.radio .img{background-color:#1B1E26;color:var(--txt)}
+.tarjeta.peli .img{aspect-ratio:2/3;background-size:cover;background-color:#1B1E26;color:var(--txt)}
+.tarjeta .info{padding:9px 11px}
+.tarjeta .nom{font-weight:600;font-size:14px;line-height:1.25}
+.tarjeta .ahora{font-size:12px;color:var(--suave);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vacio{color:var(--suave);padding:30px 0}
+#visor{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:50;display:none;flex-direction:column}
+#visor.abierto{display:flex}
+#visor .top{display:flex;align-items:center;gap:12px;padding:12px 16px}
+#visor .top h3{margin:0;font:700 22px 'Barlow Condensed',sans-serif;flex:1}
+#visor .top button{background:var(--rojo);border:0;color:#fff;font:600 15px 'Public Sans';padding:9px 18px;border-radius:20px;cursor:pointer}
+#visor .medio{flex:1;display:flex;align-items:center;justify-content:center;padding:0 10px 10px}
+#visor video{width:100%;max-height:100%;background:#000;border-radius:8px}
+#visor .radioimg{text-align:center}
+#visor .radioimg img{width:160px;height:160px;object-fit:contain;background:#fff;border-radius:16px;margin-bottom:14px}
+#estado{color:var(--suave);text-align:center;padding:0 16px 14px;font-size:14px;min-height:20px}
+#prog{color:var(--suave);padding:0 16px;font-size:14px}
+footer{border-top:1px solid var(--borde);color:var(--suave);font-size:13px;text-align:center;padding:22px 16px 30px;line-height:1.6}
+footer a{color:var(--rojo2)}
+</style>
+</head>
+<body>
+<header>
+ <div class="barra">
+  <div class="marca">
+   <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF4D5E"/><stop offset="1" stop-color="#D7263D"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#g)"/><path d="M25 20 L46 32 L25 44 Z" fill="#fff"/></svg>
+   SKYNET <b>PLAY</b>
+  </div>
+  <div class="buscar"><input id="q" type="search" placeholder="Buscar canal, emisora o película…"></div>
+ </div>
+ <nav id="menu"></nav>
+</header>
+<main id="contenido"></main>
+<footer>
+ SkyNet Play reúne señales gratuitas y públicas de televisión y radio, y películas de dominio público de Internet Archive.<br>
+ Un servicio de <b>SkyNet Genesis</b> · <a href="mailto:contacto@skynetgenesis.com">contacto@skynetgenesis.com</a> · WhatsApp <a href="https://wa.me/573044375758">304 437 5758</a>
+</footer>
+
+<div id="visor" role="dialog" aria-modal="true">
+ <div class="top"><h3 id="vtitulo"></h3><button id="cerrar">Cerrar ✕</button></div>
+ <div id="prog"></div>
+ <div class="medio" id="vmedio"></div>
+ <div id="estado"></div>
+</div>
+
+<script>
+const SECCIONES=['Todo','Películas','Series','Entretenimiento','Niños','Retro 70-80-90','Comedia','Documentales','Radio','Cine clásico'];
+let CANALES=[],RADIOS=[],PELIS=[],GUIA={},seccion='Todo',hls=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function menu(){ $('#menu').innerHTML=SECCIONES.map(s=>`<button class="${s===seccion?'activo':''}" data-s="${s}">${s}</button>`).join('');
+ document.querySelectorAll('#menu button').forEach(b=>b.onclick=()=>{seccion=b.dataset.s;menu();pintar();if(seccion==='Cine clásico')cargarPelis();scrollTo(0,0);});}
+
+function ahora(id){const p=GUIA[id];if(!p)return '';const t=Date.now();const x=p.find(e=>e.a<=t&&e.b>t);return x?x.t:'';}
+
+function tarjetaCanal(c,i){const a=ahora(c.id);return `<div class="tarjeta" data-tipo="tv" data-i="${i}"><div class="img" style="background-image:url('${esc(c.l)}')">${c.l?'':esc(c.n)}</div><div class="info"><div class="nom">${esc(c.n)}</div>${a?`<div class="ahora">▶ ${esc(a)}</div>`:''}</div></div>`;}
+function tarjetaRadio(r,i){return `<div class="tarjeta radio" data-tipo="radio" data-i="${i}"><div class="img" style="${r.f?`background-color:#fff;background-image:url('${esc(r.f)}')`:''}">${r.f?'':'📻'}</div><div class="info"><div class="nom">${esc(r.n)}</div></div></div>`;}
+function tarjetaPeli(p,i){return `<div class="tarjeta peli" data-tipo="peli" data-i="${i}"><div class="img" style="background-image:url('https://archive.org/services/img/${esc(p.id)}')"></div><div class="info"><div class="nom">${esc(p.t)}</div><div class="ahora">${esc(p.y||'')}</div></div></div>`;}
+
+function pintar(){
+ const q=$('#q').value.trim().toLowerCase();const f=x=>!q||x.toLowerCase().includes(q);
+ let html='';
+ const bloque=(titulo,items)=>{if(items.length)html+=`<h2>${titulo}</h2><div class="rejilla">${items.join('')}</div>`;};
+ if(seccion==='Radio'||(seccion==='Todo'&&q)) bloque('Emisoras de radio',RADIOS.map((r,i)=>f(r.n)?tarjetaRadio(r,i):'').filter(Boolean));
+ if(seccion==='Cine clásico'||(seccion==='Todo'&&q)) bloque('Cine clásico (dominio público)',PELIS.map((p,i)=>f(p.t)?tarjetaPeli(p,i):'').filter(Boolean));
+ if(seccion!=='Radio'&&seccion!=='Cine clásico'){
+  const grupos=seccion==='Todo'?SECCIONES.slice(1,8):[seccion];
+  for(const g of grupos) bloque(g,CANALES.map((c,i)=>c.g===g&&f(c.n)?tarjetaCanal(c,i):'').filter(Boolean));
+  if(seccion==='Todo'&&!q) bloque('Emisoras de radio',RADIOS.slice(0,12).map(tarjetaRadio));
+ }
+ if(seccion==='Cine clásico'&&!PELIS.length) html='<p class="vacio">Cargando películas…</p>';
+ $('#contenido').innerHTML=html||'<p class="vacio">No hay resultados.</p>';
+}
+
+document.addEventListener('click',e=>{const t=e.target.closest('.tarjeta');if(!t)return;const i=+t.dataset.i;
+ if(t.dataset.tipo==='tv')abrir(CANALES[i].n,CANALES[i].u,'video',CANALES[i]);
+ else if(t.dataset.tipo==='radio')abrir(RADIOS[i].n,RADIOS[i].u,'audio',RADIOS[i]);
+ else abrirPeli(PELIS[i]);});
+
+function estado(m){$('#estado').textContent=m;}
+function abrir(titulo,url,tipo,obj){
+ cerrar(true);$('#vtitulo').textContent=titulo;$('#visor').classList.add('abierto');
+ const a=obj&&obj.id?ahora(obj.id):'';$('#prog').textContent=a?'Ahora: '+a:'';
+ const m=$('#vmedio');
+ if(tipo==='audio'){m.innerHTML=`<div class="radioimg">${obj.f?`<img src="${esc(obj.f)}" alt="">`:'<div style="font-size:90px">📻</div>'}<br><audio id="med" controls autoplay style="width:300px"></audio></div>`;}
+ else m.innerHTML='<video id="med" controls autoplay playsinline></video>';
+ const el=$('#med');estado('Conectando…');
+ el.onplaying=()=>estado('');el.onerror=()=>estado('Esta señal no está disponible en este momento. Pruebe otra.');
+ const esHls=/\.m3u8|mdstrm|jmp2\.uk/i.test(url);
+ if(esHls&&window.Hls&&Hls.isSupported()){hls=new Hls({maxBufferLength:30});hls.loadSource(url);hls.attachMedia(el);
+  hls.on(Hls.Events.ERROR,(ev,d)=>{if(d.fatal){if(d.type==='mediaError'){hls.recoverMediaError();}else estado('Esta señal no está disponible en este momento. Pruebe otra.');}});}
+ else el.src=url;
+ el.play&&el.play().catch(()=>{});
+}
+async function abrirPeli(p){
+ abrir(p.t,'','video');estado('Buscando la película…');
+ try{const md=await (await fetch('https://archive.org/metadata/'+encodeURIComponent(p.id))).json();
+  const fs=md.files.filter(x=>/\.mp4$/i.test(x.name)).sort((a,b)=>(+b.size||0)-(+a.size||0));
+  const pref=fs.find(x=>/512kb|h\.264/i.test(x.name+x.format))||fs[0];
+  if(!pref)return estado('Esta película no tiene un formato compatible.');
+  const el=$('#med');el.src='https://archive.org/download/'+p.id+'/'+encodeURIComponent(pref.name).replace(/%2F/g,'/');el.play().catch(()=>{});
+ }catch(e){estado('No se pudo cargar la película.');}
+}
+function cerrar(sil){if(hls){hls.destroy();hls=null;}const m=$('#med');if(m){m.pause();m.removeAttribute('src');m.load&&m.load();}
+ $('#vmedio').innerHTML='';if(!sil)$('#visor').classList.remove('abierto');}
+$('#cerrar').onclick=()=>cerrar();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrar();});
+$('#q').oninput=pintar;
+
+const RADIO_RE=/caracol radio|olímpica|olimpica|radioacktiva|^mix|la mega|los40|w ?radio|bésame|besame|blu radio|tropicana|el sol|radio nacional|la fm|candela|vibra|radiónica|radionica|javeriana|cariñosa|oxígeno|oxigeno|santa marta|rumba|la kalle|univalle|salsa|vallenato|cristian|clásic|clasic|romántic|romantic|baladas|tropical/i;
+async function cargarRadios(){
+ for(const srv of ['de1','de2','fi1','nl1']){
+  try{const j=await (await fetch(`https://${srv}.api.radio-browser.info/json/stations/search?countrycode=CO&hidebroken=true&order=clickcount&reverse=true&limit=500`)).json();
+   const vistos=new Set();
+   RADIOS=j.filter(s=>s.url_resolved&&s.url_resolved.startsWith('https')&&RADIO_RE.test(s.name)).filter(s=>{const k=s.url_resolved;if(vistos.has(k))return false;vistos.add(k);return true;})
+    .slice(0,90).map(s=>({n:s.name.trim().replace(/\s+-\s+.*$/,'').slice(0,60),u:s.url_resolved,f:s.favicon&&s.favicon.startsWith('https')?s.favicon:''}));
+   pintar();return;}catch(e){}
+ }
+}
+async function cargarPelis(){
+ if(PELIS.length)return;
+ const q='collection:(feature_films) AND mediatype:(movies) AND language:(spa OR Spanish OR español)';
+ const url='https://archive.org/advancedsearch.php?q='+encodeURIComponent(q)+'&fl[]=identifier&fl[]=title&fl[]=year&sort[]=downloads+desc&rows=120&output=json';
+ try{const j=await (await fetch(url)).json();PELIS=j.response.docs.map(d=>({id:d.identifier,t:Array.isArray(d.title)?d.title[0]:d.title,y:d.year}));}catch(e){}
+ if(!PELIS.length){$('#contenido').innerHTML='<p class="vacio">No se pudo cargar el cine clásico. Intente más tarde.</p>';return;}
+ pintar();
+}
+async function cargarGuia(){
+ for(const u of ['https://i.mjh.nz/PlutoTV/mx.xml','https://i.mjh.nz/PlutoTV/es.xml']){
+  try{const txt=await (await fetch(u)).text();const ids=new Set(CANALES.map(c=>c.id));
+   const re=/<programme start="(\d{14}) ([+-]\d{4})" stop="(\d{14}) ([+-]\d{4})" channel="([^"]+)"[^>]*>\s*<title[^>]*>([^<]*)<\/title>/g;let m;
+   const pd=(s,z)=>Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8),+s.slice(8,10),+s.slice(10,12),+s.slice(12,14))-((z[0]==='-'?-1:1)*(+z.slice(1,3)*60+ +z.slice(3,5))*60000);
+   const lim=Date.now()+6*3600e3;
+   while((m=re.exec(txt))){if(!ids.has(m[5]))continue;const a=pd(m[1],m[2]),b=pd(m[3],m[4]);if(b<Date.now()||a>lim)continue;
+    (GUIA[m[5]]=GUIA[m[5]]||[]).push({a,b,t:m[6].replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'")});}
+   pintar();}catch(e){}
+ }
+}
+(async()=>{menu();$('#contenido').innerHTML='<p class="vacio">Cargando canales…</p>';
+ try{CANALES=await (await fetch('canales.json')).json();}catch(e){}
+ pintar();cargarRadios();cargarGuia();setInterval(pintar,120000);})();
+</script>
+</body>
+</html>
