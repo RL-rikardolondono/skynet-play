@@ -158,7 +158,7 @@ async function cargarPelis(){
  pintar();
 }
 async function cargarGuia(){
- for(const u of ['https://i.mjh.nz/PlutoTV/mx.xml','https://i.mjh.nz/PlutoTV/es.xml']){
+ for(const u of ['https://i.mjh.nz/PlutoTV/mx.xml','https://i.mjh.nz/PlutoTV/es.xml','https://i.mjh.nz/PlutoTV/us.xml']){
   try{const txt=await (await fetch(u)).text();const ids=new Set(CANALES.map(c=>c.id));
    const re=/<programme start="(\d{14}) ([+-]\d{4})" stop="(\d{14}) ([+-]\d{4})" channel="([^"]+)"[^>]*>\s*<title[^>]*>([^<]*)<\/title>/g;let m;
    const pd=(s,z)=>Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8),+s.slice(8,10),+s.slice(10,12),+s.slice(12,14))-((z[0]==='-'?-1:1)*(+z.slice(1,3)*60+ +z.slice(3,5))*60000);
