@@ -27,6 +27,7 @@ function trad(e) {
   if (/already exists|USER_ALREADY_EXISTS|already registered/i.test(m)) return 'Ya existe una cuenta con ese correo. Ingrese con su contraseña.';
   if (/password.*(short|least)|PASSWORD_TOO_SHORT/i.test(m)) return 'La contraseña debe tener al menos 8 caracteres.';
   if (/invalid email|INVALID_EMAIL/i.test(m)) return 'Revise el correo: no parece válido.';
+  if (/not verified|EMAIL_NOT_VERIFIED/i.test(m)) return 'Su correo aún no está confirmado. Revise su bandeja de entrada.';
   if (/too many|rate/i.test(m)) return 'Demasiados intentos. Espere un minuto y vuelva a intentar.';
   if (/network|fetch/i.test(m)) return 'No hay conexión con el servidor. Revise su internet.';
   if (/token|expired/i.test(m)) return 'El enlace ya venció. Pida uno nuevo.';
@@ -61,11 +62,37 @@ function pantallaIngreso(correo) {
     e.preventDefault(); err(''); const b = e.target.querySelector('button[type=submit]'); ocupado(b, 'Ingresando…');
     try {
       const r = await N.auth.signIn.email({ email: $('#aCorreo').value.trim().toLowerCase(), password: $('#aClave').value });
-      if (r && r.error) { err(trad(r.error)); ocupado(b); return; }
+      if (r && r.error) { if (noVerificado(r.error)) { pantallaConfirmar($('#aCorreo').value.trim().toLowerCase(), true); return; } err(trad(r.error)); ocupado(b); return; }
       await entrar();
-    } catch (x) { err(trad(x)); ocupado(b); }
+    } catch (x) { if (noVerificado(x)) { pantallaConfirmar($('#aCorreo').value.trim().toLowerCase(), true); return; } err(trad(x)); ocupado(b); }
   };
   setTimeout(() => (correo ? $('#aClave') : $('#aCorreo')).focus(), 50);
+}
+
+const VOLVER = 'https://play.skynetgenesis.com/?verificado=1';
+const noVerificado = e => /not verified|EMAIL_NOT_VERIFIED|verif/i.test(String((e && (e.message || e.code)) || e || ''));
+const DESECHABLES = 'mailinator.com yopmail.com yopmail.fr yopmail.net guerrillamail.com guerrillamail.net guerrillamail.org sharklasers.com grr.la 10minutemail.com 10minutemail.net temp-mail.org tempmail.com tempmail.net tempmail.dev temp-mail.io tempmailo.com tmpmail.org tmpmail.net emailondeck.com getnada.com nada.email dispostable.com trashmail.com trashmail.de mailnesia.com maildrop.cc mintemail.com throwawaymail.com fakeinbox.com mohmal.com mailcatch.com mytemp.email tempinbox.com moakt.com emailfake.com fakemail.net spamgourmet.com mailpoof.com burnermail.io inboxkitten.com tempr.email discard.email mail.tm mail.gw tempmailaddress.com 33mail.com anonaddy.me linshiyouxiang.net minuteinbox.com luxusmail.org emltmp.com cuvox.de armyspy.com dayrep.com einrot.com fleckens.hu gustr.com jourrapide.com rhyta.com superrito.com teleworm.us byom.de spambox.us spam4.me tempail.com 1secmail.com 1secmail.net 1secmail.org esiix.com wwjmp.com xojxe.com yoggm.com txcct.com kzccv.com qiott.com zwoho.com'.split(' ');
+function correoNoValido(c) {
+  const d = (c.split('@')[1] || '').toLowerCase();
+  if (!d) return 'Revise el correo: no parece válido.';
+  if (c.split('@')[0].includes('+')) return 'Use su correo normal, sin el signo +.';
+  if (DESECHABLES.includes(d) || /temp|trash|throwaway|disposable|10min|fakemail|spam/i.test(d)) return 'Ese tipo de correo temporal no se acepta. Use su correo personal (Gmail, Outlook, Yahoo…).';
+  return '';
+}
+function pantallaConfirmar(correo, desdeIngreso) {
+  marco(`<h1>📩 Confirme su correo</h1><p class="asub">${desdeIngreso ? 'Su cuenta todavía no está confirmada.' : '¡Ya casi! Su cuenta fue creada.'} Le enviamos un enlace a <b>${esc(correo)}</b>.</p>
+  <p class="anota">Abra ese correo y toque <b>«Verify email»</b> (o «Verificar»). Volverá aquí con la cuenta activa y sus <b>7 días de Plus gratis</b>. Si no lo ve, revise <b>Spam</b> o <b>Promociones</b>.</p>
+  <p class="aerr" hidden></p>
+  <button class="abtn" id="aYa">Ya confirmé, ingresar</button>
+  <div class="anuevo"><button class="alink fuerte" id="aReenv">Reenviar el correo</button> · <button class="alink" id="aOtro">Usar otro correo</button></div>`);
+  $('#aYa').onclick = () => pantallaIngreso(correo);
+  $('#aOtro').onclick = () => pantallaRegistro('');
+  $('#aReenv').onclick = async e => {
+    const b = e.target; b.disabled = true; b.textContent = 'Enviando…';
+    try { const f = N.auth.sendVerificationEmail; const r = await f({ email: correo, callbackURL: VOLVER }); if (r && r.error) throw r.error; b.textContent = 'Enviado ✓'; }
+    catch (x) { err(trad(x)); b.disabled = false; b.textContent = 'Reenviar el correo'; }
+  };
+  if (desdeIngreso) { try { N.auth.sendVerificationEmail({ email: correo, callbackURL: VOLVER }); } catch (e) {} }
 }
 
 function pantallaRegistro(correo) {
@@ -87,10 +114,14 @@ function pantallaRegistro(correo) {
     const b = e.target.querySelector('button[type=submit]'); ocupado(b, 'Creando su cuenta…');
     const nombre = $('#aNom').value.trim();
     try {
-      const r = await N.auth.signUp.email({ name: nombre, email: $('#aCorreo').value.trim().toLowerCase(), password: $('#aClave').value });
+      const correo = $('#aCorreo').value.trim().toLowerCase();
+      const mal = correoNoValido(correo); if (mal) { err(mal); ocupado(b); return; }
+      try { localStorage.setItem('sp_pend', JSON.stringify({ correo, nombre, terminos: TERMINOS + ' ' + new Date().toISOString() })); } catch (e) {}
+      const r = await N.auth.signUp.email({ name: nombre, email: correo, password: $('#aClave').value, callbackURL: VOLVER });
       if (r && r.error) { err(trad(r.error)); ocupado(b); return; }
-      await entrar(nombre, TERMINOS + ' ' + new Date().toISOString());
-      aviso('¡Bienvenido a SkyNet Play! Tiene 7 días de Plus gratis');
+      const s = await N.auth.getSession();
+      if (s && s.data && s.data.user && s.data.user.emailVerified) { await entrar(); aviso('¡Bienvenido a SkyNet Play! Tiene 7 días de Plus gratis'); }
+      else pantallaConfirmar(correo);
     } catch (x) { err(trad(x)); ocupado(b); }
   };
   setTimeout(() => $('#aNom').focus(), 50);
@@ -153,7 +184,10 @@ async function entrar(nombre, terminos) {
   const s = await N.auth.getSession(); const u = s && s.data && s.data.user;
   if (!u) { pantallaIngreso(); return; }
   UID = u.id;
+  let nuevo = false;
+  if (!nombre) { try { const p = JSON.parse(localStorage.getItem('sp_pend') || 'null'); if (p && p.correo === String(u.email || '').toLowerCase()) { nombre = p.nombre; terminos = p.terminos; nuevo = true; } } catch (e) {} }
   CU = await miCuenta(nombre, terminos); CU.uid = UID;
+  if (nuevo) { try { localStorage.removeItem('sp_pend'); } catch (e) {} setTimeout(() => aviso('¡Cuenta confirmada! Bienvenido a SkyNet Play: tiene 7 días de Plus gratis'), 600); }
   try { localStorage.setItem('sp_ses', '1'); } catch (e) {}
   if (CU.estado === 'bloqueada') { pantallaBloqueada(); return; }
   await cargarPerfiles();
