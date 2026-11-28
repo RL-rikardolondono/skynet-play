@@ -349,12 +349,12 @@ const PROG={get(){try{return JSON.parse(localStorage.getItem('sp_ep')||'{}')}cat
 function prog(i){return PROG.get()[SERIES[i].t]||{t:0,k:0,vis:[]};}
 const caps=tp=>tp.p||Array.from({length:tp.c},(_,k)=>k);
 const miniatura=v=>`https://i.ytimg.com/vi/${v}/hqdefault.jpg`;
-function tarjetaSerie(s,i){const n=s.temps.reduce((a,t)=>a+caps(t).length,0);return `<div class="tarjeta serie" data-tipo="serie" data-i="${i}"><div class="img" style="background-image:url('${miniatura(s.v)}')"><span class="tag">${s.temps.length>1?s.temps.length+' TEMPORADAS':n+' CAP.'}</span><span class="stit">${esc(s.t)}</span></div><div class="nom">${esc(s.t)}</div><div class="det">${esc(s.o)}</div></div>`;}
+function tarjetaSerie(s,i){const n=s.temps.reduce((a,t)=>a+caps(t).length,0),K=s.g==='Conciertos';return `<div class="tarjeta serie" data-tipo="serie" data-i="${i}"><div class="img" style="background-image:url('${miniatura(s.v)}')"><span class="tag">${s.temps.length>1?s.temps.length+(K?' LISTAS':' TEMPORADAS'):n+(K?' VIDEOS':' CAP.')}</span><span class="stit">${esc(s.t)}</span></div><div class="nom">${esc(s.t)}</div><div class="det">${esc(s.o)}</div></div>`;}
 function seriesDe(g){return SERIES.map((s,i)=>s.g===g?tarjetaSerie(s,i):'').filter(Boolean);}
 function seguirSeries(){const P=PROG.get();return SERIES.map((s,i)=>P[s.t]?[P[s.t].ts||0,i]:null).filter(Boolean).sort((a,b)=>b[0]-a[0]).slice(0,10).map(([_,i])=>{const s=SERIES[i],p=prog(i);return `<div class="tarjeta serie" data-tipo="seguir" data-i="${i}"><div class="img" style="background-image:url('${miniatura(s.v)}')"><span class="tag">CAP. ${p.k+1}</span><span class="stit">${esc(s.t)}</span></div><div class="nom">${esc(s.t)}</div><div class="det">${esc(s.temps[p.t].n)} · capítulo ${p.k+1}</div></div>`;});}
 let fichaI=-1,fichaT=0;
 function abrirFicha(i){fichaI=i;const s=SERIES[i],p=prog(i);fichaT=p.t||0;$('#fban').style.backgroundImage=`url('https://i.ytimg.com/vi/${s.v}/maxresdefault.jpg'),url('${miniatura(s.v)}')`;
- $('#ftit').textContent=s.t;const n=s.temps.reduce((a,t)=>a+caps(t).length,0);$('#fmeta').textContent=`${s.g} · ${s.temps.length>1?s.temps.length+' temporadas · ':''}${n} capítulos · ${s.o}`;
+ $('#ftit').textContent=s.t;const n=s.temps.reduce((a,t)=>a+caps(t).length,0);$('#fmeta').textContent=`${s.g} · ${s.temps.length>1?s.temps.length+(s.g==='Conciertos'?' listas · ':' temporadas · '):''}${n} ${s.g==='Conciertos'?'presentaciones':'capítulos'} · ${s.o}`;
  $('#fver').innerHTML=PROG.get()[s.t]?`▶&nbsp; Seguir: capítulo ${p.k+1}`:'▶&nbsp; Ver capítulo 1';$('#fver').onclick=()=>abrirEpisodio(i,p.t||0,p.k||0);
  fichaPintar();$('#ficha').classList.add('abierta');$('#ficha').scrollTop=0;document.body.style.overflow='hidden';heroParar();try{history.pushState({sp:'ficha'},'')}catch(e){}}
 function fichaPintar(){const s=SERIES[fichaI];const P=PROG.get()[s.t]||{};
@@ -366,7 +366,7 @@ function cerrarFicha(){$('#ficha').classList.remove('abierta');if(!$('#visor').c
 $('#fx').onclick=cerrarFicha;$('#ficha').onclick=e=>{if(e.target.id==='ficha')cerrarFicha();};
 function ytAPI(){return new Promise(r=>{if(window.YT&&YT.Player)return r();const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev&&prev();r();};if(!document.getElementById('ytapi')){const s=document.createElement('script');s.id='ytapi';s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);}});}
 async function abrirEpisodio(si,ti,k){const s=SERIES[si],tp=s.temps[ti],L=caps(tp);if(k>=L.length){ti++;k=0;if(ti>=s.temps.length)return cerrar();return abrirEpisodio(si,ti,0);}
- $('#ficha').classList.remove('abierta');actual=-1;epAct={si,ti,k};abrirVisor(`${s.t} · ${s.temps.length>1?tp.n+' · ':''}Capítulo ${k+1}`,false,true);$('#vfav').style.display='none';identMostrar(s.t,miniatura(s.v));
+ $('#ficha').classList.remove('abierta');actual=-1;epAct={si,ti,k};abrirVisor(`${s.t} · ${s.temps.length>1?tp.n+' · ':''}${s.g==='Conciertos'?'Presentación':'Capítulo'} ${k+1}`,false,true);$('#vfav').style.display='none';identMostrar(s.t,miniatura(s.v));
  const P=PROG.get();const e=P[s.t]||{vis:[]};e.t=ti;e.k=k;e.ts=Date.now();e.vis=[...new Set([...(e.vis||[]),ti+'-'+k])].slice(-400);P[s.t]=e;PROG.set(P);
  $('#vmedio').innerHTML='<div id="ytp"></div>';await ytAPI();if(!epAct||epAct.si!==si||epAct.k!==k||epAct.ti!==ti)return;
  ytP=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:{listType:'playlist',list:tp.l,index:L[k]+1,autoplay:1,rel:0,playsinline:1,modestbranding:1},
