@@ -518,7 +518,7 @@ function abrirCanal(i){ultimo=()=>abrirCanal(i);contar('tv',CANALES[i].n);epAct=
 function abrirRadio(i){ultimo=()=>abrirRadio(i);contar('radio',RADIOS[i].n);epAct=null;const r=RADIOS[i];epAct=null;actual=-1;abrirVisor(r.n,true,false);identMostrar(r.n,r.f);
  const ui=$('#radioUI');ui.style.display='flex';
  ui.innerHTML=`${r.f?`<img src="${esc(r.f)}" alt="">`:'<div class="ico">📻</div>'}<div style="font:700 30px 'Barlow Condensed'">${esc(r.n)}</div><div class="ondas"><i></i><i></i><i></i><i></i><i></i></div><div class="vol"><button id="rpausa" aria-label="Pausa">❚❚</button></div><audio id="med" autoplay></audio>`;
- const el=$('#med');el.onplaying=()=>{identOcultar();$('.ondas').style.visibility='visible';};el.onerror=identError;el.src=r.u;el.play().catch(()=>{});
+ const el=$('#med');el.onplaying=()=>{identOcultar();$('.ondas').style.visibility='visible';};el.onerror=identError;if(/\.m3u8/i.test(r.u)&&window.Hls&&Hls.isSupported()){hls=new Hls();hls.loadSource(r.u);hls.attachMedia(el);}else el.src=r.u;el.play().catch(()=>{});
  $('#rpausa').onclick=()=>{if(el.paused){el.play();$('#rpausa').textContent='❚❚';$('.ondas').style.visibility='visible';}else{el.pause();$('#rpausa').textContent='▶';$('.ondas').style.visibility='hidden';}};}
 async function abrirPeli(p){ultimo=()=>abrirPeli(p);contar('cine',p.id);epAct=null;epAct=null;actual=-1;abrirVisor(p.t,false,false);$('#visor').classList.add('vod');identMostrar(p.t,'https://archive.org/services/img/'+p.id);
  $('#vmedio').innerHTML='<video id="med" controls autoplay playsinline></video>';const el=$('#med');el.onplaying=identOcultar;el.onerror=identError;
