@@ -54,7 +54,7 @@ function pantallaIngreso(correo) {
   </form>
   <button class="alink" id="aOlvido">¿Olvidó su contraseña?</button>
   <div class="anuevo">¿Primera vez en SkyNet Play? <button class="alink fuerte" id="aIrReg">Cree su cuenta gratis</button></div>
-  <p class="anota">Televisión en vivo, radio, series, conciertos y cine de Colombia y el mundo. Los nuevos usuarios tienen <b>7 días de Plus gratis</b>.</p>`);
+  <p class="anota">Televisión en vivo, radio, series, conciertos y cine de todo el mundo. Los nuevos usuarios tienen <b>7 días de Plus gratis</b>.</p>`);
   $('#aIrReg').onclick = () => pantallaRegistro($('#aCorreo').value);
   $('#aOlvido').onclick = () => pantallaOlvido($('#aCorreo').value);
   $('#fIn').onsubmit = async e => {
@@ -238,7 +238,7 @@ window.spPerfilesCambio = async lista => {
 window.spCambioPerfil = () => subirDatos();
 
 /* ================= PLAN PLUS ================= */
-function diasQuedan(d) { return Math.max(0, Math.ceil((new Date(d + 'T23:59:59') - new Date()) / 864e5)); }
+function diasQuedan(d) { const h = new Date(); h.setHours(0, 0, 0, 0); return Math.max(0, Math.round((new Date(d + 'T00:00:00') - h) / 864e5)); }
 function pintarEstado() {
   let b = $('#plusBanda');
   if (!CU || CU.estado === 'plus' || CU.estado === 'interna') { if (b) b.remove(); return; }
