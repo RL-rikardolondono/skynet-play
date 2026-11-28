@@ -442,7 +442,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const idx=n=>CANALES.findIndex(c=>c.n===n);
-const CAIDOS={get(){try{return JSON.parse(localStorage.getItem('sp_caidos')||'{}')}catch(e){return {}}},add(n){const o=this.get();o[n]=Date.now();try{localStorage.setItem('sp_caidos',JSON.stringify(o))}catch(e){}},es(c){const t=this.get()[c.n+'|'+(c.p||'')];return t&&Date.now()-t<12*3600e3;}};
+const CAIDOS={get(){try{return JSON.parse(localStorage.getItem('sp_caidos2')||'{}')}catch(e){return {}}},add(n){const o=this.get();o[n]=Date.now();try{localStorage.setItem('sp_caidos2',JSON.stringify(o))}catch(e){}},es(c){const t=this.get()[c.n+'|'+(c.p||'')];return t&&Date.now()-t<2*3600e3;}};try{localStorage.removeItem('sp_caidos')}catch(e){}let ZAPERR=0;
 
 /* intro */
 (function(){let visto=false;try{visto=sessionStorage.getItem('sp_intro')==='1';sessionStorage.setItem('sp_intro','1');}catch(e){}
@@ -458,7 +458,7 @@ function menu(){const vis=SECCIONES.filter(s=>s!=='Mi lista'||LS.get('sp_fav').l
 function ir(s){seccion=s;$('#q').value='';menu();if(s==='Cine clásico')cargarPelis();pintar();scrollTo(0,0);if(s==='Inicio')heroArrancar();else heroParar();}
 $('#inicio').onclick=()=>ir('Inicio');
 
-function tarjetaCanal(c,i){if(CAIDOS.es(c))return '';const tw=c.tw?TWC[c.tw]:null;return `<div class="tarjeta${c.tw?' tw':''}" data-tipo="tv" data-i="${i}"${c.tw?` data-tw="${c.tw}"`:''}><div class="img${/img\/wnds|ytimg/.test(c.l||'')?' foto':''}" style="background-image:url('${esc(c.l)}')"><span class="tag${c.tw&&!(tw&&tw.v)?' off':''}">${c.tw?(tw?(tw.v?'🔴 EN VIVO AHORA':'FUERA DEL AIRE'):'…'):'EN VIVO'}</span>${c.l?'':esc(c.n)}</div><div class="nom">${esc(c.n)}</div>${c.p?`<div class="det">${esc(c.p)}</div>`:''}</div>`;}
+function tarjetaCanal(c,i){const tw=c.tw?TWC[c.tw]:null;return `<div class="tarjeta${c.tw?' tw':''}" data-tipo="tv" data-i="${i}"${c.tw?` data-tw="${c.tw}"`:''}><div class="img${/img\/wnds|ytimg/.test(c.l||'')?' foto':''}" style="background-image:url('${esc(c.l)}')"><span class="tag${c.tw&&!(tw&&tw.v)?' off':''}">${c.tw?(tw?(tw.v?'🔴 EN VIVO AHORA':'FUERA DEL AIRE'):'…'):'EN VIVO'}</span>${c.l?'':esc(c.n)}</div><div class="nom">${esc(c.n)}</div>${c.p?`<div class="det">${esc(c.p)}</div>`:''}</div>`;}
 function tarjetaRadio(r,i){return `<div class="tarjeta radio" data-tipo="radio" data-i="${i}"><div class="img" style="${r.f?`background-color:#fff;background-image:url('${esc(r.f)}')`:''}">${r.f?'':'📻'}</div><div class="nom">${esc(r.n)}</div><div class="det">Radio</div></div>`;}
 function tarjetaDP(gi,k){const p=DOMINIO[gi].items[k];return `<div class="tarjeta peli" data-tipo="dp" data-i="${gi}" data-k="${k}"><div class="img" style="background-image:url('https://archive.org/services/img/${esc(p.id)}')"></div><div class="nom">${esc(p.t)}</div><div class="det">${esc(DOMINIO[gi].g)}${p.y?' · '+esc(p.y):''}</div></div>`;}
 function tarjetaPeli(p,i){return `<div class="tarjeta peli" data-tipo="peli" data-i="${i}"><div class="img" style="background-image:url('https://archive.org/services/img/${esc(p.id)}')"></div><div class="nom">${esc(p.t)}</div><div class="det">${esc(p.y||'')}</div></div>`;}
@@ -639,8 +639,8 @@ addEventListener('popstate',ev=>{const V=$('#visor');if(V.classList.contains('ab
 /* reproductor */
 let identT0=0,quietoT=null;
 function identMostrar(nombre,logo){const id=$('#ident');id.classList.remove('fuera','error');$('#ident .err').firstChild.textContent='Este canal no responde en este momento.';$('#inom').textContent=nombre;const l=$('#ilogo');l.style.backgroundImage=logo?`url('${logo}')`:'none';l.textContent=logo?'':nombre;identT0=Date.now();}
-function identOcultar(){const espera=Math.max(0,1400-(Date.now()-identT0));setTimeout(()=>$('#ident').classList.add('fuera'),espera);}
-function identError(){if(actual>=0){const c=CANALES[actual];CAIDOS.add(c.n+'|'+(c.p||''));$('#inom').textContent=c.n+' no está transmitiendo ahora. Pasamos al siguiente…';$('#ident').classList.remove('fuera');const a=actual;setTimeout(()=>{if(actual===a)zap(1);},1800);return;}
+function identOcultar(){ZAPERR=0;const espera=Math.max(0,1400-(Date.now()-identT0));setTimeout(()=>$('#ident').classList.add('fuera'),espera);}
+function identError(){if(actual>=0){const c=CANALES[actual];CAIDOS.add(c.n+'|'+(c.p||''));ZAPERR++;if(ZAPERR>2){ZAPERR=0;$('#inom').textContent=c.n+' no carga en este momento. Revise su conexión o elija otro canal.';$('#ident').classList.remove('fuera');return;}$('#inom').textContent=c.n+' no está transmitiendo ahora. Pasamos al siguiente…';$('#ident').classList.remove('fuera');const a=actual;setTimeout(()=>{if(actual===a)zap(1);},1800);return;}
  $('#ident').classList.remove('fuera');$('#ident').classList.add('error');}
 function abrirVisor(titulo,vivo,zap){prevQuitar();heroParar();cerrar(true);$('#vtitulo').textContent=titulo;$('#vvivo').style.display=vivo?'':'none';
  $('#zant').style.display=$('#zsig').style.display=zap?'':'none';$('#vfav').style.display=zap?'':'none';
