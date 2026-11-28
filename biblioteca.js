@@ -32,17 +32,19 @@ async function capitulos(id){
 }
 const fondoL=t=>'img/fondo/lib'+(1+hashN(t)%4)+'.jpg';
 const fondoB=t=>['img/fondo/bib1.jpg','img/fondo/bib2.jpg','img/fondo/fe1.jpg'][hashN(t)%3];
-function tarjeta(x,tipo){const bg=tipo==='b'?fondoB(x.t):fondoL(x.t);const lock=tipo==='l'&&!plus();
+const cu=n=>Math.max(1,Math.ceil((n||0)*0.1));
+const libreLibro=(tipo,id)=>{if(plus())return true;const L=tipo==='b'?BIBLIA:LIBROS;const i=L.findIndex(y=>y.id===id);return i>=0&&i<cu(L.length);};
+function tarjeta(x,tipo){const bg=tipo==='b'?fondoB(x.t):fondoL(x.t);const lock=!libreLibro(tipo,x.id);
  return `<div class="tarjeta peli" data-libro="${tipo}:${esc(x.id)}" tabindex="0"><div class="img gen poster" style="background-image:url('${bg}')"><span class="tag">${tipo==='b'?'📖 BIBLIA':'🎧 AUDIOLIBRO'}</span>${lock?'<span class="plusMini">PLUS</span>':''}<div class="gt"><small>${esc(tipo==='b'?'Reina-Valera 1909':x.a)}</small><b>${esc(x.t)}</b></div></div><div class="nom">${esc(x.t)}</div><div class="det">${esc(tipo==='b'?'Biblia en audio':x.a)}</div></div>`;}
-window.spBibliaFila=()=>BIBLIA.length?`<section class="fila"><h2>📖 Biblia en audio <small>Reina-Valera 1909 · gratis</small></h2><div class="carril"><button class="flecha izq">‹</button><div class="pista">${BIBLIA.map(b=>tarjeta(b,'b')).join('')}</div><button class="flecha der">›</button></div></section>`:'';
+window.spBibliaFila=()=>BIBLIA.length?`<section class="fila"><h2>📖 Biblia en audio <small>Reina-Valera 1909</small></h2><div class="carril"><button class="flecha izq">‹</button><div class="pista">${BIBLIA.map(b=>tarjeta(b,'b')).join('')}</div><button class="flecha der">›</button></div></section>`:'';
 window.spAudiolibros=()=>{if(!listo)return '<p style="padding:40px;color:#aaa">Cargando audiolibros…</p>';
- return `${!plus()?'<div class="plusAviso">🔒 <b>Audiolibros completos con Plus.</b> En el plan gratis puede escuchar el primer capítulo de cada libro. La Biblia en audio es gratis para todos.</div>':''}${spBibliaFila()}<section class="fila"><h2>🎧 Audiolibros <small>${LIBROS.length} clásicos en español · dominio público</small></h2><div class="rejilla pelis">${LIBROS.map(l=>tarjeta(l,'l')).join('')}</div></section>`;};
+ return `${!plus()?'<div class="plusAviso">🔒 <b>Plan gratis:</b> el 10 % de los audiolibros y de los libros de la Biblia, y el 10 % de los capítulos de cada uno. Con <b>Plus</b>, todo.</div>':''}${spBibliaFila()}<section class="fila"><h2>🎧 Audiolibros <small>${LIBROS.length} clásicos en español · dominio público</small></h2><div class="rejilla pelis">${LIBROS.map(l=>tarjeta(l,'l')).join('')}</div></section>`;};
 window.spAudioTarjetas=()=>LIBROS.slice(0,24).map(l=>tarjeta(l,'l'));
 document.addEventListener('click',e=>{const t=e.target.closest('[data-libro]');if(!t)return;e.preventDefault();e.stopPropagation();
  const [tipo,id]=t.dataset.libro.split(':');const x=(tipo==='b'?BIBLIA:LIBROS).find(y=>y.id===id);if(!x)return;
- const lib=tipo==='l';
+ const lib=tipo==='l';if(!libreLibro(tipo,id)){window.spRequierePlus&&spRequierePlus(lib?'Todos los audiolibros':'Toda la Biblia en audio');return;}
  window.spFichaAudio&&spFichaAudio({t:x.t,d:lib?x.a:'Reina-Valera 1909',lab:lib?'AUDIOLIBRO':'BIBLIA EN AUDIO',uni:'capítulos',img:lib?fondoL(x.t):fondoB(x.t),cargar:async()=>({img:lib?fondoL(x.t):fondoB(x.t),eps:await capitulos(id)}),
-  bloq:k=>lib&&k>0&&!plus(),plusTxt:'Audiolibros completos',aviso:lib&&!plus()?'🔒 Plan gratis: primer capítulo. Con Plus, el libro completo.':''});},true);
+  bloq:(k,n)=>!plus()&&k>=cu(n),plusTxt:lib?'Audiolibros completos':'Biblia completa',aviso:!plus()?'🔒 Plan gratis: el 10 % de los capítulos. Con Plus, completo.':''});},true);
 cargar().then(()=>{try{if(['Audiolibros','Fe','Inicio'].includes(seccion))pintar();}catch(e){}}).catch(()=>{});
 const st=document.createElement('style');st.textContent=`.plusMini{position:absolute;top:8px;right:8px;z-index:2;background:#ffd166;color:#1a1a1a;font:800 10px 'Public Sans';padding:3px 7px;border-radius:6px;letter-spacing:.05em}
 .plusAviso{margin:18px 4% 0;padding:12px 16px;border:1px solid rgba(255,209,102,.5);background:rgba(255,209,102,.08);border-radius:10px;color:#f3e3b5;font-size:14px}`;document.head.appendChild(st);

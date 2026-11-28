@@ -117,6 +117,11 @@ update cuenta set correo_norm = correo_norm(correo) where correo_norm is null an
 create index if not exists cuenta_correo_norm on cuenta(correo_norm);
 create index if not exists cuenta_disp on cuenta(disp);
 drop function if exists mi_cuenta(text, text);
+create table if not exists cuenta_vip(correo text primary key);
+alter table cuenta_vip enable row level security;
+-- VIP (Plus permanente): el señor y su familia
+insert into cuenta_vip(correo) values (correo_norm('rikardolondono@gmail.com')),(correo_norm('tanialondono08@gmail.com')),(correo_norm('edandrakolondono@gmail.com')),(correo_norm('walvearmartinez@gmail.com')) on conflict do nothing;
+update cuenta set interna = true where correo_norm in (select correo from cuenta_vip);
 create or replace function mi_cuenta(p_nombre text default null, p_terminos text default null, p_disp text default null) returns json
 language plpgsql security definer set search_path = public, auth, pg_temp as $$
 declare u text := yo(); c cuenta; v_correo text; v_norm text; v_disp text := nullif(left(p_disp,64),''); v_repetida boolean := false; v_nueva boolean := false;
@@ -128,14 +133,15 @@ begin
     v_nueva := true;
     v_repetida := exists (select 1 from cuenta where correo_norm = v_norm)
                or (v_disp is not null and exists (select 1 from cuenta where disp = v_disp));
-    insert into cuenta(user_id, correo, correo_norm, disp, nombre, acepto_terminos, prueba_hasta)
+    insert into cuenta(user_id, correo, correo_norm, disp, nombre, acepto_terminos, prueba_hasta, interna)
       values (u, v_correo, v_norm, v_disp, nullif(trim(p_nombre),''), p_terminos,
-              case when v_repetida then current_date - 1 else current_date + 7 end);
+              current_date - 1, exists (select 1 from cuenta_vip where correo = v_norm));
   else
     update cuenta set ultimo = now(),
       correo = coalesce(v_correo, correo),
       correo_norm = coalesce(v_norm, correo_norm),
       disp = coalesce(disp, v_disp),
+      interna = interna or exists (select 1 from cuenta_vip where correo = v_norm),
       nombre = coalesce(nullif(trim(p_nombre),''), nombre),
       acepto_terminos = coalesce(p_terminos, acepto_terminos)
     where user_id = u;

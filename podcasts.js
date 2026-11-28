@@ -74,19 +74,19 @@ function tocar(ep,cov){
  AU.play().catch(()=>{});
 }
 async function abrir(id,obj){
- const p=obj||PODS.find(x=>x.id===id);if(!p)return;
+ const p=obj||PODS.find(x=>x.id===id);if(!p)return;if(!obj&&!p.bloq){p.bloq=(k,n)=>!(!window.esPlus||esPlus())&&k>=Math.max(1,Math.ceil(n*0.1));p.plusTxt='Todos los episodios';}
  F.classList.add('ab');document.body.style.overflow='hidden';
  history.pushState&&history.pushState({pod:1},'');
  if(p.sp){F.innerHTML=`<button class="pcer" aria-label="Cerrar">✕</button><div class="pcab"><div><h3>${esc(p.t)}</h3><p class="pdes">${esc(p.d)} · ${esc(p.a)}</p></div></div><iframe src="https://open.spotify.com/embed/show/${p.sp}?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;F.querySelector('.pcer').onclick=cerrar;return;}
  F.innerHTML=`<button class="pcer" aria-label="Cerrar">✕</button><p style="text-align:center;margin-top:30vh;color:#aaa">Cargando episodios…</p>`;F.querySelector('.pcer').onclick=cerrar;
  let r;try{r=p.eps?{img:p.img,eps:p.eps}:(p.cargar?await p.cargar():await leer(p));}catch(e){F.innerHTML=`<button class="pcer">✕</button><p style="text-align:center;margin-top:30vh">No se pudo cargar el podcast. Intente de nuevo.</p>`;F.querySelector('.pcer').onclick=cerrar;return;}
  let n=40,q='';
- const lista=()=>{const L=r.eps.filter(e=>!q||e.t.toLowerCase().includes(q));return L.slice(0,n).map(e=>{const k=r.eps.indexOf(e);return `<li tabindex="0" data-ep="${k}"><span class="pl">${p.bloq&&p.bloq(k)?'🔒':/video/i.test(e.tipo)?'▶':'🎧'}</span><div><b>${esc(e.t)}</b><small>${fecha(e.f)}${durTxt(e.du)?' · '+durTxt(e.du):''}${/video/i.test(e.tipo)?' · Video':''}</small></div></li>`;}).join('')+(L.length>n?'<button class="pmas">Ver más episodios</button>':'');};
+ const lista=()=>{const L=r.eps.filter(e=>!q||e.t.toLowerCase().includes(q));return L.slice(0,n).map(e=>{const k=r.eps.indexOf(e);return `<li tabindex="0" data-ep="${k}"><span class="pl">${p.bloq&&p.bloq(k,r.eps.length)?'🔒':/video/i.test(e.tipo)?'▶':'🎧'}</span><div><b>${esc(e.t)}</b><small>${fecha(e.f)}${durTxt(e.du)?' · '+durTxt(e.du):''}${/video/i.test(e.tipo)?' · Video':''}</small></div></li>`;}).join('')+(L.length>n?'<button class="pmas">Ver más episodios</button>':'');};
  F.innerHTML=`<button class="pcer" aria-label="Cerrar">✕</button><div class="pcab"><div class="pcov" style="background-image:url('${esc(r.img)}')"></div><div><small style="color:#FF4D5E;font-weight:800;letter-spacing:3px">${esc(p.lab||'PODCAST')}</small><h3>${esc(p.t)}</h3><p class="pdes">${esc(p.d)} · ${r.eps.length} ${esc(p.uni||'episodios')}</p>${p.aviso?`<p class="pdes" style="color:#ffd166">${p.aviso}</p>`:''}<input class="pbus" placeholder="Buscar episodio…"></div></div><ul></ul>`;
  const ul=F.querySelector('ul');const pinta=()=>{ul.innerHTML=lista();const m=ul.querySelector('.pmas');if(m)m.onclick=()=>{n+=40;pinta();};};pinta();
  F.querySelector('.pcer').onclick=cerrar;
  F.querySelector('.pbus').oninput=e=>{q=e.target.value.toLowerCase().trim();n=40;pinta();};
- const ir=k=>{if(p.bloq&&p.bloq(k)){window.spRequierePlus&&spRequierePlus(p.plusTxt||'Contenido Plus');return;}tocar(r.eps[k],r.img);};
+ const ir=k=>{if(p.bloq&&p.bloq(k,r.eps.length)){window.spRequierePlus&&spRequierePlus(p.plusTxt||'Contenido Plus');return;}tocar(r.eps[k],r.img);};
  ul.onclick=e=>{const li=e.target.closest('li');if(li)ir(+li.dataset.ep);};
  ul.onkeydown=e=>{if(e.key==='Enter'){const li=e.target.closest('li');if(li)ir(+li.dataset.ep);}};
 }

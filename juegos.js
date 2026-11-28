@@ -4,7 +4,7 @@ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const plus=()=>!window.esPlus||esPlus();
 const J=[
  {id:'triqui',t:'Triqui',d:'Tres en raya contra la máquina',g:1},
- {id:'memoria',t:'Memoria',d:'Encuentre las parejas',g:1},
+ {id:'memoria',t:'Memoria',d:'Encuentre las parejas'},
  {id:'2048',t:'2048',d:'Una los números hasta llegar a 2048'},
  {id:'culebra',t:'Culebrita',d:'Coma y crezca sin chocar'},
  {id:'sudoku',t:'Sudoku',d:'El clásico de números'},
@@ -14,7 +14,7 @@ const J=[
 const IMG={triqui:'jg-triqui',memoria:'jg-memoria','2048':'jg-2048',culebra:'jg-culebra',sudoku:'jg-sudoku',minas:'jg-minas',ajedrez:'jg-ajedrez',sopa:'jg-sopa'};
 function tarjeta(j){const lock=!j.g&&!plus();return `<div class="tarjeta" data-juego="${j.id}" tabindex="0"><div class="img foto gen" style="background-image:url('img/fondo/${IMG[j.id]}.jpg')"><span class="tag">🎮 ${j.g?'GRATIS':'JUEGO'}</span>${lock?'<span class="plusMini">PLUS</span>':''}<div class="gt"><small>${esc(j.d)}</small><b>${esc(j.t)}</b></div></div><div class="nom">${esc(j.t)}</div><div class="det">${j.g?'Gratis para todos':'SkyNet Play Plus'}</div></div>`;}
 window.spJuegosTarjetas=()=>J.map(tarjeta);
-window.spJuegos=()=>`${!plus()?'<div class="plusAviso">🔒 <b>Triqui y Memoria son gratis.</b> Los demás juegos (2048, Culebrita, Sudoku, Buscaminas, Ajedrez y Sopa de letras) son parte de <b>SkyNet Play Plus</b>.</div>':''}<section class="fila"><h2>🎮 Juegos <small>${J.length} juegos · sin anuncios</small></h2><div class="rejilla">${J.map(tarjeta).join('')}</div></section>`;
+window.spJuegos=()=>`${!plus()?'<div class="plusAviso">🔒 <b>Plan gratis: Triqui.</b> Los demás juegos (Memoria, 2048, Culebrita, Sudoku, Buscaminas, Ajedrez y Sopa de letras) son parte de <b>SkyNet Play Plus</b>.</div>':''}<section class="fila"><h2>🎮 Juegos <small>${J.length} juegos · sin anuncios</small></h2><div class="rejilla">${J.map(tarjeta).join('')}</div></section>`;
 // ventana
 const O=document.createElement('div');O.id='juegoV';O.innerHTML='<div class="jcab"><b></b><span class="jinfo"></span><button class="jnuevo">↻ Nuevo</button><button class="jx" aria-label="Cerrar">✕</button></div><div class="jarea"></div>';document.body.appendChild(O);
 const A=O.querySelector('.jarea'),INFO=O.querySelector('.jinfo');let actual=null,limpiar=null;
