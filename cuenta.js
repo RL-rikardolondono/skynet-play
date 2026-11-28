@@ -238,7 +238,7 @@ window.spPerfilesCambio = async lista => {
 window.spCambioPerfil = () => subirDatos();
 
 /* ================= PLAN PLUS ================= */
-function diasQuedan(d) { return Math.max(0, Math.ceil((new Date(d + 'T23:59:59') - new Date()) / 864e5)); }
+function diasQuedan(d) { const h = new Date(); h.setHours(0, 0, 0, 0); return Math.max(0, Math.round((new Date(d + 'T00:00:00') - h) / 864e5)); }
 function pintarEstado() {
   let b = $('#plusBanda');
   if (!CU || CU.estado === 'plus' || CU.estado === 'interna') { if (b) b.remove(); return; }
