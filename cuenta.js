@@ -27,6 +27,7 @@ function trad(e) {
   if (/already exists|USER_ALREADY_EXISTS|already registered/i.test(m)) return 'Ya existe una cuenta con ese correo. Ingrese con su contraseña.';
   if (/password.*(short|least)|PASSWORD_TOO_SHORT/i.test(m)) return 'La contraseña debe tener al menos 8 caracteres.';
   if (/invalid email|INVALID_EMAIL/i.test(m)) return 'Revise el correo: no parece válido.';
+  if (/invalid otp|otp|invalid code|expired/i.test(m)) return 'Código incorrecto o vencido. Revise el número o pida uno nuevo.';
   if (/not verified|EMAIL_NOT_VERIFIED/i.test(m)) return 'Su correo aún no está confirmado. Revise su bandeja de entrada.';
   if (/too many|rate/i.test(m)) return 'Demasiados intentos. Espere un minuto y vuelva a intentar.';
   if (/network|fetch/i.test(m)) return 'No hay conexión con el servidor. Revise su internet.';
