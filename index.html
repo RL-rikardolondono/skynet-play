@@ -286,8 +286,9 @@ const CAIDOS={get(){try{return JSON.parse(localStorage.getItem('sp_caidos')||'{}
 addEventListener('scroll',()=>$('#cab').classList.toggle('solido',scrollY>40));
 
 const PRINC=['Inicio','Conciertos','Series y novelas','Países','Películas','Radio','Cine clásico','Mi lista'];
-function menu(){const vis=SECCIONES.filter(s=>s!=='Mi lista'||LS.get('sp_fav').length);$('#menu').innerHTML=vis.filter(s=>PRINC.includes(s)).map(s=>`<button class="${s===seccion?'activo':''}" data-s="${s}">${s}</button>`).join('');
- const otras=vis.filter(s=>!PRINC.includes(s));$('#masl').innerHTML=otras.map(s=>`<button data-s="${s}">${s}</button>`).join('');$('#masb').classList.toggle('activo',otras.includes(seccion));$('#masb').textContent=(otras.includes(seccion)?seccion:'Más')+' ▾';
+function menu(){const vis=SECCIONES.filter(s=>s!=='Mi lista'||LS.get('sp_fav').length);let pr=vis.filter(s=>PRINC.includes(s));const N=$('#menu');N.innerHTML=pr.map(s=>`<button>${s}</button>`).join('');while(pr.length>2&&N.scrollWidth>N.clientWidth+1){pr.pop();N.innerHTML=pr.map(s=>`<button>${s}</button>`).join('');}
+ $('#menu').innerHTML=pr.map(s=>`<button class="${s===seccion?'activo':''}" data-s="${s}">${s}</button>`).join('');
+ const otras=vis.filter(s=>!pr.includes(s));$('#masl').innerHTML=otras.map(s=>`<button data-s="${s}">${s}</button>`).join('');$('#masb').classList.toggle('activo',otras.includes(seccion));$('#masb').textContent=(otras.includes(seccion)?seccion:'Más')+' ▾';
  document.querySelectorAll('#masl button').forEach(b=>{b.classList.toggle('activo',b.dataset.s===seccion);b.onclick=()=>{$('.mas').classList.remove('abierto');ir(b.dataset.s);};});
  document.querySelectorAll('#menu button,#tabbar button').forEach(b=>{b.onclick=()=>ir(b.dataset.s);b.classList.toggle('activo',b.dataset.s===seccion);});}
 function ir(s){seccion=s;$('#q').value='';menu();if(s==='Cine clásico')cargarPelis();pintar();scrollTo(0,0);if(s==='Inicio')heroArrancar();else heroParar();}
@@ -401,6 +402,7 @@ if(matchMedia('(hover:hover)').matches){
  document.addEventListener('mouseout',e=>{const t=e.target.closest('.tarjeta[data-tipo=tv]');if(t&&!t.contains(e.relatedTarget))prevQuitar();});
 }
 
+let rzT=null;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(menu,200);});
 $('#masb').onclick=e=>{e.stopPropagation();$('.mas').classList.toggle('abierto');};document.addEventListener('click',e=>{if(!e.target.closest('.mas'))$('.mas').classList.remove('abierto');});
 /* controles propios para YouTube */
 let ytRT=null;const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x;};
