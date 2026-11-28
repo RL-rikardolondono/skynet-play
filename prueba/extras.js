@@ -152,20 +152,17 @@ let ccPref=(()=>{try{return localStorage.getItem('sp_cc')||'auto'}catch(e){retur
  b.onclick=()=>{const on=b.classList.contains('on');ccPref=on?'off':'on';try{localStorage.setItem('sp_cc',ccPref)}catch(e){}ccAplicar(true);toast(ccPref==='on'?'Subtítulos en español activados':'Subtítulos desactivados');despertar();};
  const s=document.createElement('div');s.id='sonando';$('#visor').appendChild(s);})();
 let ccVid='',sonVid='';const ccTry={};
-function ccAplicar(forzar){if(!ytP||!ytP.getVideoData)return;const vd=ytP.getVideoData()||{};const vid=vd.video_id||'';if(!vid)return;if(!forzar&&ccVid===vid)return;
- try{ytP.loadModule('captions');}catch(e){}
- let tl=[];try{tl=ytP.getOption('captions','tracklist')||[];}catch(e){}
- if(!tl.length&&!forzar){ccTry[vid]=(ccTry[vid]||0)+1;if(ccTry[vid]<6)return;}
- ccVid=vid;const es=tl.find(t=>/^es/.test(t.languageCode));
- const quiere=ccPref==='on'||(ccPref==='auto'&&tl.length&&!es);
- const b=$('#ytcc');
- try{if(quiere&&tl.length){if(es)ytP.setOption('captions','track',{languageCode:es.languageCode});else ytP.setOption('captions','track',{languageCode:tl[0].languageCode,translationLanguage:{languageCode:'es',languageName:'Español'}});b.classList.add('on');}
-  else{ytP.setOption('captions','track',{});try{ytP.unloadModule('captions')}catch(e){}b.classList.remove('on');}}catch(e){}}
+function ingles(t){t=' '+String(t||'').toLowerCase()+' ';if(/[ñáéíóú¿¡]/.test(t))return false;const en=(t.match(/ (the|and|of|you|your|has|have|how|what|with|for|this|is|are|in|to|my|we|live|official|episode|full)(?= )/g)||[]).length,es=(t.match(/ (de|la|el|los|las|y|en|con|para|que|una|un|del|por|capítulo)(?= )/g)||[]).length;return en>es;}
+function ccAplicar(forzar){if(!ytP||!ytP.getVideoData)return;const vd=ytP.getVideoData()||{};const vid=vd.video_id||'';if(!vid)return;if(!forzar&&ccVid===vid)return;ccVid=vid;
+ const en=ingles(vd.title),b=$('#ytcc');
+ const quiere=ccPref==='on'||(ccPref==='auto'&&!!epAct&&en);
+ try{if(quiere){ytP.loadModule('captions');ytP.setOption('captions','track',en?{languageCode:'en',translationLanguage:{languageCode:'es',languageName:'Español'}}:{languageCode:'es'});b.classList.add('on');}
+  else{if(forzar||b.classList.contains('on')){ytP.setOption('captions','track',{});try{ytP.unloadModule('captions')}catch(e){}}b.classList.remove('on');}}catch(e){}}
 setInterval(()=>{const V=$('#visor');if(!V.classList.contains('abierto')||!V.classList.contains('yt')||!ytP||!ytP.getPlayerState)return;let st=-1;try{st=ytP.getPlayerState()}catch(e){return}if(st!==1)return;
  ccAplicar(false);
  const c=actual>=0?CANALES[actual]:null;const vd=ytP.getVideoData()||{};
  if(c&&(c.yt||c.ytv)&&vd.video_id&&vd.video_id!==sonVid){sonVid=vd.video_id;const t=(vd.title||'').replace(/\s*[\(\[](official|oficial|video|audio|lyric|letra|hd|4k|remaster)[^\)\]]*[\)\]]/ig,'').trim();
-  if(t){const s=$('#sonando');s.innerHTML=`<small>♪ ESTÁ SONANDO EN ${esc(c.n.toUpperCase())}</small><b>${esc(t)}</b>${vd.author?`<span>${esc(vd.author.replace(/ - Topic$/,''))}</span>`:''}`;s.classList.add('on');clearTimeout(s._t);s._t=setTimeout(()=>s.classList.remove('on'),7000);
+  if(t){const s=$('#sonando');s.innerHTML=`<small>♪ ESTÁ SONANDO EN ${esc(c.n.toUpperCase())}</small><b>${esc(t)}</b>`;s.classList.add('on');clearTimeout(s._t);s._t=setTimeout(()=>s.classList.remove('on'),7000);
    $('#vtitulo').textContent=c.n+' · '+t;medSesion(t,c.n,c.l);}}},1200);
 
 /* controles del sistema (pantalla de bloqueo, audífonos) */
