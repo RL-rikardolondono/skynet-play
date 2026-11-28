@@ -414,7 +414,7 @@ if(matchMedia('(hover:hover)').matches){
  document.addEventListener('mouseout',e=>{const t=e.target.closest('.tarjeta[data-tipo=tv]');if(t&&!t.contains(e.relatedTarget))prevQuitar();});
 }
 
-let rzT=null;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(menu,200);});
+let rzT=null;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(menu,200);});try{document.fonts.ready.then(()=>menu());}catch(e){}addEventListener('load',()=>setTimeout(menu,300));
 $('#masb').onclick=e=>{e.stopPropagation();$('.mas').classList.toggle('abierto');};document.addEventListener('click',e=>{if(!e.target.closest('.mas'))$('.mas').classList.remove('abierto');});
 /* controles propios para YouTube */
 let ytRT=null;const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x;};
