@@ -55,10 +55,12 @@ function pantallaIngreso(correo) {
    <button class="abtn" type="submit">Ingresar</button>
   </form>
   <button class="alink" id="aOlvido">¿Olvidó su contraseña?</button>
+  <button class="alink" id="aTengoCod">📩 Tengo un código de confirmación</button>
   <div class="anuevo">¿Primera vez en SkyNet Play? <button class="alink fuerte" id="aIrReg">Cree su cuenta gratis</button></div>
   <p class="anota">Televisión en vivo, radio, series, conciertos y cine de todo el mundo. Los nuevos usuarios tienen <b>7 días de Plus gratis</b>.</p>`);
   $('#aIrReg').onclick = () => pantallaRegistro($('#aCorreo').value);
   $('#aOlvido').onclick = () => pantallaOlvido($('#aCorreo').value);
+  $('#aTengoCod').onclick = () => { const c = $('#aCorreo').value.trim().toLowerCase(); if (!c) { err('Escriba primero su correo y su contraseña.'); $('#aCorreo').focus(); return; } pantallaConfirmar(c, $('#aClave').value, false, true); };
   $('#fIn').onsubmit = async e => {
     e.preventDefault(); err(''); const b = e.target.querySelector('button[type=submit]'); ocupado(b, 'Ingresando…');
     try {
@@ -80,9 +82,9 @@ function correoNoValido(c) {
   if (DESECHABLES.includes(d) || /temp|trash|throwaway|disposable|10min|fakemail|spam/i.test(d)) return 'Ese tipo de correo temporal no se acepta. Use su correo personal (Gmail, Outlook, Yahoo…).';
   return '';
 }
-function pantallaConfirmar(correo, clave, desdeIngreso) {
+function pantallaConfirmar(correo, clave, desdeIngreso, yaTiene) {
   const enviar = () => N.auth.emailOtp.sendVerificationOtp({ email: correo, type: 'email-verification' });
-  marco(`<h1>📩 Confirme su correo</h1><p class="asub">${desdeIngreso ? 'Su cuenta todavía no está confirmada.' : '¡Ya casi! Su cuenta fue creada.'} Le enviamos un <b>código de 6 números</b> a <b>${esc(correo)}</b>.</p>
+  marco(`<h1>📩 Confirme su correo</h1><p class="asub">${yaTiene ? 'Escriba aquí el <b>código de 6 números</b> que le llegó a' : (desdeIngreso ? 'Su cuenta todavía no está confirmada. Le enviamos un <b>código de 6 números</b> a' : '¡Ya casi! Su cuenta fue creada. Le enviamos un <b>código de 6 números</b> a')} <b>${esc(correo)}</b>.</p>
   <form id="fCod"><label>Código<input id="aCod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="000000" style="letter-spacing:.4em;font-size:22px;text-align:center"></label>
   <p class="aerr" hidden></p><button class="abtn" type="submit">Confirmar y entrar</button></form>
   <p class="anota">Si no lo ve, revise <b>Spam</b> o <b>Promociones</b>. El código llega de <b>auth@mail.myneon.app</b>.</p>
