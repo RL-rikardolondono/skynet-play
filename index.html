@@ -482,7 +482,7 @@ const PNR={CO:'🇨🇴 Colombia',IT:'🇮🇹 Italia',AR:'🇦🇷 Argentina',M
 function tarjetaRadio(r,i){const pn=PNR[r.c]||'';const pa=pn.replace(/^\S+\s/,'');const bg=pa?'img/fondo/pais-'+SLUGP(pa)+'.jpg':'img/fondo/envivo4.jpg';return `<div class="tarjeta radio" data-tipo="radio" data-i="${i}"><div class="img foto gen" style="background-image:url('${bg}'),url('img/fondo/envivo4.jpg')"><span class="tag">📻 RADIO</span><div class="gt"><small>${esc(pa||'Radio')}</small><b>${esc(r.n)}</b></div></div><div class="nom">${esc(r.n)}</div><div class="det">Radio${pa?' · '+esc(pa):''}</div></div>`;}
 const FDP={'Superman':'dp-superman','Popeye':'dp-popeye','Chiflados':'dp-chiflados','Félix':'dp-felix','Lulú':'dp-lulu','Bonanza':'dp-bonanza','Beverly':'dp-beverly','Llanero':'dp-llanero'};
 function fondoDP(g){for(const k in FDP)if(g.includes(k))return 'img/fondo/'+FDP[k]+'.jpg';return 'img/fondo/cine8.jpg';}
-function limpiaT(t){return String(t||'').replace(/\s*[\(\[].*?[\)\]]\s*/g,' ').replace(/with spanish subtitles|subtitulad[oa]s?|full movie|pel[ií]cula completa/ig,'').replace(/\s+/g,' ').trim()||t;}
+function limpiaT(t){let x=String(t||'');x=x.replace(/\s*[\(\[].*?[\)\]]\s*/g,' ').replace(/^\s*(19|20)\d\d\s*[-–:.]\s*/,'').replace(/\b(with spanish subtitles|subtitulad[oa]s?|full movie|pel[ií]cula completa|completa|doblad[oa] al espa[ñn]ol|en espa[ñn]ol|espa[ñn]ol|latino|castellano|hd|1080p|720p|vose?)\b/ig,' ').replace(/[.,]\s*(19|20)\d\d\b/g,' ').replace(/\b(19|20)\d\d\b\s*$/,'').replace(/[\s.\-–|,:]+$/,'').replace(/\s+/g,' ').trim();return x||t;}
 function posterGen(bg,et,tit,ano){return `<div class="img gen poster" style="background-image:url('${bg}'),url('img/fondo/cine8.jpg')"><div class="gt"><small>${esc(et)}</small><b>${esc(tit)}</b>${ano?`<i>${esc(ano)}</i>`:''}</div></div>`;}
 function tarjetaDP(gi,k){const p=DOMINIO[gi].items[k];const g=DOMINIO[gi].g;return `<div class="tarjeta peli" data-tipo="dp" data-i="${gi}" data-k="${k}">${posterGen(fondoDP(g),g.replace(/\s*\(.*\)/,''),limpiaT(p.t),p.y)}<div class="nom">${esc(limpiaT(p.t))}</div><div class="det">${esc(g)}${p.y?' · '+esc(p.y):''}</div></div>`;}
 function tarjetaPeli(p,i){return `<div class="tarjeta peli" data-tipo="peli" data-i="${i}">${posterGen('img/fondo/cine'+(1+hashN(p.id)%8)+'.jpg','Cine clásico',limpiaT(p.t),p.y)}<div class="nom">${esc(limpiaT(p.t))}</div><div class="det">${esc(p.y||'')}</div></div>`;}
@@ -742,7 +742,7 @@ async function cargarPelis(){
  try{SERIES=await (await fetch('series.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}
  pintar();setTimeout(heroArrancar,document.getElementById('intro')?2400:0);cargarRadios();cargarPelis();})();
 </script>
-<script src="podcasts.js?v=1"></script><script src="extras.js?v=25"></script>
+<script src="podcasts.js?v=1"></script><script src="extras.js?v=26"></script>
 <script type="module" src="cuenta.js?v=4"></script>
 <script>/* si no carga el sistema de cuentas, no dejar la pantalla en espera para siempre */setTimeout(()=>{const a=document.getElementById('acceso');if(a&&a.classList.contains('cargando')){let s=null;try{s=localStorage.getItem('sp_ses')}catch(e){}if(s==='1'){a.className='';a.innerHTML='';}else{a.className='on';a.innerHTML='<div class="acaja"><h1>Sin conexión</h1><p class="asub">No pudimos conectar con SkyNet Play. Revise su internet.</p><button class="abtn" onclick="location.reload()">Reintentar</button></div>';}}},20000);</script>
 </body>
