@@ -7,8 +7,23 @@
 <title>SkyNet Play · Televisión, radio y cine gratis</title>
 <meta name="description" content="SkyNet Play: canales en vivo de Colombia y el mundo, emisoras de radio y cine clásico gratis. Un servicio de SkyNet Genesis.">
 <meta name="theme-color" content="#07080B">
+<meta property="og:title" content="SkyNet Play"><meta property="og:description" content="Televisión, radio, series y cine gratis de Colombia y el mundo."><meta property="og:image" content="https://play.skynetgenesis.com/img/compartir.jpg"><meta property="og:url" content="https://play.skynetgenesis.com/">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<script>
+/* perfiles y modo TV: deben cargar antes que todo */
+(function(){const K=['sp_hist','sp_fav','sp_ep','sp_vpos','sp_gusto','sp_mosaico'];window.SP_PERK=K;
+ window.SP_PERFILES=()=>{let l=null;try{l=JSON.parse(localStorage.getItem('sp_perfiles'))}catch(e){}return Array.isArray(l)&&l.length?l:[{id:'p0',n:'Principal',a:0}];};
+ let p=null;try{p=sessionStorage.getItem('sp_perfil')||localStorage.getItem('sp_ultperfil')}catch(e){}
+ window.SP_PERFIL=window.SP_PERFILES().some(x=>x.id===p)?p:'p0';
+ const mk=k=>K.includes(k)&&window.SP_PERFIL!=='p0'?k+'@'+window.SP_PERFIL:k;
+ const g=Storage.prototype.getItem,s=Storage.prototype.setItem,r=Storage.prototype.removeItem;
+ Storage.prototype.getItem=function(k){return g.call(this,this===window.localStorage?mk(k):k)};
+ Storage.prototype.setItem=function(k,v){return s.call(this,this===window.localStorage?mk(k):k,v)};
+ Storage.prototype.removeItem=function(k){return r.call(this,this===window.localStorage&&!/@/.test(k)?mk(k):k)};
+ let tv=/[?&]tv=1/.test(location.search)||/Android TV|AFT|BRAVIA|SmartTV|SMART-TV|Tizen|Web0S|GoogleTV|CrKey/i.test(navigator.userAgent);
+ window.SP_TV=tv;})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 <style>
 :root{--bg:#07080B;--sup:#12141A;--sup2:#1B1E26;--rojo:#D7263D;--rojo2:#FF4D5E;--txt:#F2F2F5;--suave:#9A9DA8;--borde:#23262F}
@@ -85,11 +100,24 @@ main{position:relative;z-index:2;padding-bottom:30px}
 .tarjeta .nom{font-weight:600;font-size:14px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tarjeta .det{font-size:12px;color:var(--suave);margin-top:2px}
 .tarjeta.radio .img{background-color:#1f222b}
+.tarjeta .img.foto{padding:0;background-size:cover;background-color:#000}
 .tarjeta.peli{width:clamp(130px,12vw,180px)}
 .tarjeta.peli .img{aspect-ratio:2/3;background-size:cover;background-origin:border-box;padding:0;background-color:var(--sup2);color:var(--txt);font-size:16px}
 .rejilla.pelis{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .vacio{color:var(--suave);padding:40px 4vw}
-.promo{margin:40px 4vw 0;padding:26px 30px;border-radius:14px;background:linear-gradient(120deg,#0b4f8a,#14a38b);display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}.promo small{letter-spacing:3px;font-weight:800;opacity:.85}.promo h3{margin:4px 0 6px;font:800 28px 'Barlow Condensed',sans-serif}.promo p{margin:0;max-width:640px;opacity:.95}body.ninos .promo{display:none}
+.promo{position:relative;margin:50px 4vw 0;padding:clamp(26px,4vw,48px);border-radius:16px;overflow:hidden;border:1px solid rgba(255,77,94,.25);background:linear-gradient(100deg,rgba(7,8,11,.97) 35%,rgba(7,8,11,.55)),url('img/promo-bg.jpg') right center/cover,#0b0c10;box-shadow:0 0 60px rgba(215,38,61,.12)}
+.promo:before{content:'';position:absolute;inset:-2px;background:radial-gradient(600px 200px at var(--px,20%) 0%,rgba(255,77,94,.18),transparent 70%);animation:pbrillo 9s ease-in-out infinite alternate;pointer-events:none}
+@keyframes pbrillo{from{--px:10%;opacity:.6}to{--px:90%;opacity:1}}@property --px{syntax:'<percentage>';inherits:false;initial-value:20%}
+.promo .pcab{position:relative;display:flex;gap:24px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.promo small{display:flex;align-items:center;gap:10px;letter-spacing:4px;font-weight:800;color:var(--rojo2);font-size:12px}.promo small i{width:8px;height:8px;border-radius:50%;background:var(--rojo2);box-shadow:0 0 12px var(--rojo2);animation:latido 1.6s infinite}
+.promo h3{margin:10px 0 8px;font:800 clamp(30px,4.4vw,54px)/1 'Barlow Condensed',sans-serif;letter-spacing:.5px}.promo h3 b{background:linear-gradient(90deg,#FF4D5E,#ff9a8b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.promo p{margin:0;max-width:620px;color:#c9cbd2;font-size:15px}
+.promo .btn.rojo{position:relative;flex:none;text-decoration:none;padding:13px 26px;border-radius:8px;background:var(--rojo);color:#fff;font-weight:700;box-shadow:0 8px 24px rgba(215,38,61,.4);transition:.2s}.promo .btn.rojo:hover{background:#ff4d5e;transform:translateY(-2px)}
+.promo .cinta{position:relative;margin-top:28px;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.promo .cinta div{display:flex;gap:10px;width:max-content;animation:cinta 60s linear infinite}.promo:hover .cinta div{animation-play-state:paused}
+.promo .cinta span{white-space:nowrap;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);font-size:13px;color:#e8e9ee;backdrop-filter:blur(6px)}
+@keyframes cinta{to{transform:translateX(-50%)}}
+body.ninos .promo{display:none}
 .barra-prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.25)}.barra-prog i{display:block;height:100%;background:#D7263D}
 .aviso{margin:10px 4vw 0;padding:14px 18px;border-radius:10px;background:rgba(108,92,231,.18);border:1px solid rgba(108,92,231,.45);color:#e8e6ff;font-size:15px;line-height:1.5}
 .tarjeta .tag.off{background:#3a3d46;color:#d6d8de}
@@ -169,6 +197,7 @@ main{position:relative;z-index:2;padding-bottom:30px}
 #visor.yt #vmedio iframe{pointer-events:none}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(20,20,20,.95);color:#fff;padding:12px 20px;border-radius:30px;z-index:99;font:600 15px "Public Sans",sans-serif;opacity:0;transition:opacity .3s;pointer-events:none}#toast.on{opacity:1}
 #visor .top .fav.si{color:var(--rojo2)}
+#visor .top .rec{margin-left:0}#visor .top #vmos{margin-left:auto}#visor .top #vmos,#visor .top #vpip,#visor .top #vdesc{font-size:24px}
 #visor .zap{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:56px;height:96px;border:0;border-radius:10px;background:rgba(0,0,0,.45);color:#fff;font-size:40px;transition:opacity .4s}
 #visor .zap:hover{background:rgba(215,38,61,.8)}
 #visor .zap.izq{left:14px}#visor .zap.der{right:14px}
@@ -225,6 +254,65 @@ main{position:relative;z-index:2;padding-bottom:30px}
 @media(max-width:820px){#visor.mini{bottom:76px;right:10px}}
 footer{border-top:1px solid var(--borde);color:var(--suave);font-size:13px;text-align:center;padding:26px 16px 34px;line-height:1.7}
 footer a{color:var(--rojo2)}
+
+/* ---------- EXTRAS ---------- */
+#bperfil{flex:none;display:flex;align-items:center;gap:7px;background:none;border:0;color:#fff;font-weight:700;font-size:13px;padding:2px 4px;border-radius:8px}
+#bperfil img{width:32px;height:32px;border-radius:7px;object-fit:cover}#bperfil:hover img{box-shadow:0 0 0 2px var(--rojo2)}
+@media(max-width:820px){#bperfil span{display:none}}
+#perfiles{position:fixed;inset:0;z-index:90;background:#07080B;display:none;align-items:center;justify-content:center;overflow:auto;padding:30px 16px}
+#perfiles.on{display:flex}
+#perfiles .pcaja{text-align:center;max-width:900px;width:100%}
+#perfiles .marca{justify-content:center;margin-bottom:30px;font-size:30px}
+#perfiles h2{font:700 clamp(30px,5vw,52px) 'Barlow Condensed';margin:0 0 30px}
+#perfiles .plista{display:flex;flex-wrap:wrap;gap:clamp(14px,3vw,34px);justify-content:center}
+#perfiles .pf{position:relative;background:none;border:0;color:var(--suave);display:flex;flex-direction:column;align-items:center;gap:10px;font-size:17px;width:clamp(100px,14vw,150px)}
+#perfiles .pf img,#perfiles .pf b{width:100%;aspect-ratio:1;border-radius:10px;object-fit:cover;border:3px solid transparent;transition:.2s;display:flex;align-items:center;justify-content:center;font-size:60px;font-weight:400;background:#1b1e26;color:#9a9da8}
+#perfiles .pf:hover img,#perfiles .pf:focus img,#perfiles .pf:hover b,#perfiles .pf:focus b{border-color:#fff;transform:scale(1.05)}#perfiles .pf:hover,#perfiles .pf:focus{color:#fff;outline:none}
+#perfiles .pf i{position:absolute;top:35%;left:50%;transform:translate(-50%,-50%);font-style:normal;font-size:34px;background:rgba(0,0,0,.55);border-radius:50%;width:56px;height:56px;display:flex;align-items:center;justify-content:center;color:#fff}
+#perfiles .pbtn{margin-top:40px;background:none;border:1px solid #9a9da8;color:#9a9da8;padding:9px 26px;font-size:15px;letter-spacing:2px;border-radius:4px}
+#perfiles .pbtn:hover,#perfiles .pbtn:focus{color:#fff;border-color:#fff;outline:none}#perfiles .pbtn.rojo{background:var(--rojo);border-color:var(--rojo);color:#fff}
+#perfiles .pbots{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#perfiles .pnota{color:#6b6e78;font-size:13px;margin-top:22px}
+#perfiles .pgr{width:130px;height:130px;border-radius:12px;object-fit:cover}
+#perfiles input{display:block;margin:18px auto;width:min(320px,90%);padding:12px;font:inherit;font-size:18px;background:#1b1e26;border:1px solid #333;color:#fff;border-radius:6px;text-align:center}
+#perfiles .pavs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}#perfiles .pavs img{width:64px;height:64px;border-radius:8px;object-fit:cover;cursor:pointer;border:3px solid transparent}#perfiles .pavs img.si{border-color:#fff}
+.mosbanner{margin:0 4vw;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:26px 30px;border-radius:10px;cursor:pointer;background:linear-gradient(90deg,rgba(7,8,11,.95) 30%,rgba(7,8,11,.35)),url('img/cat-mosaico.jpg') center/cover,linear-gradient(135deg,#3a0d15,#12141a);border:1px solid #2a2d36;transition:.2s}
+.mosbanner:hover,.mosbanner:focus{border-color:var(--rojo2);outline:none}.mosbanner small{color:var(--rojo2);font-weight:700;letter-spacing:3px}.mosbanner h3{margin:4px 0 6px;font:700 30px 'Barlow Condensed'}.mosbanner p{margin:0;color:#c9cbd2;max-width:560px}
+#mosaico{position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column}#mosaico.on{display:flex}
+#mosaico .mtop{display:flex;align-items:center;gap:16px;padding:10px 16px;background:#0b0c10}#mosaico .mtop b{font:700 22px 'Barlow Condensed'}#mosaico .mtop small{color:var(--suave);flex:1}
+#mosaico .mtop button{background:none;border:0;color:#fff;font-size:26px}
+#mosaico .mgrid{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:4px;padding:4px;min-height:0}
+#mosaico .mcel{position:relative;background:#0d0e12;overflow:hidden;border:3px solid transparent;border-radius:4px;cursor:pointer;outline:none}
+#mosaico .mcel.activo{border-color:var(--rojo2)}#mosaico .mcel:focus{box-shadow:inset 0 0 0 3px #fff}
+#mosaico video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#mosaico .mlab{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent)}
+#mosaico .mlab span{flex:1;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mosaico .mlab button{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:5px;padding:5px 10px;font-size:13px}#mosaico .mlab button:hover,#mosaico .mlab button:focus{background:var(--rojo);outline:none}
+#mosaico .mson{position:absolute;top:8px;left:8px;background:var(--rojo);border-radius:4px;padding:2px 8px;font-size:13px;display:none}#mosaico .mcel.activo .mson{display:block}
+#mosaico .mest{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--suave);font-size:14px;pointer-events:none}
+@media(max-width:700px) and (orientation:portrait){#mosaico .mgrid{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,minmax(0,1fr))}#mosaico .mtop small{display:none}}
+#melegir{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:16px}
+#melegir .mecaja{background:#12141a;border:1px solid #2a2d36;border-radius:10px;width:min(820px,100%);max-height:90vh;display:flex;flex-direction:column}
+#melegir .metop{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid #23262f;flex-wrap:wrap}#melegir .metop b{flex:1}
+#melegir input{padding:8px 12px;background:#000;border:1px solid #333;color:#fff;border-radius:6px;font:inherit}#melegir .metop button{background:none;border:0;color:#fff;font-size:22px}
+#melegir .melista{overflow:auto;padding:6px 16px 16px}#melegir h4{margin:16px 0 8px;color:var(--suave);font-size:13px;letter-spacing:2px;text-transform:uppercase}
+#melegir .megr{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+#melegir .megr button{display:flex;align-items:center;gap:8px;text-align:left;background:#1b1e26;border:1px solid transparent;color:#fff;border-radius:6px;padding:8px;font-size:13px}
+#melegir .megr button:hover,#melegir .megr button:focus{border-color:var(--rojo2);outline:none}#melegir img{width:34px;height:22px;object-fit:contain;flex:none}
+#ytcc{font:800 13px 'Public Sans';border:2px solid currentColor!important;border-radius:4px;padding:1px 5px!important;opacity:.6}#ytcc.on{opacity:1;background:#fff!important;color:#000}
+#sonando{position:absolute;left:24px;bottom:110px;z-index:4;background:rgba(10,11,15,.85);border-left:4px solid var(--rojo2);padding:12px 18px;border-radius:4px;max-width:min(560px,80vw);transform:translateX(-120%);transition:transform .5s;pointer-events:none}
+#sonando.on{transform:none}#sonando small{display:block;color:var(--rojo2);font-weight:700;letter-spacing:2px;font-size:11px}#sonando b{display:block;font:700 22px 'Barlow Condensed';margin-top:2px}#sonando span{color:var(--suave);font-size:13px}
+#visor.mini #sonando{display:none}
+#visor:not(.vod) #vdesc{display:none}#visor.mini #vmos,#visor.mini #vpip,#visor.mini #vdesc{display:none}
+.buscar{position:relative}#bvoz{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:16px;padding:4px 6px;border-radius:50%;opacity:.8}#bvoz.on{background:var(--rojo);opacity:1;animation:latido 1s infinite}.buscar input{padding-right:36px}
+@keyframes latido{50%{box-shadow:0 0 0 8px rgba(215,38,61,.25)}}
+.dborrar{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:13px}.dborrar:hover{background:var(--rojo)}
+#dbarra{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:70;background:#12141a;border:1px solid #2a2d36;border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.6);max-width:92vw}
+#dbarra span{max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--suave)}#dbarra i{width:140px;height:6px;background:#2a2d36;border-radius:3px;overflow:hidden}#dbarra u{display:block;height:100%;background:var(--rojo2)}#dbarra em{font-style:normal;min-width:44px}#dbarra button{background:none;border:0;color:#fff}
+body.tv .tarjeta:focus,body.tv .cat:focus,body.tv .t10:focus{outline:none;transform:scale(1.1);z-index:5}
+body.tv .tarjeta:focus .img,body.tv .t10:focus .img,body.tv .cat:focus{box-shadow:0 0 0 4px #fff,0 14px 30px rgba(0,0,0,.7)}
+body.tv button:focus,body.tv input:focus{outline:3px solid #fff;outline-offset:2px}
+body.tv .flecha{display:none}
 </style>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a0b0f"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"></head>
 <body>
@@ -256,7 +344,7 @@ footer a{color:var(--rojo2)}
  <div class="chip"><button id="hson" aria-label="Sonido">🔇</button></div>
 </section>
 <main id="contenido"></main>
-<section class="promo"><div><small>SKYNET GENESIS</small><h3>La tecnología del futuro es ahora</h3><p>Software con inteligencia artificial para clínicas, colegios, institutos, contadores, conjuntos, campañas y empresas. Hecho en Colombia.</p></div><a class="btn rojo" href="https://skynetgenesis.com" target="_blank" rel="noopener">Conocer las apps ↗</a></section>
+<section class="promo"><div class="pcab"><div><small><i></i>SKYNET GENESIS</small><h3>La tecnología del futuro <b>es ahora</b></h3><p>Inteligencia artificial que trabaja por su empresa: más de 25 sectores con soluciones listas para usar. Hecho en Colombia.</p></div><a class="btn rojo" href="https://skynetgenesis.com" target="_blank" rel="noopener">Conocer las apps ↗</a></div><div class="cinta" aria-hidden="true"><div><span>🏥 Clínicas e IPS</span><span>🎓 Colegios</span><span>🛠️ Institutos técnicos</span><span>📊 Contabilidad</span><span>🧾 Facturación electrónica</span><span>💼 Nómina electrónica</span><span>📦 Inventarios</span><span>🏨 Hoteles</span><span>🏢 Conjuntos residenciales</span><span>🗳️ Campañas políticas</span><span>🦺 Seguridad y salud en el trabajo</span><span>💊 Droguerías</span><span>🐾 Veterinarias</span><span>⚖️ Abogados</span><span>⛪ Iglesias</span><span>🤖 Agentes de atención con IA</span><span>📱 Redes sociales automáticas</span><span>📄 PDF, escáner y firma digital</span><span>🧠 Autismo y neurodesarrollo</span><span>🩺 Simuladores clínicos</span><span>📚 Bibliotecas</span><span>💪 Gimnasios</span><span>📅 Agenda y tareas</span><span>🔍 Auditoría</span><span>🏛️ Gobierno y concejos</span><span>📡 Convocatorias y proyectos</span><span>📺 Streaming</span><span>🏥 Clínicas e IPS</span><span>🎓 Colegios</span><span>🛠️ Institutos técnicos</span><span>📊 Contabilidad</span><span>🧾 Facturación electrónica</span><span>💼 Nómina electrónica</span><span>📦 Inventarios</span><span>🏨 Hoteles</span><span>🏢 Conjuntos residenciales</span><span>🗳️ Campañas políticas</span><span>🦺 Seguridad y salud en el trabajo</span><span>💊 Droguerías</span><span>🐾 Veterinarias</span><span>⚖️ Abogados</span><span>⛪ Iglesias</span><span>🤖 Agentes de atención con IA</span><span>📱 Redes sociales automáticas</span><span>📄 PDF, escáner y firma digital</span><span>🧠 Autismo y neurodesarrollo</span><span>🩺 Simuladores clínicos</span><span>📚 Bibliotecas</span><span>💪 Gimnasios</span><span>📅 Agenda y tareas</span><span>🔍 Auditoría</span><span>🏛️ Gobierno y concejos</span><span>📡 Convocatorias y proyectos</span><span>📺 Streaming</span></div></div></section>
 <footer>
  SkyNet Play reúne señales gratuitas y públicas de televisión y radio, y películas de dominio público de Internet Archive.<br>
  Un servicio de <b>SkyNet Genesis</b> · <a href="mailto:contacto@skynetgenesis.com">contacto@skynetgenesis.com</a> · WhatsApp <a href="https://wa.me/573044375758">304 437 5758</a>
@@ -308,7 +396,7 @@ function menu(){const vis=SECCIONES.filter(s=>s!=='Mi lista'||LS.get('sp_fav').l
 function ir(s){seccion=s;$('#q').value='';menu();if(s==='Cine clásico')cargarPelis();pintar();scrollTo(0,0);if(s==='Inicio')heroArrancar();else heroParar();}
 $('#inicio').onclick=()=>ir('Inicio');
 
-function tarjetaCanal(c,i){if(CAIDOS.es(c))return '';const tw=c.tw?TWC[c.tw]:null;return `<div class="tarjeta${c.tw?' tw':''}" data-tipo="tv" data-i="${i}"${c.tw?` data-tw="${c.tw}"`:''}><div class="img" style="background-image:url('${esc(c.l)}')"><span class="tag${c.tw&&!(tw&&tw.v)?' off':''}">${c.tw?(tw?(tw.v?'🔴 EN VIVO AHORA':'FUERA DEL AIRE'):'…'):'EN VIVO'}</span>${c.l?'':esc(c.n)}</div><div class="nom">${esc(c.n)}</div>${c.p?`<div class="det">${esc(c.p)}</div>`:''}</div>`;}
+function tarjetaCanal(c,i){if(CAIDOS.es(c))return '';const tw=c.tw?TWC[c.tw]:null;return `<div class="tarjeta${c.tw?' tw':''}" data-tipo="tv" data-i="${i}"${c.tw?` data-tw="${c.tw}"`:''}><div class="img${/img\/wnds|ytimg/.test(c.l||'')?' foto':''}" style="background-image:url('${esc(c.l)}')"><span class="tag${c.tw&&!(tw&&tw.v)?' off':''}">${c.tw?(tw?(tw.v?'🔴 EN VIVO AHORA':'FUERA DEL AIRE'):'…'):'EN VIVO'}</span>${c.l?'':esc(c.n)}</div><div class="nom">${esc(c.n)}</div>${c.p?`<div class="det">${esc(c.p)}</div>`:''}</div>`;}
 function tarjetaRadio(r,i){return `<div class="tarjeta radio" data-tipo="radio" data-i="${i}"><div class="img" style="${r.f?`background-color:#fff;background-image:url('${esc(r.f)}')`:''}">${r.f?'':'📻'}</div><div class="nom">${esc(r.n)}</div><div class="det">Radio</div></div>`;}
 function tarjetaDP(gi,k){const p=DOMINIO[gi].items[k];return `<div class="tarjeta peli" data-tipo="dp" data-i="${gi}" data-k="${k}"><div class="img" style="background-image:url('https://archive.org/services/img/${esc(p.id)}')"></div><div class="nom">${esc(p.t)}</div><div class="det">${esc(DOMINIO[gi].g)}${p.y?' · '+esc(p.y):''}</div></div>`;}
 function tarjetaPeli(p,i){return `<div class="tarjeta peli" data-tipo="peli" data-i="${i}"><div class="img" style="background-image:url('https://archive.org/services/img/${esc(p.id)}')"></div><div class="nom">${esc(p.t)}</div><div class="det">${esc(p.y||'')}</div></div>`;}
@@ -389,7 +477,7 @@ function historial(n){LS.set('sp_hist',[n,...LS.get('sp_hist').filter(x=>x!==n)]
 
 document.addEventListener('click',e=>{const cat=e.target.closest('.cat');if(cat){ir(cat.dataset.ir);if(cat.dataset.p)setTimeout(()=>{const h=[...document.querySelectorAll('.fila h2')].find(x=>x.textContent.startsWith(cat.dataset.p));h&&h.scrollIntoView({behavior:'smooth',block:'center'});},50);return;}
  const t=e.target.closest('[data-tipo]');if(!t)return;const i=+t.dataset.i;
- if(t.dataset.tipo==='vpos'){const v=VPOS.get()[t.dataset.id];if(v)abrirPeli(v.p);}else if(t.dataset.tipo==='dp'){const it=DOMINIO[i].items[+t.dataset.k];abrirPeli({id:it.id,t:DOMINIO[i].g+' · '+it.t,y:it.y});}else if(t.dataset.tipo==='tv')abrirCanal(i);else if(t.dataset.tipo==='radio')abrirRadio(i);else if(t.dataset.tipo==='serie')abrirFicha(i);else if(t.dataset.tipo==='seguir'){const s=prog(i);abrirEpisodio(i,s.t,s.k);}else abrirPeli(PELIS[i]);});
+ if(t.dataset.tipo==='vpos'){const v=VPOS.get()[t.dataset.id];if(v)abrirPeli(v.p);}else if(t.dataset.tipo==='dp'){const it=DOMINIO[i].items[+t.dataset.k];abrirPeli({id:it.id,t:DOMINIO[i].g+' · '+it.t,y:it.y});}else if(t.dataset.tipo==='tv')abrirCanal(i);else if(t.dataset.tipo==='radio')abrirRadio(i);else if(t.dataset.tipo==='serie')abrirFicha(i);else if(t.dataset.tipo==='seguir'){const s=prog(i);abrirEpisodio(i,s.t,s.k);}else if(t.dataset.tipo==='peli')abrirPeli(PELIS[i]);else if(window.extraAbrir)extraAbrir(t);});
 
 
 /* ---------- SERIES ---------- */
@@ -419,7 +507,7 @@ async function abrirEpisodio(si,ti,k){const s=SERIES[si],tp=s.temps[ti],L=caps(t
  $('#ficha').classList.remove('abierta');actual=-1;epAct={si,ti,k};abrirVisor(`${s.t} · ${s.temps.length>1?tp.n+' · ':''}${VIDS.includes(s.g)?'Video':'Capítulo'} ${k+1}`,false,true);$('#vfav').style.display='none';identMostrar(s.t,miniatura(s.v));
  const P=PROG.get();const e=P[s.t]||{vis:[]};e.t=ti;e.k=k;e.ts=Date.now();e.vis=[...new Set([...(e.vis||[]),ti+'-'+k])].slice(-400);P[s.t]=e;PROG.set(P);
  $('#visor').classList.add('yt');ytReloj();$('#vmedio').innerHTML='<div id="ytp"></div>';await ytAPI();if(!epAct||epAct.si!==si||epAct.k!==k||epAct.ti!==ti)return;
- ytP=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:{listType:'playlist',list:tp.l,index:L[k]+1,autoplay:1,controls:0,rel:0,playsinline:1,iv_load_policy:3,disablekb:1,fs:0,cc_load_policy:0},
+ ytP=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:{listType:'playlist',list:tp.l,index:L[k]+1,autoplay:1,controls:0,rel:0,playsinline:1,iv_load_policy:3,hl:'es',cc_lang_pref:'es',disablekb:1,fs:0,cc_load_policy:0},
   events:{onReady:ev=>{ev.target.playVideo();},onStateChange:ev=>{$('#ytpp').textContent=ev.data===1?'❚❚':'▶';if(ev.data===1)identOcultar();if(ev.data===0)zapEp(1);},onError:()=>zapEp(1)}});}
 function zapEp(d){if(!epAct)return;const {si,ti,k}=epAct;const s=SERIES[si];let nk=k+d,nt=ti;if(nk<0){if(nt===0)nk=0;else{nt--;nk=caps(s.temps[nt]).length-1;}}abrirEpisodio(si,nt,nk);}
 
@@ -507,7 +595,7 @@ function abrirCanal(i){ultimo=()=>abrirCanal(i);contar('tv',CANALES[i].n);epAct=
    if(!v){$('#inom').textContent=c.n+' no está transmitiendo en este momento';$('#ident .err').firstChild.textContent=c.n+' transmite solo en vivo, en ciertos horarios, y ahora está fuera del aire. Vuelva más tarde.';$('#ident').classList.add('error');return;}
    $('#vmedio').innerHTML=`<iframe src="https://player.twitch.tv/?channel=${encodeURIComponent(c.tw)}&parent=${location.hostname}&autoplay=true" allow="autoplay; fullscreen" allowfullscreen></iframe>`;setTimeout(identOcultar,2500);});return;}
  if(c.yt||c.ytv){$('#visor').classList.add('yt');ytReloj();$('#vmedio').innerHTML='<div id="ytp"></div>';const yo=i;ytAPI().then(()=>{if(actual!==yo)return;
-  ytP=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:Object.assign(c.yt?{listType:'playlist',list:c.yt}:{},{autoplay:1,controls:0,rel:0,playsinline:1,iv_load_policy:3,disablekb:1,fs:0,loop:1}),
+  ytP=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:Object.assign(c.yt?{listType:'playlist',list:c.yt}:{},{autoplay:1,controls:0,rel:0,playsinline:1,iv_load_policy:3,hl:'es',cc_lang_pref:'es',disablekb:1,fs:0,loop:1}),
    events:{onReady:ev=>{const p=ev.target;if(c.ytv){const L=[...c.ytv].sort(()=>Math.random()-.5);p.loadPlaylist(L,0);p.setLoop(true);return;}p.setShuffle(true);p.setLoop(true);setTimeout(()=>{const n=(p.getPlaylist()||[]).length;p.playVideoAt(n?Math.floor(Math.random()*n):0);},400);},
     onStateChange:ev=>{$('#ytpp').textContent=ev.data===1?'❚❚':'▶';if(ev.data===1)identOcultar();},onError:ev=>{try{ev.target.nextVideo()}catch(e){}}}});});return;}
  $('#vmedio').innerHTML='<video id="med" controls autoplay playsinline></video>';const el=$('#med');
@@ -564,5 +652,6 @@ async function cargarPelis(){
  try{SERIES=await (await fetch('series.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}
  pintar();setTimeout(heroArrancar,document.getElementById('intro')?2400:0);cargarRadios();cargarPelis();})();
 </script>
+<script src="extras.js?v=4"></script>
 </body>
 </html>
