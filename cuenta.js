@@ -57,7 +57,7 @@ function pantallaIngreso(correo) {
   <button class="alink" id="aOlvido">¿Olvidó su contraseña?</button>
   <button class="alink" id="aTengoCod">📩 Tengo un código de confirmación</button>
   <div class="anuevo">¿Primera vez en SkyNet Play? <button class="alink fuerte" id="aIrReg">Cree su cuenta gratis</button></div>
-  <p class="anota">Televisión en vivo, radio, series, conciertos y cine de todo el mundo. Los nuevos usuarios tienen <b>7 días de Plus gratis</b>.</p>`);
+  <p class="anota">Televisión en vivo, radio, series, conciertos y cine de todo el mundo. Plan gratis con una muestra de cada sección; con <b>Plus</b>, todo el contenido.</p>`);
   $('#aIrReg').onclick = () => pantallaRegistro($('#aCorreo').value);
   $('#aOlvido').onclick = () => pantallaOlvido($('#aCorreo').value);
   $('#aTengoCod').onclick = () => { const c = $('#aCorreo').value.trim().toLowerCase(); if (!c) { err('Escriba primero su correo y su contraseña.'); $('#aCorreo').focus(); return; } pantallaConfirmar(c, $('#aClave').value, false, true); };
@@ -111,7 +111,7 @@ function pantallaConfirmar(correo, clave, desdeIngreso, yaTiene) {
 }
 
 function pantallaRegistro(correo) {
-  marco(`<h1>Cree su cuenta</h1><p class="asub">Es gratis. Incluye <b>7 días de SkyNet Play Plus</b> sin costo y sin tarjeta (una vez por persona y por equipo).</p>
+  marco(`<h1>Cree su cuenta</h1><p class="asub">Crear la cuenta es gratis y le da una muestra (10 %) de cada sección. Con <b>SkyNet Play Plus</b> ve todo.</p>
   <form id="fReg" autocomplete="on">
    <label>Nombre<input id="aNom" type="text" autocomplete="name" required maxlength="40"></label>
    <label>Correo<input id="aCorreo" type="email" autocomplete="email" required value="${esc(correo || '')}"></label>
@@ -135,7 +135,7 @@ function pantallaRegistro(correo) {
       const r = await N.auth.signUp.email({ name: nombre, email: correo, password: $('#aClave').value });
       if (r && r.error) { err(trad(r.error)); ocupado(b); return; }
       const s = await N.auth.getSession();
-      if (s && s.data && s.data.user && s.data.user.emailVerified) { await entrar(); aviso('¡Bienvenido a SkyNet Play! Tiene 7 días de Plus gratis'); }
+      if (s && s.data && s.data.user && s.data.user.emailVerified) { await entrar(); aviso('¡Bienvenido a SkyNet Play!'); }
       else pantallaConfirmar(correo, $('#aClave').value);
     } catch (x) { err(trad(x)); ocupado(b); }
   };
@@ -210,7 +210,7 @@ async function entrar(nombre, terminos) {
   let nuevo = false;
   if (!nombre) { try { const p = JSON.parse(localStorage.getItem('sp_pend') || 'null'); if (p && p.correo === String(u.email || '').toLowerCase()) { nombre = p.nombre; terminos = p.terminos; nuevo = true; } } catch (e) {} }
   CU = await miCuenta(nombre, terminos); CU.uid = UID;
-  if (nuevo || CU.nueva) { try { localStorage.removeItem('sp_pend'); } catch (e) {} setTimeout(() => aviso(CU.sin_prueba ? '¡Cuenta confirmada! La prueba gratis de Plus ya se usó con este correo o en este equipo; puede seguir con el plan gratis o pasarse a Plus.' : '¡Cuenta confirmada! Bienvenido a SkyNet Play: tiene 7 días de Plus gratis'), 600); }
+  if (nuevo || CU.nueva) { try { localStorage.removeItem('sp_pend'); } catch (e) {} setTimeout(() => aviso(CU.estado === 'interna' ? '¡Cuenta confirmada! Tiene SkyNet Play Plus completo.' : '¡Cuenta confirmada! Bienvenido a SkyNet Play. Con Plus ve todo el contenido.'), 600); }
   try { localStorage.setItem('sp_ses', '1'); } catch (e) {}
   if (CU.estado === 'bloqueada') { pantallaBloqueada(); return; }
   await cargarPerfiles();
@@ -315,8 +315,8 @@ function verPlus(funcion) {
   const pago = APP_TIENDA ? `<p class="pmnota">Para activar Plus, entre desde el navegador a <b>play.skynetgenesis.com</b> con esta misma cuenta.</p>`
     : `<div class="pmplanes"><button class="pmplan" data-plan="mensual"><b>Mensual</b><span>$9.900</span><small>al mes</small></button><button class="pmplan dest" data-plan="anual"><em>Ahorre 2 meses</em><b>Anual</b><span>$99.000</span><small>al año</small></button></div><p class="pmnota">Pago seguro con Bold (PSE, tarjetas, Nequi). No se renueva solo: usted decide cuándo pagar.</p>`;
   o.innerHTML = `<div class="pmcaja"><button class="pmx" aria-label="Cerrar">✕</button><div class="pmtop"><small>SKYNET PLAY</small><h2>Plus ⭐</h2>${funcion ? `<p class="pmfun">«${esc(funcion)}» es parte de Plus.</p>` : ''}</div>${est}
-   <ul class="pmlista"><li>🚫 Sin avisos al abrir los canales</li><li>⏱ Sin límite de horas (gratis: 2 horas al día)</li><li>📺 2 pantallas a la vez (gratis: 1)</li><li>🔔 Alertas de partidos en vivo: inicio y goles</li><li>🎮 Todos los juegos (gratis: Triqui y Memoria)</li><li>🎧 Audiolibros completos (gratis: primer capítulo)</li><li>📱 Sigue sonando con la pantalla apagada</li><li>⏾ Temporizador para dormir</li><li>▦ Ver 4 canales a la vez</li><li>👥 Hasta 6 perfiles para la familia</li><li>🧸 Modo Niños con clave</li><li>⬇ Descargar películas para ver sin internet</li><li>⧉ Ventana flotante · CC subtítulos en español</li></ul>
-   <p class="pmgratis">Plan gratis: todo el contenido, 1 perfil, hasta 2 horas al día y un aviso corto de SkyNet Genesis al abrir cada canal.</p>${(CU && (CU.estado === 'plus' || CU.estado === 'interna')) ? '' : pago}</div>`;
+   <ul class="pmlista"><li>📺 <b>TODO el contenido</b>: canales, radios, series, capítulos, microdramas, cine y audiolibros (gratis: 10 %)</li><li>🚫 Sin avisos al abrir los canales</li><li>⏱ Sin límite de horas (gratis: 2 horas al día)</li><li>📺 2 pantallas a la vez (gratis: 1)</li><li>🔔 Alertas de partidos en vivo: inicio y goles</li><li>🎮 Todos los juegos (gratis: Triqui)</li><li>🎧 Audiolibros y Biblia completos (gratis: 10 %)</li><li>📱 Sigue sonando con la pantalla apagada</li><li>⏾ Temporizador para dormir</li><li>▦ Ver 4 canales a la vez</li><li>👥 Hasta 6 perfiles para la familia</li><li>🧸 Modo Niños con clave</li><li>⬇ Descargar películas para ver sin internet</li><li>⧉ Ventana flotante · CC subtítulos en español</li></ul>
+   <p class="pmgratis">Plan gratis: 10 % del contenido de cada sección, 1 perfil, hasta 2 horas al día y un aviso corto de SkyNet Genesis al abrir cada canal.</p>${(CU && (CU.estado === 'plus' || CU.estado === 'interna')) ? '' : pago}</div>`;
   o.classList.add('on');
   o.querySelector('.pmx').onclick = () => o.classList.remove('on');
   o.onclick = e => { if (e.target === o) o.classList.remove('on'); };
