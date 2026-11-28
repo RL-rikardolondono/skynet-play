@@ -111,7 +111,7 @@ function pantallaConfirmar(correo, clave, desdeIngreso, yaTiene) {
 }
 
 function pantallaRegistro(correo) {
-  marco(`<h1>Cree su cuenta</h1><p class="asub">Es gratis. Incluye <b>7 días de SkyNet Play Plus</b> sin costo y sin tarjeta.</p>
+  marco(`<h1>Cree su cuenta</h1><p class="asub">Es gratis. Incluye <b>7 días de SkyNet Play Plus</b> sin costo y sin tarjeta (una vez por persona y por equipo).</p>
   <form id="fReg" autocomplete="on">
    <label>Nombre<input id="aNom" type="text" autocomplete="name" required maxlength="40"></label>
    <label>Correo<input id="aCorreo" type="email" autocomplete="email" required value="${esc(correo || '')}"></label>
@@ -185,9 +185,17 @@ function verDoc(cual) {
 }
 
 /* ================= SESIÓN ================= */
+function miEquipo() {
+  try {
+    const g = k => Storage.prototype.getItem.call(localStorage, k), p = k => Storage.prototype.setItem.call(localStorage, k, JSON.stringify(D0));
+    let D0 = null; try { D0 = JSON.parse(g('sp_disp') || 'null'); } catch (e) {}
+    if (!D0) { D0 = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now(); p('sp_disp'); }
+    return String(D0);
+  } catch (e) { return null; }
+}
 async function miCuenta(nombre, terminos) {
   for (let i = 0; i < 4; i++) {
-    const r = await N.rpc('mi_cuenta', { p_nombre: nombre || null, p_terminos: terminos || null });
+    const r = await N.rpc('mi_cuenta', { p_nombre: nombre || null, p_terminos: terminos || null, p_disp: miEquipo() });
     if (!r.error) return r.data;
     if (!/Sin sesi/.test(r.error.message || '')) throw r.error;
     await dormir(700 * (i + 1));
@@ -202,7 +210,7 @@ async function entrar(nombre, terminos) {
   let nuevo = false;
   if (!nombre) { try { const p = JSON.parse(localStorage.getItem('sp_pend') || 'null'); if (p && p.correo === String(u.email || '').toLowerCase()) { nombre = p.nombre; terminos = p.terminos; nuevo = true; } } catch (e) {} }
   CU = await miCuenta(nombre, terminos); CU.uid = UID;
-  if (nuevo) { try { localStorage.removeItem('sp_pend'); } catch (e) {} setTimeout(() => aviso('¡Cuenta confirmada! Bienvenido a SkyNet Play: tiene 7 días de Plus gratis'), 600); }
+  if (nuevo || CU.nueva) { try { localStorage.removeItem('sp_pend'); } catch (e) {} setTimeout(() => aviso(CU.sin_prueba ? '¡Cuenta confirmada! La prueba gratis de Plus ya se usó con este correo o en este equipo; puede seguir con el plan gratis o pasarse a Plus.' : '¡Cuenta confirmada! Bienvenido a SkyNet Play: tiene 7 días de Plus gratis'), 600); }
   try { localStorage.setItem('sp_ses', '1'); } catch (e) {}
   if (CU.estado === 'bloqueada') { pantallaBloqueada(); return; }
   await cargarPerfiles();

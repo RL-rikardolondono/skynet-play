@@ -104,20 +104,42 @@ create or replace function estado_plus(c cuenta) returns text language sql stabl
     else 'gratis' end
 $$;
 
--- crea la cuenta la primera vez y devuelve su estado (la llama la app al entrar)
-create or replace function mi_cuenta(p_nombre text default null, p_terminos text default null) returns json
+-- crea la cuenta la primera vez y devuelve su estado (una prueba gratis por correo normalizado y por equipo)
+alter table cuenta add column if not exists correo_norm text;
+alter table cuenta add column if not exists disp text;
+create or replace function correo_norm(e text) returns text language sql immutable as $f$
+  select case
+    when split_part(lower(e),'@',2) in ('gmail.com','googlemail.com')
+      then replace(split_part(split_part(lower(e),'@',1),'+',1),'.','') || '@gmail.com'
+    else split_part(split_part(lower(e),'@',1),'+',1) || '@' || split_part(lower(e),'@',2) end
+$f$;
+update cuenta set correo_norm = correo_norm(correo) where correo_norm is null and correo is not null;
+create index if not exists cuenta_correo_norm on cuenta(correo_norm);
+create index if not exists cuenta_disp on cuenta(disp);
+drop function if exists mi_cuenta(text, text);
+create or replace function mi_cuenta(p_nombre text default null, p_terminos text default null, p_disp text default null) returns json
 language plpgsql security definer set search_path = public, auth, pg_temp as $$
-declare u text := yo(); c cuenta; v_correo text;
+declare u text := yo(); c cuenta; v_correo text; v_norm text; v_disp text := nullif(left(p_disp,64),''); v_repetida boolean := false; v_nueva boolean := false;
 begin
   if u is null then raise exception 'Sin sesión'; end if;
   v_correo := lower(auth.jwt()->>'email');
-  insert into cuenta(user_id, correo, nombre, acepto_terminos)
-    values (u, v_correo, nullif(trim(p_nombre),''), p_terminos)
-    on conflict (user_id) do update set
-      ultimo = now(),
-      correo = coalesce(excluded.correo, cuenta.correo),
-      nombre = coalesce(nullif(trim(p_nombre),''), cuenta.nombre),
-      acepto_terminos = coalesce(p_terminos, cuenta.acepto_terminos);
+  v_norm := correo_norm(v_correo);
+  if not exists (select 1 from cuenta where user_id = u) then
+    v_nueva := true;
+    v_repetida := exists (select 1 from cuenta where correo_norm = v_norm)
+               or (v_disp is not null and exists (select 1 from cuenta where disp = v_disp));
+    insert into cuenta(user_id, correo, correo_norm, disp, nombre, acepto_terminos, prueba_hasta)
+      values (u, v_correo, v_norm, v_disp, nullif(trim(p_nombre),''), p_terminos,
+              case when v_repetida then current_date - 1 else current_date + 7 end);
+  else
+    update cuenta set ultimo = now(),
+      correo = coalesce(v_correo, correo),
+      correo_norm = coalesce(v_norm, correo_norm),
+      disp = coalesce(disp, v_disp),
+      nombre = coalesce(nullif(trim(p_nombre),''), nombre),
+      acepto_terminos = coalesce(p_terminos, acepto_terminos)
+    where user_id = u;
+  end if;
   select * into c from cuenta where user_id = u;
   if not exists (select 1 from perfil where user_id = u) then
     insert into perfil(user_id, nombre, avatar) values (u, coalesce(split_part(c.nombre,' ',1), 'Principal'), 11);
@@ -125,9 +147,11 @@ begin
   return json_build_object(
     'nombre', c.nombre, 'correo', c.correo, 'estado', estado_plus(c),
     'prueba_hasta', c.prueba_hasta, 'pagado_hasta', c.pagado_hasta,
-    'super', soy_super(), 'motivo', case when c.bloqueada then c.motivo end);
+    'super', soy_super(), 'motivo', case when c.bloqueada then c.motivo end,
+    'nueva', v_nueva, 'sin_prueba', v_repetida);
 end $$;
-grant execute on function mi_cuenta(text, text) to authenticated;
+grant execute on function mi_cuenta(text, text, text) to authenticated;
+
 grant execute on function yo(), soy_super() to authenticated;
 
 -- ---------- superadministrador ----------
