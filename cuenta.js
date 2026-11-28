@@ -54,7 +54,7 @@ function pantallaIngreso(correo) {
   </form>
   <button class="alink" id="aOlvido">¿Olvidó su contraseña?</button>
   <div class="anuevo">¿Primera vez en SkyNet Play? <button class="alink fuerte" id="aIrReg">Cree su cuenta gratis</button></div>
-  <p class="anota">Televisión en vivo, radio, series, conciertos y cine de Colombia y el mundo. Los nuevos usuarios tienen <b>7 días de Plus gratis</b>.</p>`);
+  <p class="anota">Televisión en vivo, radio, series, conciertos y cine de todo el mundo. Los nuevos usuarios tienen <b>7 días de Plus gratis</b>.</p>`);
   $('#aIrReg').onclick = () => pantallaRegistro($('#aCorreo').value);
   $('#aOlvido').onclick = () => pantallaOlvido($('#aCorreo').value);
   $('#fIn').onsubmit = async e => {
