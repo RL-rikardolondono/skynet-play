@@ -79,7 +79,7 @@ const JUEGOS={
     fin(ch.in_checkmate()?(ch.turn()==='w'?'Jaque mate: ganó la máquina':'¡Jaque mate! Usted ganó 🎉'):ch.in_draw()?'Tablas':ch.in_check()?'¡Jaque!':'Usted juega con blancas');};
    A.onclick=e=>{const t=e.target.closest('[data-sq]');if(!t||ch.turn()!=='w'||ch.game_over())return;const sq=t.dataset.sq;const p=ch.get(sq);
     if(sel&&ch.move({from:sel,to:sq,promotion:'q'})){sel=null;pinta();setTimeout(maquina,200);return;}sel=p&&p.color==='w'?sq:null;pinta();};pinta();};
-  if(window.Chess)go();else{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/chess.js@0.13.4/chess.min.js';s.onload=go;s.onerror=()=>{A.innerHTML='<p class="jayuda">No se pudo cargar el ajedrez. Revise su conexión.</p>';};document.head.appendChild(s);}},
+  if(window.Chess)go();else{const s=document.createElement('script');s.src='lib/chess.js';s.onload=go;s.onerror=()=>{A.innerHTML='<p class="jayuda">No se pudo cargar el ajedrez. Revise su conexión.</p>';};document.head.appendChild(s);}},
  sopa(){const BANCO=['SALSA','CUMBIA','TANGO','RADIO','CINE','SERIE','NOTICIAS','FUTBOL','MUSICA','NOVELA','PELICULA','CANAL','PODCAST','JUEGO','PLAYA','CAFE','MONTAÑA','RIO','SOL','LUNA'];
   const N=11;const W=BANCO.sort(()=>Math.random()-.5).filter(w=>w.length<=N).slice(0,7);const g=Array(N*N).fill('');const pos={};const D=[[0,1],[1,0],[1,1],[0,-1],[-1,0],[1,-1]];
   for(const w of W){for(let t=0;t<200;t++){const[dr,dc]=D[Math.floor(Math.random()*D.length)];const r=Math.floor(Math.random()*N),c=Math.floor(Math.random()*N);const cs=[...w].map((_,k)=>[r+dr*k,c+dc*k]);if(cs.every(([a,b],k)=>a>=0&&b>=0&&a<N&&b<N&&(!g[a*N+b]||g[a*N+b]===w[k]))){cs.forEach(([a,b],k)=>g[a*N+b]=w[k]);pos[w]=cs.map(([a,b])=>a*N+b);break;}}}
