@@ -75,7 +75,7 @@ footer a{color:var(--rojo2)}
 </div>
 
 <script>
-const GRUPOS=['Colombia','Noticias','Películas','Series','Niños','Documentales','Retro 70-80-90','Música','Cultura','Fe','España'];
+const GRUPOS=['Colombia','Países','Noticias','Películas','Series','Niños','Documentales','Retro 70-80-90','Música','Cultura','Fe','España'];
 const SECCIONES=['Todo',...GRUPOS,'Radio','Cine clásico'];
 let CANALES=[],RADIOS=[],PELIS=[],GUIA={},seccion='Todo',hls=null;
 const $=s=>document.querySelector(s);
@@ -98,7 +98,10 @@ function pintar(){
  if(seccion==='Cine clásico'||(seccion==='Todo'&&q)) bloque('Cine clásico (dominio público)',PELIS.map((p,i)=>f(p.t)?tarjetaPeli(p,i):'').filter(Boolean));
  if(seccion!=='Radio'&&seccion!=='Cine clásico'){
   const grupos=seccion==='Todo'?GRUPOS:[seccion];
-  for(const g of grupos) bloque(g,CANALES.map((c,i)=>c.g===g&&f(c.n)?tarjetaCanal(c,i):'').filter(Boolean));
+  for(const g of grupos){
+   if(g==='Países'){const ps=[...new Set(CANALES.filter(c=>c.g==='Países').map(c=>c.p))];
+    for(const p of ps) bloque((seccion==='Todo'?'Países · ':'')+p,CANALES.map((c,i)=>c.g==='Países'&&c.p===p&&(f(c.n)||f(p))?tarjetaCanal(c,i):'').filter(Boolean));}
+   else bloque(g,CANALES.map((c,i)=>c.g===g&&f(c.n)?tarjetaCanal(c,i):'').filter(Boolean));}
   if(seccion==='Todo'&&!q) bloque('Emisoras de radio',RADIOS.slice(0,12).map(tarjetaRadio));
  }
  if(seccion==='Cine clásico'&&!PELIS.length) html='<p class="vacio">Cargando películas…</p>';
