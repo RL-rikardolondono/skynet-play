@@ -39,7 +39,7 @@ envolver('vecinos',o=>function(i){const l=o.apply(this,arguments);return plus()?
 /* --- marcas visuales --- */
 envolver('fichaPintar',o=>function(){const r=o.apply(this,arguments);if(!plus()){try{const s=SERIES[fichaI];const n=caps(s.temps[fichaT]).length,q=cuota(n);
  document.querySelectorAll('#fcaps .cap').forEach(c=>{if(+c.dataset.k>=q){c.classList.add('bloq');if(!c.querySelector('.lk'))c.insertAdjacentHTML('beforeend','<span class="lk">🔒 Plus</span>');}});
- const h=document.getElementById('fcaps');if(h&&!document.getElementById('avCaps'))h.insertAdjacentHTML('beforebegin',`<p id="avCaps" class="plusAviso" style="margin:8px 0">🔒 Plan gratis: ${q} de ${n} capítulos. Con <b>Plus</b>, todos.</p>`);}catch(e){}}return r;});
+ const h=document.getElementById('fcaps');let av=document.getElementById('avCaps');if(h&&!av){h.insertAdjacentHTML('beforebegin','<p id="avCaps" class="plusAviso" style="margin:8px 0"></p>');av=document.getElementById('avCaps');}if(av)av.innerHTML=`🔒 Plan gratis: ${q} de ${n} capítulos. Con <b>Plus</b>, todos.`;}catch(e){}}return r;});
 function marcar(){if(plus())return;calc();
  document.querySelectorAll('#contenido [data-tipo][data-i]').forEach(t=>{const i=+t.dataset.i,ti=t.dataset.tipo;let ok=true;
   if(ti==='tv')ok=libreCanal(i);else if(ti==='radio')ok=libreRadio(i);else if(ti==='serie'||ti==='seguir')ok=libreSerie(i);else if(ti==='peli')ok=librePeli(PELIS[i]);else if(ti==='dp'){const it=DOMINIO[i]&&DOMINIO[i].items[+t.dataset.k];ok=librePeli(it);}
