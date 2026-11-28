@@ -211,6 +211,7 @@
 {"n":"Canal Alpha Jura","u":"https://canalalphaju.vedge.infomaniak.com/livecast/ik:canalalphaju/playlist.m3u8","l":"","g":"Países","p":"Suiza"},
 {"n":"ORF 1","u":"https://test02.mdn.ors.at/orf/orf1/qxa/manifest.m3u8","l":"","g":"Países","p":"Austria"},
 {"n":"ORF III HD","u":"https://orf3.mdn.ors.at/orf/orf3/qxa/manifest.m3u8","l":"","g":"Países","p":"Austria"},
+{"n":"Fútbol colombiano · Resúmenes y goles","yt":"UULFZjpA3YBPXvJv3pg4SPEjfw","ord":1,"l":"","f":"img/fondo/dep1.jpg","g":"Deportes"},
 {"n":"ORF Sport+","u":"https://test02.mdn.ors.at/orf/orfs/qxa/manifest.m3u8","l":"","g":"Deportes"},
 {"n":"K-TV","u":"https://d1pz8zear993v8.cloudfront.net/hlsme/kathtv.m3u8","l":"","g":"Países","p":"Austria"},
 {"n":"Steiermark TV","u":"https://h056.video-stream-hosting.de/easycast8-live/_definst_/mp4:livestreamhd4/playlist.m3u8?ref=","l":"","g":"Países","p":"Austria"},
