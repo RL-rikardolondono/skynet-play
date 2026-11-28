@@ -109,7 +109,7 @@ function pintar(){
 }
 
 document.addEventListener('click',e=>{const t=e.target.closest('.tarjeta');if(!t)return;const i=+t.dataset.i;
- if(t.dataset.tipo==='tv'){const c=CANALES[i];if(c.w)window.open(c.w,'_blank','noopener');else if(c.e)abrirEmbed(c);else abrir(c.n,c.u,'video',c);}
+ if(t.dataset.tipo==='tv'){const c=CANALES[i];if(c.e)abrirEmbed(c);else abrir(c.n,c.u,'video',c);}
  else if(t.dataset.tipo==='radio')abrir(RADIOS[i].n,RADIOS[i].u,'audio',RADIOS[i]);
  else abrirPeli(PELIS[i]);});
 
