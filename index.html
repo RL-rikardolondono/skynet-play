@@ -399,7 +399,7 @@ function despertar(){const v=$('#visor');v.classList.remove('quieto');clearTimeo
 $('#visor').addEventListener('mousemove',despertar);$('#visor').addEventListener('touchstart',despertar);
 
 function vecinos(i){const c=CANALES[i];return CANALES.map((x,k)=>k).filter(k=>(k===i||!CAIDOS.es(CANALES[k]))&&(c.p?CANALES[k].p===c.p:CANALES[k].g===c.g));}
-function zap(d){if(actual<0)return;const l=vecinos(actual);const p=l.indexOf(actual);abrirCanal(l[(p+d+l.length)%l.length]);}
+function zap(d){if(actual<0)return;const l=vecinos(actual);if(l.length<=1){cerrar();return;}const p=l.indexOf(actual);abrirCanal(l[(p+d+l.length)%l.length]);}
 $('#zant').onclick=()=>epAct?zapEp(-1):zap(-1);$('#zsig').onclick=()=>epAct?zapEp(1):zap(1);
 
 function abrirCanal(i){const c=CANALES[i];epAct=null;actual=i;abrirVisor(c.n,true,true);identMostrar(c.n,c.l);historial(c.n);
