@@ -203,8 +203,8 @@ window.cortinilla=cortinilla;
 /* sonido espectacular de entrada a la app */
 function sala(A,seg){const r=A.sampleRate,L=Math.floor(r*seg),b=A.createBuffer(2,L,r);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.6);}const cv=A.createConvolver();cv.buffer=b;return cv;}
 function sonidoEntrada(A){const t=A.currentTime+0.03,H=t+1.0;
- const comp=A.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=8;comp.connect(A.destination);
- const master=A.createGain();master.gain.value=0.95;master.connect(comp);
+ const lim=A.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=0.001;lim.connect(A.destination);const comp=A.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=8;comp.connect(lim);
+ const master=A.createGain();master.gain.value=0.7;master.connect(comp);
  const rev=sala(A,3.2),revG=A.createGain();revG.gain.value=0.55;rev.connect(revG);revG.connect(master);
  const env=(g,pts)=>{g.gain.setValueAtTime(0.0001,pts[0][0]);pts.slice(1).forEach(([tt,v])=>g.gain.exponentialRampToValueAtTime(v,tt));};
  // 1) subida (riser)
