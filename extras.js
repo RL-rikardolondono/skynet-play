@@ -301,6 +301,12 @@ if(TV){document.body.classList.add('tv');
  };
 })();
 
+/* ¿está viendo/oyendo algo de verdad? (no cuenta la portada ni las vistas previas) */
+window.spSonando=function(){
+ const v=document.getElementById('visor'),ab=v&&v.classList.contains('abierto');
+ try{if(ab&&typeof ytP!=='undefined'&&ytP&&ytP.getPlayerState&&ytP.getPlayerState()===1)return true;}catch(e){}
+ return [...document.querySelectorAll('#visor video,#visor audio,#mosaico video,#bgaud,#podBarra audio,#podVideo video')].some(m=>!m.paused&&!m.ended&&(m.id==='bgaud'||m.closest('#mosaico')||m.closest('#pod'+'Barra')||m.closest('#podVideo')||ab));
+};
 /* ================= PLAN GRATIS vs PLUS: 2 horas al día, aviso SkyNet Genesis, temporizador ================= */
 (function(){
  const LIM=7200,K='sp_uso';
@@ -309,8 +315,7 @@ if(TV){document.body.classList.add('tv');
  const leer=()=>{try{const o=JSON.parse(Storage.prototype.getItem.call(localStorage,K)||'{}');return o.d===hoy()?o.s||0:0;}catch(e){return 0;}};
  const guardar=s=>{try{Storage.prototype.setItem.call(localStorage,K,JSON.stringify({d:hoy(),s}));}catch(e){}};
  function sonando(){
-  try{if(typeof ytP!=='undefined'&&ytP&&ytP.getPlayerState&&ytP.getPlayerState()===1)return true;}catch(e){}
-  return [...document.querySelectorAll('video,audio')].some(m=>!m.paused&&!m.ended&&m.readyState>2);
+  return window.spSonando();
  }
  function pararTodo(){
   try{window.mosCerrar&&mosCerrar(true);}catch(e){}
@@ -363,7 +368,7 @@ if(TV){document.body.classList.add('tv');
  let D=R.get('sp_disp');if(!D){D=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());R.set('sp_disp',D);}
  const equipo=()=>{const u=navigator.userAgent;return /Android/i.test(u)?(/SkyNetPlayApp/.test(u)?'App Android':'Android'):/iPhone|iPad/i.test(u)?'iPhone/iPad':/Windows/i.test(u)?'Windows':/Mac/i.test(u)?'Mac':'Otro';};
  let activo=false,ult=0;
- function sonando(){try{if(typeof ytP!=='undefined'&&ytP&&ytP.getPlayerState&&ytP.getPlayerState()===1)return true;}catch(e){}return [...document.querySelectorAll('video,audio')].some(m=>!m.paused&&!m.ended);}
+ const sonando=()=>window.spSonando();
  function parar(){try{window.mosCerrar&&mosCerrar(true);}catch(e){}try{cerrar();}catch(e){}document.querySelectorAll('video,audio').forEach(m=>{try{m.pause()}catch(e){}});}
  function mostrar(r){
   let o=document.getElementById('pantMod');if(!o){o=document.createElement('div');o.id='pantMod';document.body.appendChild(o);}
