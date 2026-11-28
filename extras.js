@@ -228,15 +228,18 @@ window.sonidoEntrada=sonidoEntrada;
 (function(){const el=$('#intro');if(!el||el.classList.contains('fuera')||!window.introFin)return;
  try{if(localStorage.getItem('sp_cortinilla')==='0')return;}catch(e){}
  let A;try{A=actx=actx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
- const sonar=()=>{clearTimeout(window.introT);sonidoEntrada(A);window.introT=setTimeout(window.introFin,3900);};
+ setTimeout(()=>window.introFin&&window.introFin(),11000); // seguro: la entrada nunca se queda pegada
+ const sonar=C=>{clearTimeout(window.introT);try{sonidoEntrada(C);}catch(e){}window.introT=setTimeout(window.introFin,3900);};
  const probar=()=>A.state==='running'?Promise.resolve(true):A.resume().then(()=>A.state==='running').catch(()=>false);
  Promise.race([probar(),new Promise(r=>setTimeout(()=>r(false),250))]).then(ok=>{if(!el.isConnected||el.classList.contains('fuera'))return;
-  if(ok){sonar();return;}
-  // el navegador no deja sonar sin un toque: se invita a tocar
+  if(ok){sonar(A);return;}
   clearTimeout(window.introT);const b=document.createElement('button');b.className='tocar';b.textContent='🔊  Toque para entrar';el.appendChild(b);setTimeout(()=>b.classList.add('on'),1200);
   el.style.pointerEvents='auto';let hecho=false;
-  const entrar=()=>{if(hecho)return;hecho=true;b.remove();A.resume().then(()=>{el.querySelectorAll('.logo,.pal,.sub,.barrido').forEach(x=>{x.style.animation='none';x.offsetHeight;x.style.animation='';});sonar();}).catch(()=>window.introFin());};
-  el.addEventListener('pointerdown',entrar);addEventListener('keydown',entrar,{once:true});
+  const entrar=()=>{if(hecho)return;hecho=true;b.remove();
+   let C=A;try{if(C.state!=='running'){try{C.close()}catch(e){}C=actx=new (window.AudioContext||window.webkitAudioContext)();}C.resume&&C.resume();}catch(e){window.introFin();return;}
+   el.querySelectorAll('.logo,.pal,.sub,.barrido').forEach(x=>{x.style.animation='none';void x.offsetHeight;x.style.animation='';});
+   sonar(C);};
+  ['pointerdown','touchstart','click'].forEach(ev=>el.addEventListener(ev,entrar,{passive:true}));addEventListener('keydown',entrar,{once:true});
   window.introT=setTimeout(()=>{if(!hecho){hecho=true;window.introFin();}},6500);});})();
 const _abrirVisor=abrirVisor;window.abrirVisor=abrirVisor=function(t){{const V=$('#visor');if(!V.classList.contains('abierto')||V.classList.contains('mini'))cortinilla();}sonVid='';ccVid='';const s=$('#sonando');s&&s.classList.remove('on');medSesion(t);return _abrirVisor.apply(this,arguments);};
 // botón de descarga en películas
