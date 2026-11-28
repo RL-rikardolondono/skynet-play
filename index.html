@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SkyNet Play · Televisión, radio y cine gratis</title>
 <meta name="description" content="SkyNet Play: canales en vivo, emisoras de radio y cine clásico gratis en español. Un servicio de SkyNet Genesis.">
@@ -147,19 +148,20 @@ $('#q').oninput=pintar;
 
 const RADIO_RE=/caracol radio|olímpica|olimpica|radioacktiva|^mix|la mega|los40|w ?radio|bésame|besame|blu radio|tropicana|el sol|radio nacional|la fm|candela|vibra|radiónica|radionica|javeriana|cariñosa|oxígeno|oxigeno|santa marta|rumba|la kalle|univalle|salsa|vallenato|cristian|clásic|clasic|romántic|romantic|baladas|tropical/i;
 async function cargarRadios(){
+ let ids=[];try{ids=await (await fetch('radios.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){return;}
  for(const srv of ['de1','de2','fi1','nl1']){
-  try{const j=await (await fetch(`https://${srv}.api.radio-browser.info/json/stations/search?countrycode=CO&hidebroken=true&order=clickcount&reverse=true&limit=500`)).json();
-   const vistos=new Set();
-   RADIOS=j.filter(s=>s.url_resolved&&s.url_resolved.startsWith('https')&&RADIO_RE.test(s.name)).filter(s=>{const k=s.url_resolved;if(vistos.has(k))return false;vistos.add(k);return true;})
-    .slice(0,90).map(s=>({n:s.name.trim().replace(/\s+-\s+.*$/,'').slice(0,60),u:s.url_resolved,f:s.favicon&&s.favicon.startsWith('https')?s.favicon:''}));
+  try{const j=await (await fetch(`https://${srv}.api.radio-browser.info/json/stations/byuuid?uuids=${ids.join(',')}`)).json();
+   const m=new Map(j.map(s=>[s.stationuuid,s]));
+   RADIOS=ids.map(id=>m.get(id)).filter(s=>s&&s.url_resolved&&s.url_resolved.startsWith('https')).map(s=>({n:s.name.trim().replace(/\s+-\s+.*$/,'').slice(0,60),u:s.url_resolved,f:s.favicon&&s.favicon.startsWith('https')?s.favicon:''}));
    pintar();return;}catch(e){}
  }
 }
 async function cargarPelis(){
  if(PELIS.length)return;
- const q='collection:(feature_films) AND mediatype:(movies) AND language:(spa OR Spanish OR español)';
- const url='https://archive.org/advancedsearch.php?q='+encodeURIComponent(q)+'&fl[]=identifier&fl[]=title&fl[]=year&sort[]=downloads+desc&rows=120&output=json';
- try{const j=await (await fetch(url)).json();PELIS=j.response.docs.map(d=>({id:d.identifier,t:Array.isArray(d.title)?d.title[0]:d.title,y:d.year}));}catch(e){}
+ let ok=[];try{ok=await (await fetch('peliculas.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}
+ const q='collection:(feature_films) AND mediatype:(movies) AND year:[1915 TO 1960] AND (language:(spa OR Spanish OR español) OR title:(español OR "spanish subtitles" OR doblada))';
+ const url='https://archive.org/advancedsearch.php?q='+encodeURIComponent(q)+'&fl[]=identifier&fl[]=title&fl[]=year&sort[]=downloads+desc&rows=250&output=json';
+ try{const j=await (await fetch(url)).json();const s=new Set(ok);PELIS=j.response.docs.filter(d=>s.has(d.identifier)).map(d=>({id:d.identifier,t:Array.isArray(d.title)?d.title[0]:d.title,y:d.year}));}catch(e){}
  if(!PELIS.length){$('#contenido').innerHTML='<p class="vacio">No se pudo cargar el cine clásico. Intente más tarde.</p>';return;}
  pintar();
 }
@@ -175,7 +177,7 @@ async function cargarGuia(){
  }
 }
 (async()=>{menu();$('#contenido').innerHTML='<p class="vacio">Cargando canales…</p>';
- try{CANALES=await (await fetch('canales.json')).json();}catch(e){}
+ try{CANALES=await (await fetch('canales.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}
  pintar();cargarRadios();})();
 </script>
 </body>
