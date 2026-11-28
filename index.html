@@ -323,7 +323,7 @@ function heroLista(){return deNombres(DESTACADOS);}
 function heroPintar(){const l=heroLista();if(!l.length)return;const i=l[heroI%l.length];const c=CANALES[i];
  const H=$('#hero');H.classList.remove('vivo');
  $('#hero .fondo').style.backgroundImage=`url('${c.l}')`;$('#hero .logo').style.backgroundImage=`url('${c.l}')`;$('#hlogo').src=c.l;
- $('#htit').textContent=c.n;$('#hsub').textContent=(c.p?c.p:c.g)+' · Señal en vivo, gratis y sin registro';$('#hver').onclick=()=>abrirCanal(i);
+ $('#htit').textContent=c.n;$('#hsub').textContent=(c.p?c.p:c.g)+' · En vivo';$('#hver').onclick=()=>abrirCanal(i);
  favBoton($('#hfav'),c.n,true);$('#hfav').onclick=()=>{favToggle(c.n);favBoton($('#hfav'),c.n,true);};
  const v=$('#hv');if(heroHls){heroHls.destroy();heroHls=null;}v.removeAttribute('src');
  if(document.hidden||seccion!=='Inicio'||$('#visor').classList.contains('abierto')||$('#ficha').classList.contains('abierta'))return;
