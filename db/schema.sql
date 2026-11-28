@@ -201,7 +201,7 @@ begin
   if u is null then raise exception 'Sin sesión'; end if;
   select * into c from cuenta where user_id = u;
   lim := case estado_plus(c) when 'interna' then 10 when 'plus' then 2 when 'prueba' then 2 else 1 end;
-  delete from pantalla where user_id = u and visto < now() - interval '90 seconds';
+  delete from pantalla where user_id = u and visto < now() - interval '5 minutes';
   insert into pantalla(user_id, disp, nombre) values (u, left(p_disp,64), left(p_nombre,60))
     on conflict (user_id, disp) do update set visto = now(), nombre = coalesce(excluded.nombre, pantalla.nombre);
   select count(*) into act from pantalla where user_id = u;
