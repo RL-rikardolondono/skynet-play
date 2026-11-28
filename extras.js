@@ -225,13 +225,7 @@ function sonidoEntrada(A){const t=A.currentTime+0.03,H=t+1.0;
  [587.33,739.99,880,1174.66,1479.98,1760].forEach((f,i)=>{const o=A.createOscillator();o.type='triangle';o.frequency.value=f;const g=A.createGain();const ti=H+0.12+i*0.075;env(g,[[ti,0],[ti+0.01,0.09],[ti+1.6,0.0001]]);o.connect(g);g.connect(master);g.connect(rev);o.start(ti);o.stop(ti+1.7);});
  return H;}
 window.sonidoEntrada=sonidoEntrada;
-(function(){try{const el=$('#intro');if(!el||el.classList.contains('fuera')||!window.introFin)return;
- try{if(localStorage.getItem('sp_cortinilla')==='0')return;}catch(e){}
- let A;try{A=actx=actx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
- // solo suena si el equipo lo permite sin tocar; nunca detiene la entrada
- if(A.state==='running'){clearTimeout(window.introT);try{sonidoEntrada(A);}catch(e){}window.introT=setTimeout(window.introFin,3900);}
- else{try{A.resume().then(()=>{if(A.state==='running'&&el.isConnected&&!el.classList.contains('fuera')){clearTimeout(window.introT);try{sonidoEntrada(A);}catch(e){}window.introT=setTimeout(window.introFin,3900);}}).catch(()=>{});}catch(e){}}
-}catch(e){window.introFin&&window.introFin();}})();
+/* (la entrada de la app no lleva sonido: se dejó como era antes) */
 const _abrirVisor=abrirVisor;window.abrirVisor=abrirVisor=function(t){{const V=$('#visor');if(!V.classList.contains('abierto')||V.classList.contains('mini'))cortinilla();}sonVid='';ccVid='';const s=$('#sonando');s&&s.classList.remove('on');medSesion(t);return _abrirVisor.apply(this,arguments);};
 // botón de descarga en películas
 (function(){const b=document.createElement('button');b.className='rec';b.id='vdesc';b.title='Descargar para ver sin internet';b.setAttribute('aria-label','Descargar para ver sin internet');b.textContent='⬇';$('#vcast').before(b);b.onclick=descargar;})();
