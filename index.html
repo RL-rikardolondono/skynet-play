@@ -146,7 +146,17 @@ main{position:relative;z-index:2;padding-bottom:30px}
 .tarjeta .img video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;opacity:0;transition:opacity .5s}
 .tarjeta .img video.on{opacity:1}
 .tarjeta .quitar{display:none}
-#visor .top .fav{font-size:24px;margin-left:auto}
+#visor .top .rec{font-size:26px;margin-left:auto}#visor .top .fav{font-size:24px}
+#yttapa,#ytctl,.marcaSP{display:none}
+#visor.yt #yttapa{display:block;position:absolute;inset:0;z-index:2}
+#visor.yt .marcaSP{display:block;position:absolute;left:22px;bottom:78px;z-index:3;font:800 18px "Barlow Condensed",sans-serif;letter-spacing:2px;color:rgba(255,255,255,.55);pointer-events:none}#visor.yt .marcaSP b{color:rgba(255,77,94,.75)}
+#visor.yt #ytctl{display:flex;position:absolute;left:0;right:0;bottom:0;z-index:4;align-items:center;gap:10px;padding:30px 18px 14px;background:linear-gradient(0deg,rgba(0,0,0,.9),transparent);transition:opacity .4s;color:#fff;font:600 14px "Public Sans",sans-serif}
+#visor.yt.quieto #ytctl,#visor.yt.quieto .marcaSP{opacity:0}
+#ytctl button{background:none;border:0;color:#fff;font-size:22px;padding:6px 8px;border-radius:8px;cursor:pointer}#ytctl button:hover{background:rgba(215,38,61,.8)}
+#ytbar{flex:1;accent-color:#D7263D;height:4px;cursor:pointer}
+#visor.mini #ytctl,#visor.mini .marcaSP{display:none!important}
+#visor.yt #vmedio iframe{pointer-events:none}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(20,20,20,.95);color:#fff;padding:12px 20px;border-radius:30px;z-index:99;font:600 15px "Public Sans",sans-serif;opacity:0;transition:opacity .3s;pointer-events:none}#toast.on{opacity:1}
 #visor .top .fav.si{color:var(--rojo2)}
 #visor .zap{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:56px;height:96px;border:0;border-radius:10px;background:rgba(0,0,0,.45);color:#fff;font-size:40px;transition:opacity .4s}
 #visor .zap:hover{background:rgba(215,38,61,.8)}
@@ -241,10 +251,12 @@ footer a{color:var(--rojo2)}
 <div id="ficha"><div class="caja"><div class="ban" id="fban"><button class="x" id="fx" aria-label="Cerrar">✕</button><div class="info"><h2 id="ftit"></h2><div class="meta" id="fmeta"></div><button class="btn play" id="fver">▶&nbsp; Ver</button></div></div><div class="cuerpo"><div class="temps" id="ftemps"></div><div class="caps" id="fcaps"></div></div></div></div>
 
 <div id="visor" role="dialog" aria-modal="true">
- <div class="top"><button class="min" id="minimizar" aria-label="Minimizar">⌄</button><h3 id="vtitulo"></h3><span class="envivo" id="vvivo">EN VIVO</span><button class="fav" id="vfav" aria-label="Mi lista">♡</button><button id="cerrar" aria-label="Cerrar">✕</button></div>
+ <div class="top"><button class="min" id="minimizar" aria-label="Minimizar">⌄</button><h3 id="vtitulo"></h3><span class="envivo" id="vvivo">EN VIVO</span><button class="rec" id="vrec" aria-label="Recargar" title="Recargar">⟳</button><button class="fav" id="vfav" aria-label="Mi lista">♡</button><button id="cerrar" aria-label="Cerrar">✕</button></div>
  <div id="minictl"><button id="mexp" aria-label="Agrandar">⤢</button><button id="mcer" aria-label="Cerrar">✕</button></div>
  <button class="zap izq" id="zant" aria-label="Canal anterior">‹</button><button class="zap der" id="zsig" aria-label="Canal siguiente">›</button>
  <div id="vmedio"></div>
+ <div id="yttapa"></div><div class="marcaSP">SKYNET <b>PLAY</b></div>
+ <div id="ytctl"><button id="ytant" aria-label="Anterior">⏮</button><button id="ytpp" aria-label="Pausa">❚❚</button><button id="ytsig" aria-label="Siguiente">⏭</button><span id="ytt">0:00</span><input type="range" id="ytbar" min="0" max="1000" value="0" aria-label="Avance"><span id="ytd">0:00</span><button id="ytmute" aria-label="Sonido">🔊</button><button id="ytfs" aria-label="Pantalla completa">⛶</button></div>
  <div id="radioUI"></div>
  <div id="ident"><div class="aro"><div id="ilogo"></div></div><div class="nom" id="inom"></div>
   <div class="err">Este canal no responde en este momento.<br><button class="btn rojo" id="ivolver">Ver otro canal</button></div>
@@ -368,9 +380,9 @@ function ytAPI(){return new Promise(r=>{if(window.YT&&YT.Player)return r();const
 async function abrirEpisodio(si,ti,k){const s=SERIES[si],tp=s.temps[ti],L=caps(tp);if(k>=L.length){ti++;k=0;if(ti>=s.temps.length)return cerrar();return abrirEpisodio(si,ti,0);}
  $('#ficha').classList.remove('abierta');actual=-1;epAct={si,ti,k};abrirVisor(`${s.t} · ${s.temps.length>1?tp.n+' · ':''}${s.g==='Conciertos'?'Presentación':'Capítulo'} ${k+1}`,false,true);$('#vfav').style.display='none';identMostrar(s.t,miniatura(s.v));
  const P=PROG.get();const e=P[s.t]||{vis:[]};e.t=ti;e.k=k;e.ts=Date.now();e.vis=[...new Set([...(e.vis||[]),ti+'-'+k])].slice(-400);P[s.t]=e;PROG.set(P);
- $('#vmedio').innerHTML='<div id="ytp"></div>';await ytAPI();if(!epAct||epAct.si!==si||epAct.k!==k||epAct.ti!==ti)return;
- ytP=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:{listType:'playlist',list:tp.l,index:L[k]+1,autoplay:1,rel:0,playsinline:1,modestbranding:1},
-  events:{onReady:ev=>{ev.target.playVideo();},onStateChange:ev=>{if(ev.data===1)identOcultar();if(ev.data===0)zapEp(1);},onError:()=>zapEp(1)}});}
+ $('#visor').classList.add('yt');ytReloj();$('#vmedio').innerHTML='<div id="ytp"></div>';await ytAPI();if(!epAct||epAct.si!==si||epAct.k!==k||epAct.ti!==ti)return;
+ ytP=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:{listType:'playlist',list:tp.l,index:L[k]+1,autoplay:1,controls:0,rel:0,playsinline:1,iv_load_policy:3,disablekb:1,fs:0,cc_load_policy:0},
+  events:{onReady:ev=>{ev.target.playVideo();},onStateChange:ev=>{$('#ytpp').textContent=ev.data===1?'❚❚':'▶';if(ev.data===1)identOcultar();if(ev.data===0)zapEp(1);},onError:()=>zapEp(1)}});}
 function zapEp(d){if(!epAct)return;const {si,ti,k}=epAct;const s=SERIES[si];let nk=k+d,nt=ti;if(nk<0){if(nt===0)nk=0;else{nt--;nk=caps(s.temps[nt]).length-1;}}abrirEpisodio(si,nt,nk);}
 
 /* vista previa al pasar el mouse */
@@ -382,6 +394,26 @@ if(matchMedia('(hover:hover)').matches){
    t.querySelector('.img').appendChild(v);prevV=v;prevH=new Hls({maxBufferLength:6,capLevelToPlayerSize:true});prevH.loadSource(c.u);prevH.attachMedia(v);v.onplaying=()=>v.classList.add('on');v.play().catch(()=>{});},900);});
  document.addEventListener('mouseout',e=>{const t=e.target.closest('.tarjeta[data-tipo=tv]');if(t&&!t.contains(e.relatedTarget))prevQuitar();});
 }
+
+/* controles propios para YouTube */
+let ytRT=null;const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x;};
+function ytReloj(){clearInterval(ytRT);ytRT=setInterval(()=>{if(!ytP||!ytP.getDuration)return;const d=ytP.getDuration(),t=ytP.getCurrentTime();if(d>0&&!ytArr){$('#ytbar').value=Math.round(t/d*1000);}$('#ytt').textContent=fmt(t);$('#ytd').textContent=fmt(d);},500);}
+let ytArr=false;
+$('#yttapa').onclick=()=>{const q=$('#visor').classList.contains('quieto');despertar();if(!q&&ytP&&ytP.getPlayerState){ytP.getPlayerState()===1?ytP.pauseVideo():ytP.playVideo();}};
+$('#yttapa').addEventListener('mousemove',despertar);
+$('#ytpp').onclick=()=>{if(ytP&&ytP.getPlayerState)ytP.getPlayerState()===1?ytP.pauseVideo():ytP.playVideo();despertar();};
+$('#ytant').onclick=()=>zapEp(-1);$('#ytsig').onclick=()=>zapEp(1);
+$('#ytbar').oninput=()=>{ytArr=true;despertar();};$('#ytbar').onchange=()=>{if(ytP&&ytP.getDuration)ytP.seekTo($('#ytbar').value/1000*ytP.getDuration(),true);ytArr=false;};
+$('#ytmute').onclick=()=>{if(!ytP)return;if(ytP.isMuted()){ytP.unMute();$('#ytmute').textContent='🔊';}else{ytP.mute();$('#ytmute').textContent='🔇';}despertar();};
+$('#ytfs').onclick=()=>{const v=$('#visor');document.fullscreenElement?document.exitFullscreen():(v.requestFullscreen||v.webkitRequestFullscreen).call(v);};
+/* recargar lo que se está viendo */
+let ultimo=null;
+$('#vrec').onclick=()=>{if(epAct){const {si,ti,k}=epAct;abrirEpisodio(si,ti,k);}else if(ultimo)ultimo();};
+/* la flecha atrás nunca saca de la app sin aviso */
+function toast(t){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e);}e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200);}
+let salirT=0;try{history.replaceState({sp:'base'},'');history.pushState({sp:'app'},'');}catch(e){}
+addEventListener('popstate',ev=>{const V=$('#visor');if(V.classList.contains('abierto')&&!V.classList.contains('mini'))return;if($('#ficha').classList.contains('abierta'))return;
+ if(ev.state&&ev.state.sp==='base'){if(Date.now()-salirT<2500){history.back();return;}salirT=Date.now();toast('Presione atrás otra vez para salir de SkyNet Play');try{history.pushState({sp:'app'},'')}catch(e){}}});
 
 /* reproductor */
 let identT0=0,quietoT=null;
@@ -402,7 +434,7 @@ function vecinos(i){const c=CANALES[i];return CANALES.map((x,k)=>k).filter(k=>(k
 function zap(d){if(actual<0)return;const l=vecinos(actual);if(l.length<=1){cerrar();return;}const p=l.indexOf(actual);abrirCanal(l[(p+d+l.length)%l.length]);}
 $('#zant').onclick=()=>epAct?zapEp(-1):zap(-1);$('#zsig').onclick=()=>epAct?zapEp(1):zap(1);
 
-function abrirCanal(i){const c=CANALES[i];epAct=null;actual=i;abrirVisor(c.n,true,true);identMostrar(c.n,c.l);historial(c.n);
+function abrirCanal(i){ultimo=()=>abrirCanal(i);epAct=null;const c=CANALES[i];epAct=null;actual=i;abrirVisor(c.n,true,true);identMostrar(c.n,c.l);historial(c.n);
  favBoton($('#vfav'),c.n);$('#vfav').onclick=()=>{favToggle(c.n);favBoton($('#vfav'),c.n);};
  $('#vmedio').innerHTML='<video id="med" controls autoplay playsinline></video>';const el=$('#med');
  el.onplaying=identOcultar;el.onerror=identError;const yo=i;setTimeout(()=>{if(actual===yo&&!(el.currentTime>0))identError();},20000);
@@ -410,19 +442,19 @@ function abrirCanal(i){const c=CANALES[i];epAct=null;actual=i;abrirVisor(c.n,tru
   hls.on(Hls.Events.ERROR,(ev,d)=>{if(d.fatal){if(d.type==='mediaError')hls.recoverMediaError();else identError();}});}
  else el.src=c.u;
  el.play().catch(()=>{el.muted=true;el.play().catch(()=>{});});}
-function abrirRadio(i){const r=RADIOS[i];epAct=null;actual=-1;abrirVisor(r.n,true,false);identMostrar(r.n,r.f);
+function abrirRadio(i){ultimo=()=>abrirRadio(i);epAct=null;const r=RADIOS[i];epAct=null;actual=-1;abrirVisor(r.n,true,false);identMostrar(r.n,r.f);
  const ui=$('#radioUI');ui.style.display='flex';
  ui.innerHTML=`${r.f?`<img src="${esc(r.f)}" alt="">`:'<div class="ico">📻</div>'}<div style="font:700 30px 'Barlow Condensed'">${esc(r.n)}</div><div class="ondas"><i></i><i></i><i></i><i></i><i></i></div><div class="vol"><button id="rpausa" aria-label="Pausa">❚❚</button></div><audio id="med" autoplay></audio>`;
  const el=$('#med');el.onplaying=()=>{identOcultar();$('.ondas').style.visibility='visible';};el.onerror=identError;el.src=r.u;el.play().catch(()=>{});
  $('#rpausa').onclick=()=>{if(el.paused){el.play();$('#rpausa').textContent='❚❚';$('.ondas').style.visibility='visible';}else{el.pause();$('#rpausa').textContent='▶';$('.ondas').style.visibility='hidden';}};}
-async function abrirPeli(p){epAct=null;actual=-1;abrirVisor(p.t,false,false);identMostrar(p.t,'https://archive.org/services/img/'+p.id);
+async function abrirPeli(p){ultimo=()=>abrirPeli(p);epAct=null;epAct=null;actual=-1;abrirVisor(p.t,false,false);identMostrar(p.t,'https://archive.org/services/img/'+p.id);
  $('#vmedio').innerHTML='<video id="med" controls autoplay playsinline></video>';const el=$('#med');el.onplaying=identOcultar;el.onerror=identError;
  try{const md=await (await fetch('https://archive.org/metadata/'+encodeURIComponent(p.id))).json();
   const fs=md.files.filter(x=>/\.mp4$/i.test(x.name)).sort((a,b)=>(+b.size||0)-(+a.size||0));
   const pref=fs.find(x=>/512kb|h\.264/i.test(x.name+x.format))||fs[0];if(!pref)return identError();
   el.src='https://archive.org/download/'+p.id+'/'+encodeURIComponent(pref.name).replace(/%2F/g,'/');el.play().catch(()=>{});
  }catch(e){identError();}}
-function cerrar(sil){if(hls){hls.destroy();hls=null;}if(ytP){try{ytP.destroy()}catch(e){}ytP=null;}const m=$('#med');if(m){m.pause();m.removeAttribute('src');m.load&&m.load();}
+function cerrar(sil){$('#visor').classList.remove('yt');clearInterval(ytRT);if(hls){hls.destroy();hls=null;}if(ytP){try{ytP.destroy()}catch(e){}ytP=null;}const m=$('#med');if(m){m.pause();m.removeAttribute('src');m.load&&m.load();}
  $('#vmedio').innerHTML='';const ui=$('#radioUI');ui.innerHTML='';ui.style.display='none';
  if(!sil){$('#visor').classList.remove('abierto','mini');document.body.style.overflow='';actual=-1;epAct=null;if(seccion==='Inicio'){pintar();heroArrancar();}}}
 $('#cerrar').onclick=()=>cerrar();$('#minimizar').onclick=minimizar;$('#mexp').onclick=e=>{e.stopPropagation();agrandar();};$('#mcer').onclick=e=>{e.stopPropagation();cerrar();};$('#minictl').onclick=agrandar;$('#ivolver').onclick=()=>cerrar();
