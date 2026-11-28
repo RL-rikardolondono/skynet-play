@@ -314,6 +314,7 @@ body.tv .tarjeta:focus,body.tv .cat:focus,body.tv .t10:focus{outline:none;transf
 body.tv .tarjeta:focus .img,body.tv .t10:focus .img,body.tv .cat:focus{box-shadow:0 0 0 4px #fff,0 14px 30px rgba(0,0,0,.7)}
 body.tv button:focus,body.tv input:focus{outline:3px solid #fff;outline-offset:2px}
 body.tv .flecha{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 4vw 18px}.chips button{background:#1b1e26;border:1px solid #2a2d36;color:#fff;border-radius:999px;padding:8px 14px;font-size:14px}.chips button:hover,.chips button:focus{border-color:var(--rojo2);background:#2a0d13;outline:none}
 </style>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a0b0f"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"></head>
 <body>
@@ -409,13 +410,16 @@ function pintarNinos(){$('#hero').style.display='none';let html='<p class="aviso
  const CN=CANALES.map((c,i)=>c.g==='Niños'&&!CAIDOS.es(c)?tarjetaCanal(c,i):'').filter(Boolean);html+=rejilla('Canales infantiles',CN);html+=rejilla('Series infantiles',seriesDe('Infantiles'));
  DOMINIO.forEach((d,gi)=>{if(/Popeye|Félix|Lulú|Superman/.test(d.g))html+=rejilla(d.g,d.items.map((x,k)=>tarjetaDP(gi,k)),'pelis');});
  const m=$('#contenido');m.className='pagina';m.innerHTML=html;}
+const BANDERA={'Colombia':'🇨🇴','Italia':'🇮🇹','Alemania':'🇩🇪','Argentina':'🇦🇷','Bolivia':'🇧🇴','Brasil':'🇧🇷','Chile':'🇨🇱','Corea del Sur':'🇰🇷','Ecuador':'🇪🇨','Francia':'🇫🇷','Guatemala':'🇬🇹','Honduras':'🇭🇳','México':'🇲🇽','Paraguay':'🇵🇾','Perú':'🇵🇪','Puerto Rico':'🇵🇷','República Dominicana':'🇩🇴','Venezuela':'🇻🇪','España':'🇪🇸'};
+const slugP=p=>String(p).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]+/g,'-');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-salta]');if(!b)return;const t=document.getElementById(b.dataset.salta);if(t){const y=t.closest('section').getBoundingClientRect().top+scrollY-90;scrollTo({top:y,behavior:'smooth'});}});
 function pintar(){
  const q=$('#q').value.trim().toLowerCase();const f=x=>!q||String(x).toLowerCase().includes(q);
  if(NINOS){pintarNinos();return;}
  const hero=seccion==='Inicio'&&!q;$('#hero').style.display=hero?'':'none';
  let html='';
  const canalesDe=g=>CANALES.map((c,i)=>c.g===g&&(f(c.n)||f(c.p||''))?tarjetaCanal(c,i):'').filter(Boolean);
- const filaPais=p=>fila(p,CANALES.map((c,i)=>c.g==='Países'&&c.p===p?tarjetaCanal(c,i):'').filter(Boolean));
+ const filaPais=p=>fila(`<span id="p-${slugP(p)}"></span>${BANDERA[p]||''} ${esc(p)}`,CANALES.map((c,i)=>c.g==='Países'&&c.p===p?tarjetaCanal(c,i):'').filter(Boolean));
  const paises=[...new Set(CANALES.filter(c=>c.g==='Países').map(c=>c.p))];
  if(q){
   html+=rejilla('Canales',CANALES.map((c,i)=>f(c.n)||f(c.p||'')||f(c.g)?tarjetaCanal(c,i):'').filter(Boolean));
@@ -433,15 +437,15 @@ function pintar(){
   for(const g of ['Noticias','Películas','Niños','Retro 70-80-90']) html+=fila(g,canalesDe(g));
   if(PELIS.length) html+=fila('Cine clásico',PELIS.slice(0,30).map(tarjetaPeli),'Dominio público');
   if(DOMINIO.length) html+=fila('Series y caricaturas clásicas',DOMINIO.flatMap((d,gi)=>d.items.slice(0,3).map((x,k)=>tarjetaDP(gi,k))),'Dominio público');html+=fila('Ciencia y espacio',seriesDe('Ciencia y espacio'),'NASA');
-  html+=fila('Canales del mundo',paises.map(p=>{const c=CANALES.find(x=>x.p===p);return `<div class="cat" data-ir="Países" data-p="${esc(p)}" style="background:linear-gradient(180deg,rgba(0,0,0,.1) 20%,rgba(10,11,15,.92)),url('img/cat-mundo.jpg') center/cover,linear-gradient(135deg,#1b1e26,#3a0d15)"><span class="em">🌎</span>${esc(p)}<small>${CANALES.filter(x=>x.p===p).length} canales</small></div>`;}));
+  html+=fila('Canales del mundo',paises.map(p=>{const c=CANALES.find(x=>x.p===p);return `<div class="cat" data-ir="Países" data-p="${esc(p)}" style="background:linear-gradient(180deg,rgba(0,0,0,.1) 20%,rgba(10,11,15,.92)),url('img/cat-mundo.jpg') center/cover,linear-gradient(135deg,#1b1e26,#3a0d15)"><span class="em">${BANDERA[p]||'🌎'}</span>${esc(p)}<small>${CANALES.filter(x=>x.p===p).length} canales</small></div>`;}));
   html+=fila('Conciertos completos',seriesDe('Conciertos'));html+=fila('Música en vivo 24 horas',canalesDe('Música'));html+=fila('Novelas latinas',seriesDe('Novelas latinas'));html+=fila('Series turcas',seriesDe('Series turcas'));html+=fila('Documentales DW',seriesDe('Documentales'));
   html+=fila('Juegos y streamers',canalesDe('Juegos y eSports'),'Algunos transmiten solo en vivo');html+=fila('Cocina',[...seriesDe('Cocina'),...canalesDe('Cocina')]);
   for(const g of ['Series','Documentales','Cultura','Fe','España']) html+=fila(g==='Series'?'Series en vivo':g,canalesDe(g));
   for(const p of paises) html+=filaPais(p);
- } else if(seccion==='Países'){for(const p of paises) html+=filaPais(p);}
+ } else if(seccion==='Países'){html+=`<div class="chips">${paises.map(p=>`<button data-salta="p-${slugP(p)}">${(BANDERA[p]||'🌎')+' '+esc(p)}</button>`).join('')}</div>`;for(const p of paises) html+=filaPais(p);}
  else if(seccion==='Conciertos'){html+=rejilla('Conciertos completos',seriesDe('Conciertos'));html+=rejilla('Música en vivo 24 horas',canalesDe('Música'));}
  else if(seccion==='Series y novelas'){for(const g of SGEN) html+=rejilla(g,seriesDe(g));}
- else if(seccion==='Radio') html+=rejilla('Emisoras de radio',RADIOS.map(tarjetaRadio));
+ else if(seccion==='Radio'){const PN={CO:'🇨🇴 Colombia',IT:'🇮🇹 Italia'};const cs=[...new Set(RADIOS.map(r=>r.c))].sort((a,b)=>(a==='CO'?-1:b==='CO'?1:0));html+=`<div class="chips">${cs.map(c=>`<button data-salta="r-${c}">${PN[c]||c}</button>`).join('')}</div>`;for(const c of cs)html+=rejilla(`<span id="r-${c}"></span>Radio · ${PN[c]||c}`,RADIOS.map((r,i)=>r.c===c?tarjetaRadio(r,i):'').filter(Boolean));}
  else if(seccion==='Cine clásico') html+=PELIS.length?rejilla('Cine clásico',PELIS.map(tarjetaPeli),'pelis'):'<p class="vacio">Cargando películas…</p>';
  else if(seccion==='Mi lista') html+=rejilla('Mi lista',deNombres(LS.get('sp_fav')).map(i=>tarjetaCanal(CANALES[i],i)))||'<p class="vacio">Aún no tiene canales en su lista. Ábralo y toque ♡.</p>';
  else if(seccion==='Dominio público'){html+='<p class="aviso">🏛️ <b>Dominio público:</b> obras que ya no tienen derechos de autor y son libres para todos (Internet Archive y la NASA). Casi todas están en su idioma original, inglés.</p>';
@@ -476,7 +480,7 @@ function favToggle(n){let f=LS.get('sp_fav');f=f.includes(n)?f.filter(x=>x!==n):
 function favBoton(b,n,largo){const si=LS.get('sp_fav').includes(n);b.classList.toggle('si',si);b.textContent=largo?(si?'✓ En mi lista':'＋ Mi lista'):(si?'♥':'♡');}
 function historial(n){LS.set('sp_hist',[n,...LS.get('sp_hist').filter(x=>x!==n)].slice(0,12));}
 
-document.addEventListener('click',e=>{const cat=e.target.closest('.cat');if(cat){ir(cat.dataset.ir);if(cat.dataset.p)setTimeout(()=>{const h=[...document.querySelectorAll('.fila h2')].find(x=>x.textContent.startsWith(cat.dataset.p));h&&h.scrollIntoView({behavior:'smooth',block:'center'});},50);return;}
+document.addEventListener('click',e=>{const cat=e.target.closest('.cat');if(cat){ir(cat.dataset.ir);if(cat.dataset.p)setTimeout(()=>{const h=document.getElementById('p-'+slugP(cat.dataset.p));h&&h.closest('section').scrollIntoView({behavior:'smooth',block:'center'});},80);return;}
  const t=e.target.closest('[data-tipo]');if(!t)return;const i=+t.dataset.i;
  if(t.dataset.tipo==='vpos'){const v=VPOS.get()[t.dataset.id];if(v)abrirPeli(v.p);}else if(t.dataset.tipo==='dp'){const it=DOMINIO[i].items[+t.dataset.k];abrirPeli({id:it.id,t:DOMINIO[i].g+' · '+it.t,y:it.y});}else if(t.dataset.tipo==='tv')abrirCanal(i);else if(t.dataset.tipo==='radio')abrirRadio(i);else if(t.dataset.tipo==='serie')abrirFicha(i);else if(t.dataset.tipo==='seguir'){const s=prog(i);abrirEpisodio(i,s.t,s.k);}else if(t.dataset.tipo==='peli')abrirPeli(PELIS[i]);else if(window.extraAbrir)extraAbrir(t);});
 
@@ -634,7 +638,7 @@ async function cargarRadios(){
  for(const srv of ['de1','de2','fi1','nl1']){
   try{const j=await (await fetch(`https://${srv}.api.radio-browser.info/json/stations/byuuid?uuids=${ids.join(',')}`)).json();
    const m=new Map(j.map(s=>[s.stationuuid,s]));
-   RADIOS=ids.map(id=>m.get(id)).filter(s=>s&&s.url_resolved&&s.url_resolved.startsWith('https')).map(s=>({n:s.name.trim().replace(/\s+-\s+.*$/,'').slice(0,60),u:s.url_resolved,f:s.favicon&&s.favicon.startsWith('https')?s.favicon:''}));
+   RADIOS=ids.map(id=>m.get(id)).filter(s=>s&&s.url_resolved&&s.url_resolved.startsWith('https')).map(s=>({n:s.name.trim().replace(/\s+-\s+.*$/,'').slice(0,60),u:s.url_resolved,f:s.favicon&&s.favicon.startsWith('https')?s.favicon:'',c:s.countrycode||''}));
    pintar();return;}catch(e){}
  }
 }
@@ -653,6 +657,6 @@ async function cargarPelis(){
  try{SERIES=await (await fetch('series.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}
  pintar();setTimeout(heroArrancar,document.getElementById('intro')?2400:0);cargarRadios();cargarPelis();})();
 </script>
-<script src="extras.js?v=10"></script>
+<script src="extras.js?v=11"></script>
 </body>
 </html>
