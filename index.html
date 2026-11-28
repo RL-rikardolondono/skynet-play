@@ -414,7 +414,7 @@ function fichaPintar(){const s=SERIES[fichaI];const P=PROG.get()[s.t]||{};
 function cerrarFicha(){$('#ficha').classList.remove('abierta');if(!$('#visor').classList.contains('abierto')||$('#visor').classList.contains('mini'))document.body.style.overflow='';if(seccion==='Inicio')pintar();}
 $('#fx').onclick=cerrarFicha;$('#ficha').onclick=e=>{if(e.target.id==='ficha')cerrarFicha();};
 function ytAPI(){return new Promise(r=>{if(window.YT&&YT.Player)return r();const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev&&prev();r();};if(!document.getElementById('ytapi')){const s=document.createElement('script');s.id='ytapi';s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);}});}
-async function abrirEpisodio(si,ti,k){const s=SERIES[si],tp=s.temps[ti],L=caps(tp);if(k>=L.length){ti++;k=0;if(ti>=s.temps.length)return cerrar();return abrirEpisodio(si,ti,0);}
+async function abrirEpisodio(si,ti,k){const s=SERIES[si],tp=s.temps[ti],L=caps(tp);if(!epAct||epAct.si!==si)contar('serie',s.t);if(k>=L.length){ti++;k=0;if(ti>=s.temps.length)return cerrar();return abrirEpisodio(si,ti,0);}
  $('#ficha').classList.remove('abierta');actual=-1;epAct={si,ti,k};abrirVisor(`${s.t} · ${s.temps.length>1?tp.n+' · ':''}${VIDS.includes(s.g)?'Video':'Capítulo'} ${k+1}`,false,true);$('#vfav').style.display='none';identMostrar(s.t,miniatura(s.v));
  const P=PROG.get();const e=P[s.t]||{vis:[]};e.t=ti;e.k=k;e.ts=Date.now();e.vis=[...new Set([...(e.vis||[]),ti+'-'+k])].slice(-400);P[s.t]=e;PROG.set(P);
  $('#visor').classList.add('yt');ytReloj();$('#vmedio').innerHTML='<div id="ytp"></div>';await ytAPI();if(!epAct||epAct.si!==si||epAct.k!==k||epAct.ti!==ti)return;
@@ -468,6 +468,10 @@ $('#vcast').onclick=async()=>{const f=fuenteActual();if(!f){toast('Este contenid
  const m=$('#med');if(m&&m.webkitShowPlaybackTargetPicker&&!castCtx){m.webkitShowPlaybackTargetPicker();return;}
  if(!castCtx){toast('Para enviar a la TV use Google Chrome con un Chromecast o Smart TV en la misma red Wi-Fi.');return;}
  try{await castCtx.requestSession();const ses=castCtx.getCurrentSession();const mi=new chrome.cast.media.MediaInfo(f.u,f.tipo);mi.metadata=new chrome.cast.media.GenericMediaMetadata();mi.metadata.title=f.t;if(f.tipo!=='video/mp4')mi.streamType=chrome.cast.media.StreamType.LIVE;await ses.loadMedia(new chrome.cast.media.LoadRequest(mi));if(m)m.pause();toast('Enviado a '+ses.getCastDevice().friendlyName);}catch(e){if(e!=='cancel'&&e&&e.code!=='cancel')toast('No se pudo enviar a la TV');}};
+/* estadísticas anónimas (solo conteo, sin datos personales) */
+const slug=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
+function contar(tipo,n){try{fetch('https://abacus.jasoncameron.dev/hit/skynetplay/'+tipo+'-'+slug(n),{keepalive:true}).catch(()=>{});}catch(e){}}
+try{const d=new Date().toISOString().slice(0,10);if(sessionStorage.getItem('sp_v')!==d){sessionStorage.setItem('sp_v',d);contar('visitas','total');}}catch(e){}
 /* recargar lo que se está viendo */
 let ultimo=null;
 $('#vrec').onclick=()=>{if(epAct){const {si,ti,k}=epAct;abrirEpisodio(si,ti,k);}else if(ultimo)ultimo();};
@@ -496,7 +500,7 @@ function vecinos(i){const c=CANALES[i];return CANALES.map((x,k)=>k).filter(k=>(k
 function zap(d){if(actual<0)return;const l=vecinos(actual);if(l.length<=1){cerrar();return;}const p=l.indexOf(actual);abrirCanal(l[(p+d+l.length)%l.length]);}
 $('#zant').onclick=()=>epAct?zapEp(-1):zap(-1);$('#zsig').onclick=()=>epAct?zapEp(1):zap(1);
 
-function abrirCanal(i){ultimo=()=>abrirCanal(i);epAct=null;const c=CANALES[i];epAct=null;actual=i;abrirVisor(c.n,true,true);identMostrar(c.n,c.l);historial(c.n);
+function abrirCanal(i){ultimo=()=>abrirCanal(i);contar('tv',CANALES[i].n);epAct=null;const c=CANALES[i];epAct=null;actual=i;abrirVisor(c.n,true,true);identMostrar(c.n,c.l);historial(c.n);
  favBoton($('#vfav'),c.n);$('#vfav').onclick=()=>{favToggle(c.n);favBoton($('#vfav'),c.n);};
  if(c.tw){const yo=i;twVivo(c.tw).then(v=>{if(actual!==yo)return;
    if(!v){$('#inom').textContent=c.n+' no está transmitiendo en este momento';$('#ident .err').firstChild.textContent=c.n+' transmite solo en vivo, en ciertos horarios, y ahora está fuera del aire. Vuelva más tarde.';$('#ident').classList.add('error');return;}
@@ -511,12 +515,12 @@ function abrirCanal(i){ultimo=()=>abrirCanal(i);epAct=null;const c=CANALES[i];ep
   hls.on(Hls.Events.ERROR,(ev,d)=>{if(d.fatal){if(d.type==='mediaError')hls.recoverMediaError();else identError();}});}
  else el.src=c.u;
  el.play().catch(()=>{el.muted=true;el.play().catch(()=>{});});}
-function abrirRadio(i){ultimo=()=>abrirRadio(i);epAct=null;const r=RADIOS[i];epAct=null;actual=-1;abrirVisor(r.n,true,false);identMostrar(r.n,r.f);
+function abrirRadio(i){ultimo=()=>abrirRadio(i);contar('radio',RADIOS[i].n);epAct=null;const r=RADIOS[i];epAct=null;actual=-1;abrirVisor(r.n,true,false);identMostrar(r.n,r.f);
  const ui=$('#radioUI');ui.style.display='flex';
  ui.innerHTML=`${r.f?`<img src="${esc(r.f)}" alt="">`:'<div class="ico">📻</div>'}<div style="font:700 30px 'Barlow Condensed'">${esc(r.n)}</div><div class="ondas"><i></i><i></i><i></i><i></i><i></i></div><div class="vol"><button id="rpausa" aria-label="Pausa">❚❚</button></div><audio id="med" autoplay></audio>`;
  const el=$('#med');el.onplaying=()=>{identOcultar();$('.ondas').style.visibility='visible';};el.onerror=identError;el.src=r.u;el.play().catch(()=>{});
  $('#rpausa').onclick=()=>{if(el.paused){el.play();$('#rpausa').textContent='❚❚';$('.ondas').style.visibility='visible';}else{el.pause();$('#rpausa').textContent='▶';$('.ondas').style.visibility='hidden';}};}
-async function abrirPeli(p){ultimo=()=>abrirPeli(p);epAct=null;epAct=null;actual=-1;abrirVisor(p.t,false,false);$('#visor').classList.add('vod');identMostrar(p.t,'https://archive.org/services/img/'+p.id);
+async function abrirPeli(p){ultimo=()=>abrirPeli(p);contar('cine',p.id);epAct=null;epAct=null;actual=-1;abrirVisor(p.t,false,false);$('#visor').classList.add('vod');identMostrar(p.t,'https://archive.org/services/img/'+p.id);
  $('#vmedio').innerHTML='<video id="med" controls autoplay playsinline></video>';const el=$('#med');el.onplaying=identOcultar;el.onerror=identError;
  try{const md=await (await fetch('https://archive.org/metadata/'+encodeURIComponent(p.id))).json();
   const fs=md.files.filter(x=>/\.mp4$/i.test(x.name)).sort((a,b)=>(+b.size||0)-(+a.size||0));

@@ -1,0 +1,12 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Estadísticas · SkyNet Play</title>
+<style>body{font-family:system-ui,sans-serif;background:#0a0b0f;color:#eee;margin:0;padding:24px}h1{color:#ff4d5e}table{border-collapse:collapse;width:100%;max-width:900px}td,th{padding:8px 10px;border-bottom:1px solid #222;text-align:left}td.n{text-align:right;font-weight:700}small{color:#999}</style></head><body>
+<h1>SkyNet Play · Lo más visto</h1><p id="st">Contando… (puede tardar un minuto)</p><div id="t"></div>
+<script>
+const slug=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
+(async()=>{const C=await (await fetch('canales.json',{cache:'no-store'})).json(),S=await (await fetch('series.json',{cache:'no-store'})).json(),D=await (await fetch('dominio.json',{cache:'no-store'})).json(),P=await (await fetch('peliculas.json',{cache:'no-store'})).json();
+const keys=[['visitas-total','Visitas (días-usuario)','General'],...C.map(c=>['tv-'+slug(c.n),c.n,'TV · '+(c.p||c.g)]),...S.map(s=>['serie-'+slug(s.t),s.t,'Serie · '+s.g]),...D.flatMap(d=>d.items.map(x=>['cine-'+slug(x.id),d.g+' · '+x.t,'Dominio público'])),...P.map(id=>['cine-'+slug(id),id,'Cine clásico'])];
+const out=[];let i=0;async function w(){while(i<keys.length){const k=keys[i++];try{const r=await fetch('https://abacus.jasoncameron.dev/get/skynetplay/'+k[0]);if(r.ok){const j=await r.json();out.push([j.value,k[1],k[2]]);}}catch(e){}document.getElementById('st').textContent='Contando… '+i+' de '+keys.length;}}
+await Promise.all([w(),w(),w(),w(),w(),w()]);out.sort((a,b)=>b[0]-a[0]);
+document.getElementById('st').innerHTML='<small>'+out.length+' contenidos con visitas. Conteo anónimo: no se guarda ningún dato personal.</small>';
+document.getElementById('t').innerHTML='<table><tr><th>#</th><th>Contenido</th><th>Tipo</th><th>Aperturas</th></tr>'+out.map((r,k)=>`<tr><td>${k+1}</td><td>${r[1]}</td><td><small>${r[2]}</small></td><td class="n">${r[0]}</td></tr>`).join('')+'</table>';})();
+</script></body></html>
