@@ -7,8 +7,8 @@ const lss=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const TV=window.SP_TV;
 
 /* ================= PERFILES ================= */
-const AV=Array.from({length:22},(_,k)=>'img/av-'+k+'.jpg');
-const AVG=[['Familia',[6,7,8,9,10,11,12,13],['Niña','Niño','Chica adolescente','Chico adolescente','Mujer','Hombre','Abuela','Abuelo']],['Personalidad',[14,15,16,17,18,19,20,21],['Gamer','Deportista','Cinéfila','Músico','Chef','Lectora','Aventurero','Romántica']],['Divertidos',[0,1,2,3,4,5],['Palomitas','Música','Cohete','Guitarra','Osito','Cine']]];
+const AV=Array.from({length:52},(_,k)=>'img/av-'+k+'.jpg');
+const AVG=[['Familia',[6,7,8,9,10,11,12,13],['Niña','Niño','Chica adolescente','Chico adolescente','Mujer','Hombre','Abuela','Abuelo']],['Personalidad',[14,15,16,17,18,19,20,21],['Gamer','Deportista','Cinéfila','Músico','Chef','Lectora','Aventurero','Romántica']],['Superhéroes',[22,23,24,25,26,27],['Capa roja','Rayo','Armadura dorada','Esmeralda','Cósmica','Mini héroe']],['Figuras de acción',[28,29,30,31,32,33],['Comando','Ninja','Piloto','Astronauta','Caballero','Vaquero']],['Anime',[34,35,36,37,38,39,40,41],['Sakura','Guerrera','Aoi','Hechicera','Gamer neko','Piloto','Espadachín','Rubio']],['Fantasía',[42,43,44,45],['Elfa','Mago','Vampiro','Pirata']],['Robots y galaxia',[46,47,48],['Robotín','Androide','Alien']],['Animales',[49,50,51],['León rey','Zorrito','Panda gamer']],['Divertidos',[0,1,2,3,4,5],['Palomitas','Música','Cohete','Guitarra','Osito','Cine']]];
 function perfiles(){return window.SP_PERFILES();}
 function guardarPerfiles(l){lss('sp_perfiles',l);if(window.spPerfilesCambio)spPerfilesCambio(l);}
 function perfilActual(){return perfiles().find(p=>p.id===window.SP_PERFIL)||perfiles()[0];}
