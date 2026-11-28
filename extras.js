@@ -178,7 +178,7 @@ function cortinilla(){try{if(localStorage.getItem('sp_cortinilla')==='0')return;
  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();}catch(e){return;}
  const A=actx,t=A.currentTime+0.02;
  const comp=A.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=6;comp.connect(A.destination);
- const master=A.createGain();master.gain.value=0.55;master.connect(comp);
+ const master=A.createGain();master.gain.value=0.9;master.connect(comp);
  // eco suave (sensación de sala de cine)
  const eco=A.createDelay();eco.delayTime.value=0.19;const fb=A.createGain();fb.gain.value=0.32;const ecoF=A.createBiquadFilter();ecoF.type='lowpass';ecoF.frequency.value=2500;
  eco.connect(ecoF);ecoF.connect(fb);fb.connect(eco);const ecoG=A.createGain();ecoG.gain.value=0.35;ecoF.connect(ecoG);ecoG.connect(master);
@@ -192,7 +192,7 @@ function cortinilla(){try{if(localStorage.getItem('sp_cortinilla')==='0')return;
  // 3) acorde que se abre (Re mayor con novena), con filtro que barre hacia arriba
  const notas=[73.42,146.83,220,293.66,369.99,440,659.25];const flt=A.createBiquadFilter();flt.type='lowpass';flt.Q.value=4;
  flt.frequency.setValueAtTime(260,t+0.08);flt.frequency.exponentialRampToValueAtTime(5200,t+0.9);flt.frequency.exponentialRampToValueAtTime(1400,t+2.4);
- const cg=A.createGain();cg.gain.setValueAtTime(0.0001,t+0.08);cg.gain.exponentialRampToValueAtTime(0.32,t+0.55);cg.gain.exponentialRampToValueAtTime(0.0001,t+2.6);
+ const cg=A.createGain();cg.gain.setValueAtTime(0.0001,t+0.08);cg.gain.exponentialRampToValueAtTime(0.5,t+0.55);cg.gain.exponentialRampToValueAtTime(0.0001,t+2.6);
  flt.connect(cg);cg.connect(master);cg.connect(eco);
  notas.forEach((f,k)=>{for(const det of [-7,7]){const o=A.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=det+(k%2?3:-3);const g=A.createGain();g.gain.value=0.11/(1+k*0.15);o.connect(g);g.connect(flt);o.start(t+0.08);o.stop(t+2.7);}});
  // 4) brillo final
