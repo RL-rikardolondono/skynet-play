@@ -386,7 +386,7 @@ const CAIDOS={get(){try{return JSON.parse(localStorage.getItem('sp_caidos')||'{}
 
 /* intro */
 (function(){let visto=false;try{visto=sessionStorage.getItem('sp_intro')==='1';sessionStorage.setItem('sp_intro','1');}catch(e){}
- const el=$('#intro');if(visto){el.remove();return;}window.introFin=()=>{clearTimeout(window.introT);if(!el.isConnected||el.classList.contains('fuera'))return;el.classList.add('fuera');setTimeout(()=>el.remove(),700);};window.introT=setTimeout(window.introFin,2700);})();
+ const el=$('#intro');if(visto){el.remove();return;}window.introFin=()=>{clearTimeout(window.introT);if(!el.isConnected||el.classList.contains('fuera'))return;el.classList.add('fuera');setTimeout(()=>el.remove(),700);};window.introT=setTimeout(window.introFin,2700);setTimeout(window.introFin,6000);})();
 addEventListener('scroll',()=>$('#cab').classList.toggle('solido',scrollY>40));
 
 const PRINC=['Inicio','Conciertos','Series y novelas','Países','Películas','Radio','Cine clásico','Dominio público','Mi lista'];
@@ -657,6 +657,6 @@ async function cargarPelis(){
  try{SERIES=await (await fetch('series.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}
  pintar();setTimeout(heroArrancar,document.getElementById('intro')?2400:0);cargarRadios();cargarPelis();})();
 </script>
-<script src="extras.js?v=11"></script>
+<script src="extras.js?v=12"></script>
 </body>
 </html>
