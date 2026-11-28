@@ -75,7 +75,7 @@ footer a{color:var(--rojo2)}
 </div>
 
 <script>
-const GRUPOS=['Noticias','Colombia','Películas','Series','Niños','Documentales','Retro 70-80-90','Música','Cultura','Fe','España'];
+const GRUPOS=['Colombia','Noticias','Películas','Series','Niños','Documentales','Retro 70-80-90','Música','Cultura','Fe','España'];
 const SECCIONES=['Todo',...GRUPOS,'Radio','Cine clásico'];
 let CANALES=[],RADIOS=[],PELIS=[],GUIA={},seccion='Todo',hls=null;
 const $=s=>document.querySelector(s);
@@ -86,7 +86,7 @@ function menu(){ $('#menu').innerHTML=SECCIONES.map(s=>`<button class="${s===sec
 
 function ahora(id){const p=GUIA[id];if(!p)return '';const t=Date.now();const x=p.find(e=>e.a<=t&&e.b>t);return x?x.t:'';}
 
-function tarjetaCanal(c,i){const a=ahora(c.id);return `<div class="tarjeta" data-tipo="tv" data-i="${i}"><div class="img" style="background-image:url('${esc(c.l)}')">${c.l?'':esc(c.n)}</div><div class="info"><div class="nom">${esc(c.n)}</div>${a?`<div class="ahora">▶ ${esc(a)}</div>`:''}</div></div>`;}
+function tarjetaCanal(c,i){const a=ahora(c.id);return `<div class="tarjeta" data-tipo="tv" data-i="${i}"><div class="img" style="background-image:url('${esc(c.l)}')">${c.l?'':esc(c.n)}</div><div class="info"><div class="nom">${esc(c.n)}</div>${c.w?'<div class="ahora">↗ Abre en su página oficial</div>':(a?`<div class="ahora">▶ ${esc(a)}</div>`:'')}</div></div>`;}
 function tarjetaRadio(r,i){return `<div class="tarjeta radio" data-tipo="radio" data-i="${i}"><div class="img" style="${r.f?`background-color:#fff;background-image:url('${esc(r.f)}')`:''}">${r.f?'':'📻'}</div><div class="info"><div class="nom">${esc(r.n)}</div></div></div>`;}
 function tarjetaPeli(p,i){return `<div class="tarjeta peli" data-tipo="peli" data-i="${i}"><div class="img" style="background-image:url('https://archive.org/services/img/${esc(p.id)}')"></div><div class="info"><div class="nom">${esc(p.t)}</div><div class="ahora">${esc(p.y||'')}</div></div></div>`;}
 
@@ -106,7 +106,7 @@ function pintar(){
 }
 
 document.addEventListener('click',e=>{const t=e.target.closest('.tarjeta');if(!t)return;const i=+t.dataset.i;
- if(t.dataset.tipo==='tv')abrir(CANALES[i].n,CANALES[i].u,'video',CANALES[i]);
+ if(t.dataset.tipo==='tv'){const c=CANALES[i];if(c.w)window.open(c.w,'_blank','noopener');else if(c.e)abrirEmbed(c);else abrir(c.n,c.u,'video',c);}
  else if(t.dataset.tipo==='radio')abrir(RADIOS[i].n,RADIOS[i].u,'audio',RADIOS[i]);
  else abrirPeli(PELIS[i]);});
 
@@ -125,6 +125,8 @@ function abrir(titulo,url,tipo,obj){
  else el.src=url;
  el.play&&el.play().catch(()=>{});
 }
+function abrirEmbed(c){cerrar(true);$('#vtitulo').textContent=c.n;$('#visor').classList.add('abierto');$('#prog').textContent='';estado('');
+ $('#vmedio').innerHTML=`<iframe src="${esc(c.e)}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen style="width:100%;height:100%;max-width:1200px;aspect-ratio:16/9;border:0;border-radius:8px;background:#000"></iframe>`;}
 async function abrirPeli(p){
  abrir(p.t,'','video');estado('Buscando la película…');
  try{const md=await (await fetch('https://archive.org/metadata/'+encodeURIComponent(p.id))).json();
