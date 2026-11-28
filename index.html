@@ -275,7 +275,7 @@ footer a{color:var(--rojo2)}
 #perfiles .pnota{color:#6b6e78;font-size:13px;margin-top:22px}
 #perfiles .pgr{width:130px;height:130px;border-radius:12px;object-fit:cover}
 #perfiles input{display:block;margin:18px auto;width:min(320px,90%);padding:12px;font:inherit;font-size:18px;background:#1b1e26;border:1px solid #333;color:#fff;border-radius:6px;text-align:center}
-#perfiles .pavs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}#perfiles .pavs img{width:64px;height:64px;border-radius:8px;object-fit:cover;cursor:pointer;border:3px solid transparent}#perfiles .pavs img.si{border-color:#fff}
+#perfiles .pgt{margin:22px 0 10px;color:var(--suave);font-size:13px;letter-spacing:3px;text-transform:uppercase}#perfiles .pavs{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}#perfiles .pavs figure{margin:0;width:78px}#perfiles .pavs figcaption{font-size:11px;color:var(--suave);margin-top:4px}#perfiles .pavs img{width:78px;height:78px;border-radius:10px;object-fit:cover;cursor:pointer;border:3px solid transparent;transition:.15s}#perfiles .pavs img:hover,#perfiles .pavs img:focus{transform:scale(1.08);outline:none;border-color:rgba(255,255,255,.5)}#perfiles .pavs img.si{border-color:#fff}
 .mosbanner{margin:0 4vw;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:26px 30px;border-radius:10px;cursor:pointer;background:linear-gradient(90deg,rgba(7,8,11,.95) 30%,rgba(7,8,11,.35)),url('img/cat-mosaico.jpg') center/cover,linear-gradient(135deg,#3a0d15,#12141a);border:1px solid #2a2d36;transition:.2s}
 .mosbanner:hover,.mosbanner:focus{border-color:var(--rojo2);outline:none}.mosbanner small{color:var(--rojo2);font-weight:700;letter-spacing:3px}.mosbanner h3{margin:4px 0 6px;font:700 30px 'Barlow Condensed'}.mosbanner p{margin:0;color:#c9cbd2;max-width:560px}
 #mosaico{position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column}#mosaico.on{display:flex}
@@ -652,6 +652,6 @@ async function cargarPelis(){
  try{SERIES=await (await fetch('series.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}
  pintar();setTimeout(heroArrancar,document.getElementById('intro')?2400:0);cargarRadios();cargarPelis();})();
 </script>
-<script src="extras.js?v=6"></script>
+<script src="extras.js?v=7"></script>
 </body>
 </html>

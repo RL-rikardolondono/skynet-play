@@ -7,7 +7,8 @@ const lss=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const TV=window.SP_TV;
 
 /* ================= PERFILES ================= */
-const AV=['img/av-0.jpg','img/av-1.jpg','img/av-2.jpg','img/av-3.jpg','img/av-4.jpg','img/av-5.jpg'];
+const AV=Array.from({length:22},(_,k)=>'img/av-'+k+'.jpg');
+const AVG=[['Familia',[6,7,8,9,10,11,12,13],['Niña','Niño','Chica adolescente','Chico adolescente','Mujer','Hombre','Abuela','Abuelo']],['Personalidad',[14,15,16,17,18,19,20,21],['Gamer','Deportista','Cinéfila','Músico','Chef','Lectora','Aventurero','Romántica']],['Divertidos',[0,1,2,3,4,5],['Palomitas','Música','Cohete','Guitarra','Osito','Cine']]];
 function perfiles(){return window.SP_PERFILES();}
 function guardarPerfiles(l){lss('sp_perfiles',l);}
 function perfilActual(){return perfiles().find(p=>p.id===window.SP_PERFIL)||perfiles()[0];}
@@ -23,15 +24,15 @@ function pantallaPerfiles(editar){let o=$('#perfiles');if(!o){o=document.createE
  <p class="pnota">Cada perfil guarda su propia lista, lo que va viendo y sus recomendaciones en este equipo.</p></div>`;
  o.classList.add('on');
  o.querySelectorAll('.pf').forEach(b=>b.onclick=()=>{
-  if(b.dataset.nuevo){const n=(prompt('Nombre del nuevo perfil')||'').trim().slice(0,16);if(!n)return;const l=perfiles();const id='p'+Date.now().toString(36);l.push({id,n,a:l.length%AV.length});guardarPerfiles(l);if(editar)pantallaPerfiles(true);else elegirPerfil(id);return;}
+  if(b.dataset.nuevo){const n=(prompt('Nombre del nuevo perfil')||'').trim().slice(0,16);if(!n)return;const l=perfiles();const id='p'+Date.now().toString(36);l.push({id,n,a:6+(l.length%8)});guardarPerfiles(l);editarPerfil(id,!editar);return;}
   const id=b.dataset.id;if(!editar){elegirPerfil(id);return;}editarPerfil(id);});
  $('#peditar').onclick=()=>pantallaPerfiles(!editar);}
-function editarPerfil(id){const l=perfiles();const p=l.find(x=>x.id===id);if(!p)return;
- const o=$('#perfiles');o.innerHTML=`<div class="pcaja"><h2>Editar perfil</h2><img class="pgr" src="${AV[p.a%AV.length]}" alt="">
- <input id="pnom" maxlength="16" value="${esc(p.n)}"><div class="pavs">${AV.map((a,k)=>`<img src="${a}" data-a="${k}" class="${k===p.a?'si':''}" alt="">`).join('')}</div>
+function editarPerfil(id,entrar){const l=perfiles();const p=l.find(x=>x.id===id);if(!p)return;
+ const o=$('#perfiles');o.innerHTML=`<div class="pcaja"><h2>${entrar?'Escoja su imagen':'Editar perfil'}</h2><img class="pgr" src="${AV[p.a%AV.length]}" alt="">
+ <input id="pnom" maxlength="16" value="${esc(p.n)}">${AVG.map(([g,ids,nn])=>`<h4 class="pgt">${g}</h4><div class="pavs">${ids.map((k,j)=>`<figure><img src="${AV[k]}" data-a="${k}" class="${k===p.a?'si':''}" alt="${nn[j]}" tabindex="0"><figcaption>${nn[j]}</figcaption></figure>`).join('')}</div>`).join('')}
  <div class="pbots"><button class="pbtn rojo" id="pguardar">Guardar</button>${id!=='p0'?'<button class="pbtn" id="pborrar">Eliminar perfil</button>':''}<button class="pbtn" id="pvolver">Cancelar</button></div></div>`;
- let a=p.a;o.querySelectorAll('.pavs img').forEach(im=>im.onclick=()=>{a=+im.dataset.a;o.querySelectorAll('.pavs img').forEach(x=>x.classList.toggle('si',x===im));o.querySelector('.pgr').src=AV[a];});
- $('#pguardar').onclick=()=>{p.n=($('#pnom').value.trim()||p.n).slice(0,16);p.a=a;guardarPerfiles(l);pintarBotonPerfil();pantallaPerfiles(true);};
+ let a=p.a;o.querySelectorAll('.pavs img').forEach(im=>im.onclick=im.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;a=+im.dataset.a;o.querySelectorAll('.pavs img').forEach(x=>x.classList.toggle('si',x===im));o.querySelector('.pgr').src=AV[a];});
+ $('#pguardar').onclick=()=>{p.n=($('#pnom').value.trim()||p.n).slice(0,16);p.a=a;guardarPerfiles(l);pintarBotonPerfil();if(entrar)elegirPerfil(id);else pantallaPerfiles(true);};
  $('#pvolver').onclick=()=>pantallaPerfiles(true);
  const bb=$('#pborrar');if(bb)bb.onclick=()=>{if(!confirm('¿Eliminar el perfil «'+p.n+'» y su lista en este equipo?'))return;
   for(const k of window.SP_PERK){try{localStorage.removeItem(k+'@'+id)}catch(e){}}
