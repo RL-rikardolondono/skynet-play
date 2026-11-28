@@ -686,7 +686,7 @@ function abrirCanal(i){ultimo=()=>abrirCanal(i);contar('tv',CANALES[i].n);epAct=
    $('#vmedio').innerHTML=`<iframe src="https://player.twitch.tv/?channel=${encodeURIComponent(c.tw)}&parent=${location.hostname}&autoplay=true" allow="autoplay; fullscreen" allowfullscreen></iframe>`;setTimeout(identOcultar,2500);});return;}
  if(c.yt||c.ytv){$('#visor').classList.add('yt');ytReloj();$('#vmedio').innerHTML='<div id="ytp"></div>';const yo=i;ytAPI().then(()=>{if(actual!==yo)return;
   ytP=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:Object.assign(c.yt?{listType:'playlist',list:c.yt}:{},{autoplay:1,controls:0,rel:0,playsinline:1,iv_load_policy:3,hl:'es',cc_lang_pref:'es',disablekb:1,fs:0,loop:1}),
-   events:{onReady:ev=>{const p=ev.target;if(c.ytv){const L=[...c.ytv].sort(()=>Math.random()-.5);p.loadPlaylist(L,0);p.setLoop(true);return;}p.setShuffle(true);p.setLoop(true);setTimeout(()=>{const n=(p.getPlaylist()||[]).length;p.playVideoAt(n?Math.floor(Math.random()*n):0);},400);},
+   events:{onReady:ev=>{const p=ev.target;if(c.ytv){const L=[...c.ytv].sort(()=>Math.random()-.5);p.loadPlaylist(L,0);p.setLoop(true);return;}if(c.ord){p.setLoop(true);return;}p.setShuffle(true);p.setLoop(true);setTimeout(()=>{const n=(p.getPlaylist()||[]).length;p.playVideoAt(n?Math.floor(Math.random()*n):0);},400);},
     onStateChange:ev=>{$('#ytpp').textContent=ev.data===1?'❚❚':'▶';if(ev.data===1)identOcultar();},onError:ev=>{try{ev.target.nextVideo()}catch(e){}}}});});return;}
  $('#vmedio').innerHTML='<video id="med" controls autoplay playsinline></video>';const el=$('#med');
  el.onplaying=identOcultar;el.onerror=identError;const yo=i;setTimeout(()=>{if(actual===yo&&!(el.currentTime>0))identError();},20000);
@@ -742,7 +742,7 @@ async function cargarPelis(){
  try{SERIES=await (await fetch('series.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}
  pintar();setTimeout(heroArrancar,document.getElementById('intro')?2400:0);cargarRadios();cargarPelis();})();
 </script>
-<script src="podcasts.js?v=1"></script><script src="extras.js?v=26"></script>
+<script src="podcasts.js?v=1"></script><script src="extras.js?v=27"></script>
 <script type="module" src="cuenta.js?v=4"></script>
 <script>/* si no carga el sistema de cuentas, no dejar la pantalla en espera para siempre */setTimeout(()=>{const a=document.getElementById('acceso');if(a&&a.classList.contains('cargando')){let s=null;try{s=localStorage.getItem('sp_ses')}catch(e){}if(s==='1'){a.className='';a.innerHTML='';}else{a.className='on';a.innerHTML='<div class="acaja"><h1>Sin conexión</h1><p class="asub">No pudimos conectar con SkyNet Play. Revise su internet.</p><button class="abtn" onclick="location.reload()">Reintentar</button></div>';}}},20000);</script>
 </body>
