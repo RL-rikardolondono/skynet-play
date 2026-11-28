@@ -151,7 +151,10 @@ main{position:relative;z-index:2;padding-bottom:30px}
 .tarjeta .img video.on{opacity:1}
 .tarjeta .quitar{display:none}
 #visor .top .rec{font-size:26px;margin-left:auto}#visor .top .fav{font-size:24px}
-#yttapa,#ytctl,.marcaSP{display:none}
+#yttapa,#ytctl,.marcaSP,#saltos{display:none}
+#ytctl .salto,#saltos button{position:relative;font-size:26px}#ytctl .salto small,#saltos small{position:absolute;left:0;right:0;top:50%;transform:translateY(-38%);font-size:9px;font-weight:800}
+#visor.vod #saltos{display:flex;position:absolute;left:50%;bottom:80px;transform:translateX(-50%);z-index:4;gap:60px;transition:opacity .4s}#visor.vod.quieto #saltos{opacity:0}#visor.mini #saltos{display:none!important}
+#saltos button{width:64px;height:64px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;font-size:30px}#saltos button:hover{background:rgba(215,38,61,.85)}
 #visor.yt #yttapa{display:block;position:absolute;inset:0;z-index:2}
 #visor.yt .marcaSP{display:block;position:absolute;left:22px;bottom:78px;z-index:3;font:800 18px "Barlow Condensed",sans-serif;letter-spacing:2px;color:rgba(255,255,255,.55);pointer-events:none}#visor.yt .marcaSP b{color:rgba(255,77,94,.75)}
 #visor.yt #ytctl{display:flex;position:absolute;left:0;right:0;bottom:0;z-index:4;align-items:center;gap:10px;padding:30px 18px 14px;background:linear-gradient(0deg,rgba(0,0,0,.9),transparent);transition:opacity .4s;color:#fff;font:600 14px "Public Sans",sans-serif}
@@ -260,8 +263,9 @@ footer a{color:var(--rojo2)}
  <div id="minictl"><button id="mexp" aria-label="Agrandar">⤢</button><button id="mcer" aria-label="Cerrar">✕</button></div>
  <button class="zap izq" id="zant" aria-label="Canal anterior">‹</button><button class="zap der" id="zsig" aria-label="Canal siguiente">›</button>
  <div id="vmedio"></div>
+ <div id="saltos"><button id="vm10" aria-label="Atrasar 10 segundos">↺<small>10</small></button><button id="vp10" aria-label="Adelantar 10 segundos">↻<small>10</small></button></div>
  <div id="yttapa"></div><div class="marcaSP">SKYNET <b>PLAY</b></div>
- <div id="ytctl"><button id="ytant" aria-label="Anterior">⏮</button><button id="ytpp" aria-label="Pausa">❚❚</button><button id="ytsig" aria-label="Siguiente">⏭</button><span id="ytt">0:00</span><input type="range" id="ytbar" min="0" max="1000" value="0" aria-label="Avance"><span id="ytd">0:00</span><button id="ytmute" aria-label="Sonido">🔊</button><button id="ytfs" aria-label="Pantalla completa">⛶</button></div>
+ <div id="ytctl"><button id="ytant" aria-label="Anterior">⏮</button><button id="ytm10" class="salto" aria-label="Atrasar 10 segundos">↺<small>10</small></button><button id="ytpp" aria-label="Pausa">❚❚</button><button id="ytp10" class="salto" aria-label="Adelantar 10 segundos">↻<small>10</small></button><button id="ytsig" aria-label="Siguiente">⏭</button><span id="ytt">0:00</span><input type="range" id="ytbar" min="0" max="1000" value="0" aria-label="Avance"><span id="ytd">0:00</span><button id="ytmute" aria-label="Sonido">🔊</button><button id="ytfs" aria-label="Pantalla completa">⛶</button></div>
  <div id="radioUI"></div>
  <div id="ident"><div class="aro"><div id="ilogo"></div></div><div class="nom" id="inom"></div>
   <div class="err">Este canal no responde en este momento.<br><button class="btn rojo" id="ivolver">Ver otro canal</button></div>
@@ -430,6 +434,10 @@ $('#ytfs').onclick=()=>{const v=$('#visor');document.fullscreenElement?document.
 /* Twitch: estado en vivo */
 async function twVivo(ch){const x=TWC[ch];if(x&&Date.now()-x.t<180000)return x.v;let v=false;try{const r=await fetch('https://decapi.me/twitch/uptime/'+ch,{cache:'no-store'}).then(r=>r.text());v=!/offline|error|not found/i.test(r);}catch(e){}TWC[ch]={v,t:Date.now()};return v;}
 function twPintar(){document.querySelectorAll('.tarjeta[data-tw]').forEach(async t=>{const v=await twVivo(t.dataset.tw);const g=t.querySelector('.tag');g.textContent=v?'🔴 EN VIVO AHORA':'FUERA DEL AIRE';g.classList.toggle('off',!v);if(v){const p=t.parentElement;if(p&&p.firstElementChild!==t&&p.classList.contains('rejilla'))p.prepend(t);}});}
+/* adelantar / atrasar 10 s */
+function salto(s){despertar();if($('#visor').classList.contains('yt')&&ytP&&ytP.seekTo){ytP.seekTo(Math.max(0,ytP.getCurrentTime()+s),true);return;}const m=$('#med');if(m&&isFinite(m.duration))m.currentTime=Math.max(0,Math.min(m.duration-1,m.currentTime+s));}
+$('#ytm10').onclick=()=>salto(-10);$('#ytp10').onclick=()=>salto(10);$('#vm10').onclick=()=>salto(-10);$('#vp10').onclick=()=>salto(10);
+$('#yttapa').addEventListener('dblclick',e=>{const r=e.currentTarget.getBoundingClientRect();salto(e.clientX<r.left+r.width/2?-10:10);});
 /* recargar lo que se está viendo */
 let ultimo=null;
 $('#vrec').onclick=()=>{if(epAct){const {si,ti,k}=epAct;abrirEpisodio(si,ti,k);}else if(ultimo)ultimo();};
@@ -478,18 +486,18 @@ function abrirRadio(i){ultimo=()=>abrirRadio(i);epAct=null;const r=RADIOS[i];epA
  ui.innerHTML=`${r.f?`<img src="${esc(r.f)}" alt="">`:'<div class="ico">📻</div>'}<div style="font:700 30px 'Barlow Condensed'">${esc(r.n)}</div><div class="ondas"><i></i><i></i><i></i><i></i><i></i></div><div class="vol"><button id="rpausa" aria-label="Pausa">❚❚</button></div><audio id="med" autoplay></audio>`;
  const el=$('#med');el.onplaying=()=>{identOcultar();$('.ondas').style.visibility='visible';};el.onerror=identError;el.src=r.u;el.play().catch(()=>{});
  $('#rpausa').onclick=()=>{if(el.paused){el.play();$('#rpausa').textContent='❚❚';$('.ondas').style.visibility='visible';}else{el.pause();$('#rpausa').textContent='▶';$('.ondas').style.visibility='hidden';}};}
-async function abrirPeli(p){ultimo=()=>abrirPeli(p);epAct=null;epAct=null;actual=-1;abrirVisor(p.t,false,false);identMostrar(p.t,'https://archive.org/services/img/'+p.id);
+async function abrirPeli(p){ultimo=()=>abrirPeli(p);epAct=null;epAct=null;actual=-1;abrirVisor(p.t,false,false);$('#visor').classList.add('vod');identMostrar(p.t,'https://archive.org/services/img/'+p.id);
  $('#vmedio').innerHTML='<video id="med" controls autoplay playsinline></video>';const el=$('#med');el.onplaying=identOcultar;el.onerror=identError;
  try{const md=await (await fetch('https://archive.org/metadata/'+encodeURIComponent(p.id))).json();
   const fs=md.files.filter(x=>/\.mp4$/i.test(x.name)).sort((a,b)=>(+b.size||0)-(+a.size||0));
   const pref=fs.find(x=>/512kb|h\.264/i.test(x.name+x.format))||fs[0];if(!pref)return identError();
   el.src='https://archive.org/download/'+p.id+'/'+encodeURIComponent(pref.name).replace(/%2F/g,'/');el.play().catch(()=>{});
  }catch(e){identError();}}
-function cerrar(sil){$('#visor').classList.remove('yt');clearInterval(ytRT);if(hls){hls.destroy();hls=null;}if(ytP){try{ytP.destroy()}catch(e){}ytP=null;}const m=$('#med');if(m){m.pause();m.removeAttribute('src');m.load&&m.load();}
+function cerrar(sil){$('#visor').classList.remove('yt','vod');clearInterval(ytRT);if(hls){hls.destroy();hls=null;}if(ytP){try{ytP.destroy()}catch(e){}ytP=null;}const m=$('#med');if(m){m.pause();m.removeAttribute('src');m.load&&m.load();}
  $('#vmedio').innerHTML='';const ui=$('#radioUI');ui.innerHTML='';ui.style.display='none';
  if(!sil){$('#visor').classList.remove('abierto','mini');document.body.style.overflow='';actual=-1;epAct=null;if(seccion==='Inicio'){pintar();heroArrancar();}}}
 $('#cerrar').onclick=()=>cerrar();$('#minimizar').onclick=minimizar;$('#mexp').onclick=e=>{e.stopPropagation();agrandar();};$('#mcer').onclick=e=>{e.stopPropagation();cerrar();};$('#minictl').onclick=agrandar;$('#ivolver').onclick=()=>cerrar();
-document.addEventListener('keydown',e=>{const V=$('#visor');if(!V.classList.contains('abierto')||V.classList.contains('mini')){if(e.key==='Escape'&&$('#ficha').classList.contains('abierta'))cerrarFicha();return;}if(e.key==='Escape')minimizar();
+document.addEventListener('keydown',e=>{const V=$('#visor');if(!V.classList.contains('abierto')||V.classList.contains('mini')){if(e.key==='Escape'&&$('#ficha').classList.contains('abierta'))cerrarFicha();return;}if(e.key==='Escape')minimizar();if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();salto(e.key==='ArrowLeft'?-10:10);}
  const z=d=>{e.preventDefault();epAct?zapEp(d):zap(d);};if((actual>=0||epAct)&&(e.key==='ArrowRight'||e.key==='ArrowUp'))z(1);if((actual>=0||epAct)&&(e.key==='ArrowLeft'||e.key==='ArrowDown'))z(-1);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)heroParar();else if(seccion==='Inicio'&&!$('#visor').classList.contains('abierto'))heroArrancar();});
 $('#q').oninput=()=>{if($('#q').value&&!PELIS.length)cargarPelis();if($('#q').value)heroParar();pintar();};
