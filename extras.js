@@ -200,6 +200,44 @@ function cortinilla(){try{if(localStorage.getItem('sp_cortinilla')==='0')return;
  [1174.66,1760].forEach((f,k)=>{const o=A.createOscillator();o.type='sine';o.frequency.value=f;const g=A.createGain();const t1=t+0.42+k*0.09;g.gain.setValueAtTime(0.0001,t1);g.gain.exponentialRampToValueAtTime(0.12,t1+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t1+1.4);o.connect(g);g.connect(master);g.connect(eco);o.start(t1);o.stop(t1+1.5);});
 }
 window.cortinilla=cortinilla;
+/* sonido espectacular de entrada a la app */
+function sala(A,seg){const r=A.sampleRate,L=Math.floor(r*seg),b=A.createBuffer(2,L,r);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.6);}const cv=A.createConvolver();cv.buffer=b;return cv;}
+function sonidoEntrada(A){const t=A.currentTime+0.03,H=t+1.0;
+ const comp=A.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=8;comp.connect(A.destination);
+ const master=A.createGain();master.gain.value=0.95;master.connect(comp);
+ const rev=sala(A,3.2),revG=A.createGain();revG.gain.value=0.55;rev.connect(revG);revG.connect(master);
+ const env=(g,pts)=>{g.gain.setValueAtTime(0.0001,pts[0][0]);pts.slice(1).forEach(([tt,v])=>g.gain.exponentialRampToValueAtTime(v,tt));};
+ // 1) subida (riser)
+ const n=A.createBuffer(1,A.sampleRate*1.2,A.sampleRate),nd=n.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+ const ns=A.createBufferSource();ns.buffer=n;const bp=A.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.2;bp.frequency.setValueAtTime(220,t);bp.frequency.exponentialRampToValueAtTime(7000,H);
+ const ng=A.createGain();env(ng,[[t,0],[H-0.05,0.38],[H,0.0001]]);ns.connect(bp);bp.connect(ng);ng.connect(master);ng.connect(rev);ns.start(t);ns.stop(H+0.05);
+ const so=A.createOscillator();so.type='sawtooth';so.frequency.setValueAtTime(110,t);so.frequency.exponentialRampToValueAtTime(880,H);const sf=A.createBiquadFilter();sf.type='lowpass';sf.frequency.value=1800;
+ const sg=A.createGain();env(sg,[[t,0],[H-0.04,0.09],[H,0.0001]]);so.connect(sf);sf.connect(sg);sg.connect(master);sg.connect(rev);so.start(t);so.stop(H+0.05);
+ // 2) impacto: sub grave + golpe de aire
+ const b=A.createOscillator();b.type='sine';b.frequency.setValueAtTime(70,H);b.frequency.exponentialRampToValueAtTime(28,H+1.6);const bg=A.createGain();env(bg,[[H,0],[H+0.015,1],[H+2.4,0.0001]]);b.connect(bg);bg.connect(master);b.start(H);b.stop(H+2.5);
+ const k=A.createBuffer(1,A.sampleRate*0.8,A.sampleRate),kd=k.getChannelData(0);for(let i=0;i<kd.length;i++)kd[i]=(Math.random()*2-1)*Math.pow(1-i/kd.length,4);
+ const ks=A.createBufferSource();ks.buffer=k;const kf=A.createBiquadFilter();kf.type='lowpass';kf.frequency.setValueAtTime(5000,H);kf.frequency.exponentialRampToValueAtTime(200,H+0.7);const kg=A.createGain();kg.gain.value=0.55;ks.connect(kf);kf.connect(kg);kg.connect(master);kg.connect(rev);ks.start(H);
+ // 3) gran acorde de cine (Re mayor abierto en varias octavas)
+ const fl=A.createBiquadFilter();fl.type='lowpass';fl.Q.value=3;fl.frequency.setValueAtTime(350,H);fl.frequency.exponentialRampToValueAtTime(3800,H+0.6);fl.frequency.exponentialRampToValueAtTime(700,H+3.6);
+ const cg=A.createGain();env(cg,[[H,0],[H+0.08,0.55],[H+1.2,0.3],[H+4.2,0.0001]]);fl.connect(cg);cg.connect(master);cg.connect(rev);
+ [36.71,73.42,110,146.83,185,220,293.66,440].forEach((f,i)=>{for(const d of [-11,0,11]){const o=A.createOscillator();o.type=i<2?'sawtooth':(d?'sawtooth':'square');o.frequency.value=f;o.detune.value=d;const g=A.createGain();g.gain.value=(i<2?0.16:0.07)/(d?1.3:1);o.connect(g);g.connect(fl);o.start(H);o.stop(H+4.3);}});
+ // 4) destellos (arpegio brillante)
+ [587.33,739.99,880,1174.66,1479.98,1760].forEach((f,i)=>{const o=A.createOscillator();o.type='triangle';o.frequency.value=f;const g=A.createGain();const ti=H+0.12+i*0.075;env(g,[[ti,0],[ti+0.01,0.09],[ti+1.6,0.0001]]);o.connect(g);g.connect(master);g.connect(rev);o.start(ti);o.stop(ti+1.7);});
+ return H;}
+window.sonidoEntrada=sonidoEntrada;
+(function(){const el=$('#intro');if(!el||el.classList.contains('fuera')||!window.introFin)return;
+ try{if(localStorage.getItem('sp_cortinilla')==='0')return;}catch(e){}
+ let A;try{A=actx=actx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+ const sonar=()=>{clearTimeout(window.introT);sonidoEntrada(A);window.introT=setTimeout(window.introFin,3900);};
+ const probar=()=>A.state==='running'?Promise.resolve(true):A.resume().then(()=>A.state==='running').catch(()=>false);
+ Promise.race([probar(),new Promise(r=>setTimeout(()=>r(false),250))]).then(ok=>{if(!el.isConnected||el.classList.contains('fuera'))return;
+  if(ok){sonar();return;}
+  // el navegador no deja sonar sin un toque: se invita a tocar
+  clearTimeout(window.introT);const b=document.createElement('button');b.className='tocar';b.textContent='🔊  Toque para entrar';el.appendChild(b);setTimeout(()=>b.classList.add('on'),1200);
+  el.style.pointerEvents='auto';let hecho=false;
+  const entrar=()=>{if(hecho)return;hecho=true;b.remove();A.resume().then(()=>{el.querySelectorAll('.logo,.pal,.sub,.barrido').forEach(x=>{x.style.animation='none';x.offsetHeight;x.style.animation='';});sonar();}).catch(()=>window.introFin());};
+  el.addEventListener('pointerdown',entrar);addEventListener('keydown',entrar,{once:true});
+  window.introT=setTimeout(()=>{if(!hecho){hecho=true;window.introFin();}},6500);});})();
 const _abrirVisor=abrirVisor;window.abrirVisor=abrirVisor=function(t){{const V=$('#visor');if(!V.classList.contains('abierto')||V.classList.contains('mini'))cortinilla();}sonVid='';ccVid='';const s=$('#sonando');s&&s.classList.remove('on');medSesion(t);return _abrirVisor.apply(this,arguments);};
 // botón de descarga en películas
 (function(){const b=document.createElement('button');b.className='rec';b.id='vdesc';b.title='Descargar para ver sin internet';b.setAttribute('aria-label','Descargar para ver sin internet');b.textContent='⬇';$('#vcast').before(b);b.onclick=descargar;})();

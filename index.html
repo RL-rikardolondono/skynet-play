@@ -33,6 +33,7 @@ button{font:inherit;cursor:pointer}
 /* ---------- INTRO ---------- */
 #intro{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:opacity .6s}
 #intro.fuera{opacity:0;pointer-events:none}
+#intro .tocar{position:absolute;bottom:12vh;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:12px 26px;font:600 15px 'Public Sans';letter-spacing:1px;opacity:0;transition:opacity .5s;cursor:pointer}#intro .tocar.on{opacity:1;animation:latido 1.6s infinite}
 #intro .logo{display:flex;align-items:center;gap:18px;transform:scale(.6);opacity:0;animation:entra 1.2s cubic-bezier(.2,.9,.2,1.2) .15s forwards}
 #intro .logo svg{width:86px;height:86px;filter:drop-shadow(0 0 0 rgba(255,77,94,0));animation:brillo 1.8s ease .5s forwards}
 #intro .pal{font:800 64px 'Barlow Condensed',sans-serif;letter-spacing:22px;white-space:nowrap;animation:espacio 1.6s ease .3s forwards}
@@ -384,7 +385,7 @@ const CAIDOS={get(){try{return JSON.parse(localStorage.getItem('sp_caidos')||'{}
 
 /* intro */
 (function(){let visto=false;try{visto=sessionStorage.getItem('sp_intro')==='1';sessionStorage.setItem('sp_intro','1');}catch(e){}
- const el=$('#intro');if(visto){el.remove();return;}setTimeout(()=>{el.classList.add('fuera');setTimeout(()=>el.remove(),700);},2700);})();
+ const el=$('#intro');if(visto){el.remove();return;}window.introFin=()=>{clearTimeout(window.introT);if(!el.isConnected||el.classList.contains('fuera'))return;el.classList.add('fuera');setTimeout(()=>el.remove(),700);};window.introT=setTimeout(window.introFin,2700);})();
 addEventListener('scroll',()=>$('#cab').classList.toggle('solido',scrollY>40));
 
 const PRINC=['Inicio','Conciertos','Series y novelas','Países','Películas','Radio','Cine clásico','Dominio público','Mi lista'];
@@ -652,6 +653,6 @@ async function cargarPelis(){
  try{SERIES=await (await fetch('series.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}
  pintar();setTimeout(heroArrancar,document.getElementById('intro')?2400:0);cargarRadios();cargarPelis();})();
 </script>
-<script src="extras.js?v=7"></script>
+<script src="extras.js?v=8"></script>
 </body>
 </html>
