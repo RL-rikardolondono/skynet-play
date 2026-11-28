@@ -23,8 +23,7 @@ window.spPodTarjetas=()=>PODS.map(tarjeta);
 window.spPodcasts=()=>`<section class="fila"><h2>🎙️ Podcasts <small>${PODS.length}</small></h2><div class="rejilla">${PODS.map(tarjeta).join('')}</div></section>`;
 // portadas
 PODS.filter(p=>p.rss).forEach(p=>leer(p).then(r=>{if(r.img){PORT[p.id]=r.img;document.querySelectorAll(`[data-pod="${p.id}"] .podimg`).forEach(e=>{e.style.backgroundImage=`url('${r.img}')`;e.textContent='';});}}).catch(()=>{}));
-PORT.rv60='https://i.scdn.co/image/ab6765630000ba8a'; // se reemplaza por la del embed si no carga
-delete PORT.rv60;
+PODS.filter(p=>p.sp).forEach(p=>fetch('https://open.spotify.com/oembed?url=https://open.spotify.com/show/'+p.sp).then(r=>r.json()).then(j=>{if(j.thumbnail_url){PORT[p.id]=j.thumbnail_url;document.querySelectorAll(`[data-pod="${p.id}"] .podimg`).forEach(e=>{e.style.backgroundImage=`url('${j.thumbnail_url}')`;e.textContent='';});}}).catch(()=>{}));
 // estilos
 const st=document.createElement('style');st.textContent=`
 .podimg{background:#1b1e26 center/cover;display:flex;align-items:center;justify-content:center;font-size:42px;aspect-ratio:1/1!important}
