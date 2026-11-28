@@ -37,6 +37,7 @@ header.solido{background:rgba(7,8,11,.96);box-shadow:0 2px 20px rgba(0,0,0,.6)}
 .marca{display:flex;align-items:center;gap:9px;font:800 28px 'Barlow Condensed',sans-serif;letter-spacing:2px;flex:none;cursor:pointer}
 .marca b{color:var(--rojo2)}
 nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+#instalar{flex:none;border:1px solid rgba(255,77,94,.6);background:rgba(215,38,61,.15);color:#fff;border-radius:6px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer}#instalar:hover{background:#D7263D}
 .mas{position:relative;flex:none}#masb{border:0;background:none;color:#cfd0d6;padding:7px 12px;border-radius:6px;font-weight:600;font-size:14px;cursor:pointer}#masb:hover,#masb.activo{color:#fff}#masb.activo{box-shadow:inset 0 -3px 0 var(--rojo)}
 #masl{display:none;position:absolute;right:0;top:110%;background:rgba(12,13,17,.98);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px;min-width:200px;box-shadow:0 12px 40px rgba(0,0,0,.7);z-index:30}.mas.abierto #masl{display:grid}#masl button{text-align:left;border:0;background:none;color:#e6e6ea;padding:10px 14px;border-radius:6px;font-weight:600;font-size:15px;cursor:pointer}#masl button:hover,#masl button.activo{background:rgba(215,38,61,.85);color:#fff}
 nav::-webkit-scrollbar{display:none}
@@ -222,7 +223,7 @@ main{position:relative;z-index:2;padding-bottom:30px}
 footer{border-top:1px solid var(--borde);color:var(--suave);font-size:13px;text-align:center;padding:26px 16px 34px;line-height:1.7}
 footer a{color:var(--rojo2)}
 </style>
-</head>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a0b0f"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"></head>
 <body>
 <div id="intro" aria-hidden="true">
  <div class="logo">
@@ -241,6 +242,7 @@ footer a{color:var(--rojo2)}
   </div>
   <nav id="menu"></nav>
   <div class="mas"><button id="masb" aria-haspopup="true">Más ▾</button><div id="masl"></div></div>
+  <button id="instalar" style="display:none" title="Instalar SkyNet Play en este equipo">⬇ Instalar app</button>
   <div class="buscar"><input id="q" type="search" placeholder="Buscar canal, emisora o película…"></div>
  </div>
 </header>
@@ -438,6 +440,9 @@ function twPintar(){document.querySelectorAll('.tarjeta[data-tw]').forEach(async
 function salto(s){despertar();if($('#visor').classList.contains('yt')&&ytP&&ytP.seekTo){ytP.seekTo(Math.max(0,ytP.getCurrentTime()+s),true);return;}const m=$('#med');if(m&&isFinite(m.duration))m.currentTime=Math.max(0,Math.min(m.duration-1,m.currentTime+s));}
 $('#ytm10').onclick=()=>salto(-10);$('#ytp10').onclick=()=>salto(10);$('#vm10').onclick=()=>salto(-10);$('#vp10').onclick=()=>salto(10);
 $('#yttapa').addEventListener('dblclick',e=>{const r=e.currentTarget.getBoundingClientRect();salto(e.clientX<r.left+r.width/2?-10:10);});
+/* instalar como app */
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let instEv=null;$('#instalar').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;$('#instalar').style.display='none';};addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;const b=$('#instalar');if(b)b.style.display='';});
 /* recargar lo que se está viendo */
 let ultimo=null;
 $('#vrec').onclick=()=>{if(epAct){const {si,ti,k}=epAct;abrirEpisodio(si,ti,k);}else if(ultimo)ultimo();};
