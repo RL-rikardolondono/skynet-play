@@ -237,7 +237,7 @@ footer a{color:var(--rojo2)}
  Un servicio de <b>SkyNet Genesis</b> · <a href="mailto:contacto@skynetgenesis.com">contacto@skynetgenesis.com</a> · WhatsApp <a href="https://wa.me/573044375758">304 437 5758</a>
 </footer>
 
-<div id="tabbar"><button data-s="Inicio"><b>⌂</b>Inicio</button><button data-s="Colombia"><b>★</b>Colombia</button><button data-s="Países"><b>◍</b>Países</button><button data-s="Series y novelas"><b>▶</b>Series</button><button data-s="Radio"><b>♪</b>Radio</button><button data-s="Cine clásico"><b>▣</b>Cine</button></div>
+<div id="tabbar"><button data-s="Inicio"><b>⌂</b>Inicio</button><button data-s="Países"><b>◍</b>Países</button><button data-s="Series y novelas"><b>▶</b>Series</button><button data-s="Radio"><b>♪</b>Radio</button><button data-s="Cine clásico"><b>▣</b>Cine</button></div>
 <div id="ficha"><div class="caja"><div class="ban" id="fban"><button class="x" id="fx" aria-label="Cerrar">✕</button><div class="info"><h2 id="ftit"></h2><div class="meta" id="fmeta"></div><button class="btn play" id="fver">▶&nbsp; Ver</button></div></div><div class="cuerpo"><div class="temps" id="ftemps"></div><div class="caps" id="fcaps"></div></div></div></div>
 
 <div id="visor" role="dialog" aria-modal="true">
@@ -252,7 +252,7 @@ footer a{color:var(--rojo2)}
 </div>
 
 <script>
-const GRUPOS=['Colombia','Países','Noticias','Películas','Series','Niños','Documentales','Retro 70-80-90','Música','Cultura','Fe','España'];
+const GRUPOS=['Países','Noticias','Películas','Series','Niños','Documentales','Retro 70-80-90','Música','Cultura','Fe','España'];
 const SECCIONES=['Inicio','Series y novelas',...GRUPOS,'Radio','Cine clásico','Mi lista'];
 const SGEN=['Novelas colombianas','Novelas latinas','Series turcas','Infantiles','Documentales'];
 const DESTACADOS=['Señal Colombia','Canal Capital','Telepacífico','DW Español','France 24 Español','Rai 3','Las Estrellas','Canal 13','TV Brasil','Love Nature','Cine Western','Clan'];
@@ -300,7 +300,6 @@ function pintar(){
   html+=fila('Top 10 en SkyNet Play hoy',deNombres(TOP10).map((i,k)=>`<div class="t10" data-tipo="tv" data-i="${i}"><span class="num">${k+1}</span><div class="img tarjeta-img" style="background-image:url('${esc(CANALES[i].l)}')"></div></div>`),'','top10');
   html+=fila('Explorar por categoría',CATS.map(([n,e,a,b])=>`<div class="cat" data-ir="${n}" style="background:linear-gradient(135deg,${a},${b})"><span class="em">${e}</span>${n}<small>${n==='Radio'?RADIOS.length+' emisoras':n==='Cine clásico'?'Películas 1915-1960':CANALES.filter(c=>c.g===n).length+' canales'}</small></div>`));
   html+=fila('Novelas colombianas completas',seriesDe('Novelas colombianas'));
-  html+=fila('Colombia en vivo',canalesDe('Colombia'));
   html+=fila('Para los niños',seriesDe('Infantiles'));
   html+=fila('Radio en vivo',RADIOS.slice(0,24).map(tarjetaRadio));
   for(const g of ['Noticias','Películas','Niños','Retro 70-80-90']) html+=fila(g,canalesDe(g));
