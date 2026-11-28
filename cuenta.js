@@ -62,9 +62,9 @@ function pantallaIngreso(correo) {
     e.preventDefault(); err(''); const b = e.target.querySelector('button[type=submit]'); ocupado(b, 'Ingresando…');
     try {
       const r = await N.auth.signIn.email({ email: $('#aCorreo').value.trim().toLowerCase(), password: $('#aClave').value });
-      if (r && r.error) { if (noVerificado(r.error)) { pantallaConfirmar($('#aCorreo').value.trim().toLowerCase(), true); return; } err(trad(r.error)); ocupado(b); return; }
+      if (r && r.error) { if (noVerificado(r.error)) { pantallaConfirmar($('#aCorreo').value.trim().toLowerCase(), $('#aClave').value, true); return; } err(trad(r.error)); ocupado(b); return; }
       await entrar();
-    } catch (x) { if (noVerificado(x)) { pantallaConfirmar($('#aCorreo').value.trim().toLowerCase(), true); return; } err(trad(x)); ocupado(b); }
+    } catch (x) { if (noVerificado(x)) { pantallaConfirmar($('#aCorreo').value.trim().toLowerCase(), $('#aClave').value, true); return; } err(trad(x)); ocupado(b); }
   };
   setTimeout(() => (correo ? $('#aClave') : $('#aCorreo')).focus(), 50);
 }
@@ -79,20 +79,32 @@ function correoNoValido(c) {
   if (DESECHABLES.includes(d) || /temp|trash|throwaway|disposable|10min|fakemail|spam/i.test(d)) return 'Ese tipo de correo temporal no se acepta. Use su correo personal (Gmail, Outlook, Yahoo…).';
   return '';
 }
-function pantallaConfirmar(correo, desdeIngreso) {
-  marco(`<h1>📩 Confirme su correo</h1><p class="asub">${desdeIngreso ? 'Su cuenta todavía no está confirmada.' : '¡Ya casi! Su cuenta fue creada.'} Le enviamos un enlace a <b>${esc(correo)}</b>.</p>
-  <p class="anota">Abra ese correo y toque <b>«Verify email»</b> (o «Verificar»). Volverá aquí con la cuenta activa y sus <b>7 días de Plus gratis</b>. Si no lo ve, revise <b>Spam</b> o <b>Promociones</b>.</p>
-  <p class="aerr" hidden></p>
-  <button class="abtn" id="aYa">Ya confirmé, ingresar</button>
-  <div class="anuevo"><button class="alink fuerte" id="aReenv">Reenviar el correo</button> · <button class="alink" id="aOtro">Usar otro correo</button></div>`);
-  $('#aYa').onclick = () => pantallaIngreso(correo);
+function pantallaConfirmar(correo, clave, desdeIngreso) {
+  const enviar = () => N.auth.emailOtp.sendVerificationOtp({ email: correo, type: 'email-verification' });
+  marco(`<h1>📩 Confirme su correo</h1><p class="asub">${desdeIngreso ? 'Su cuenta todavía no está confirmada.' : '¡Ya casi! Su cuenta fue creada.'} Le enviamos un <b>código de 6 números</b> a <b>${esc(correo)}</b>.</p>
+  <form id="fCod"><label>Código<input id="aCod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="000000" style="letter-spacing:.4em;font-size:22px;text-align:center"></label>
+  <p class="aerr" hidden></p><button class="abtn" type="submit">Confirmar y entrar</button></form>
+  <p class="anota">Si no lo ve, revise <b>Spam</b> o <b>Promociones</b>. El código llega de <b>auth@mail.myneon.app</b>.</p>
+  <div class="anuevo"><button class="alink fuerte" id="aReenv">Reenviar el código</button> · <button class="alink" id="aOtro">Usar otro correo</button></div>`);
   $('#aOtro').onclick = () => pantallaRegistro('');
   $('#aReenv').onclick = async e => {
     const b = e.target; b.disabled = true; b.textContent = 'Enviando…';
-    try { const f = N.auth.sendVerificationEmail; const r = await f({ email: correo, callbackURL: VOLVER }); if (r && r.error) throw r.error; b.textContent = 'Enviado ✓'; }
-    catch (x) { err(trad(x)); b.disabled = false; b.textContent = 'Reenviar el correo'; }
+    try { const r = await enviar(); if (r && r.error) throw r.error; b.textContent = 'Enviado ✓'; setTimeout(() => { b.disabled = false; b.textContent = 'Reenviar el código'; }, 30000); }
+    catch (x) { err(trad(x)); b.disabled = false; b.textContent = 'Reenviar el código'; }
   };
-  if (desdeIngreso) { try { N.auth.sendVerificationEmail({ email: correo, callbackURL: VOLVER }); } catch (e) {} }
+  $('#fCod').onsubmit = async e => {
+    e.preventDefault(); err(''); const b = e.target.querySelector('button'); ocupado(b, 'Confirmando…');
+    try {
+      const r = await N.auth.emailOtp.verifyEmail({ email: correo, otp: $('#aCod').value.replace(/\D/g, '') });
+      if (r && r.error) { err(/invalid|expired|otp/i.test(r.error.message || '') ? 'Código incorrecto o vencido. Pida uno nuevo.' : trad(r.error)); ocupado(b); return; }
+      let s = await N.auth.getSession();
+      if (!(s && s.data && s.data.user) && clave) { const r2 = await N.auth.signIn.email({ email: correo, password: clave }); if (r2 && r2.error) throw r2.error; }
+      s = await N.auth.getSession();
+      if (s && s.data && s.data.user) await entrar(); else pantallaIngreso(correo);
+    } catch (x) { err(trad(x)); ocupado(b); }
+  };
+  if (desdeIngreso) { try { enviar(); } catch (e) {} }
+  setTimeout(() => $('#aCod').focus(), 50);
 }
 
 function pantallaRegistro(correo) {
@@ -117,11 +129,11 @@ function pantallaRegistro(correo) {
       const correo = $('#aCorreo').value.trim().toLowerCase();
       const mal = correoNoValido(correo); if (mal) { err(mal); ocupado(b); return; }
       try { localStorage.setItem('sp_pend', JSON.stringify({ correo, nombre, terminos: TERMINOS + ' ' + new Date().toISOString() })); } catch (e) {}
-      const r = await N.auth.signUp.email({ name: nombre, email: correo, password: $('#aClave').value, callbackURL: VOLVER });
+      const r = await N.auth.signUp.email({ name: nombre, email: correo, password: $('#aClave').value });
       if (r && r.error) { err(trad(r.error)); ocupado(b); return; }
       const s = await N.auth.getSession();
       if (s && s.data && s.data.user && s.data.user.emailVerified) { await entrar(); aviso('¡Bienvenido a SkyNet Play! Tiene 7 días de Plus gratis'); }
-      else pantallaConfirmar(correo);
+      else pantallaConfirmar(correo, $('#aClave').value);
     } catch (x) { err(trad(x)); ocupado(b); }
   };
   setTimeout(() => $('#aNom').focus(), 50);
