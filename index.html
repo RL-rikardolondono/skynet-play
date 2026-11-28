@@ -267,12 +267,12 @@ footer a{color:var(--rojo2)}
 </div>
 
 <script>
-const GRUPOS=['Países','Noticias','Películas','Series','Niños','Documentales','Retro 70-80-90','Música','Cultura','Fe','España'];
+const GRUPOS=['Países','Noticias','Películas','Series','Niños','Documentales','Retro 70-80-90','Música','Cocina','Juegos y eSports','Cultura','Fe','España'];
 const SECCIONES=['Inicio','Conciertos','Series y novelas',...GRUPOS,'Radio','Cine clásico','Mi lista'];
 const SGEN=['Conciertos','Novelas colombianas','Novelas latinas','Series turcas','Infantiles','Documentales'];
 const DESTACADOS=['Señal Colombia','Canal Capital','Telepacífico','DW Español','France 24 Español','Rai 3','Las Estrellas','Canal 13','TV Brasil','Love Nature','Cine Western','Clan'];
 const TOP10=['Señal Colombia','Canal Capital','Telepacífico','Canal Institucional','Las Estrellas','DW Español','El Chavo TV','Cine Western','Love Nature','France 24 Español'];
-const CATS=[['Noticias','📰','#7a1020','#d7263d'],['Películas','🎬','#3b1d6e','#7b3fe4'],['Series','📺','#0b4f8a','#1e88e5'],['Niños','🧸','#b8460b','#ff9f1c'],['Documentales','🌍','#0e6b4f','#14a38b'],['Retro 70-80-90','📼','#5b2a86','#e040fb'],['Música','🎵','#8a1250','#ff4d8d'],['Conciertos','🎤','#4a0d2e','#ff2e63'],['Cultura','🎭','#5c4a12','#c9a227'],['Fe','✝️','#1b3a5c','#4f8fd6'],['España','🇪🇸','#7a0f0f','#e6a400'],['Radio','📻','#2b2e38','#d7263d'],['Cine clásico','🎞️','#202020','#6b6b6b']];
+const CATS=[['Noticias','📰','#7a1020','#d7263d'],['Películas','🎬','#3b1d6e','#7b3fe4'],['Series','📺','#0b4f8a','#1e88e5'],['Niños','🧸','#b8460b','#ff9f1c'],['Documentales','🌍','#0e6b4f','#14a38b'],['Retro 70-80-90','📼','#5b2a86','#e040fb'],['Música','🎵','#8a1250','#ff4d8d'],['Conciertos','🎤','#4a0d2e','#ff2e63'],['Cocina','🍳','#7a3b0b','#f28c28'],['Juegos y eSports','🎮','#1b1464','#6c5ce7'],['Cultura','🎭','#5c4a12','#c9a227'],['Fe','✝️','#1b3a5c','#4f8fd6'],['España','🇪🇸','#7a0f0f','#e6a400'],['Radio','📻','#2b2e38','#d7263d'],['Cine clásico','🎞️','#202020','#6b6b6b']];
 let SERIES=[],epAct=null,ytP=null,CANALES=[],RADIOS=[],PELIS=[],seccion='Inicio',hls=null,heroI=0,heroT=null,heroHls=null,actual=-1;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
