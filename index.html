@@ -263,6 +263,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const idx=n=>CANALES.findIndex(c=>c.n===n);
+const CAIDOS={get(){try{return JSON.parse(localStorage.getItem('sp_caidos')||'{}')}catch(e){return {}}},add(n){const o=this.get();o[n]=Date.now();try{localStorage.setItem('sp_caidos',JSON.stringify(o))}catch(e){}},es(c){const t=this.get()[c.n+'|'+(c.p||'')];return t&&Date.now()-t<12*3600e3;}};
 
 /* intro */
 (function(){let visto=false;try{visto=sessionStorage.getItem('sp_intro')==='1';sessionStorage.setItem('sp_intro','1');}catch(e){}
@@ -274,7 +275,7 @@ function menu(){ $('#menu').innerHTML=SECCIONES.filter(s=>s!=='Mi lista'||LS.get
 function ir(s){seccion=s;$('#q').value='';menu();if(s==='Cine clásico')cargarPelis();pintar();scrollTo(0,0);if(s==='Inicio')heroArrancar();else heroParar();}
 $('#inicio').onclick=()=>ir('Inicio');
 
-function tarjetaCanal(c,i){return `<div class="tarjeta" data-tipo="tv" data-i="${i}"><div class="img" style="background-image:url('${esc(c.l)}')"><span class="tag">EN VIVO</span>${c.l?'':esc(c.n)}</div><div class="nom">${esc(c.n)}</div>${c.p?`<div class="det">${esc(c.p)}</div>`:''}</div>`;}
+function tarjetaCanal(c,i){if(CAIDOS.es(c))return '';return `<div class="tarjeta" data-tipo="tv" data-i="${i}"><div class="img" style="background-image:url('${esc(c.l)}')"><span class="tag">EN VIVO</span>${c.l?'':esc(c.n)}</div><div class="nom">${esc(c.n)}</div>${c.p?`<div class="det">${esc(c.p)}</div>`:''}</div>`;}
 function tarjetaRadio(r,i){return `<div class="tarjeta radio" data-tipo="radio" data-i="${i}"><div class="img" style="${r.f?`background-color:#fff;background-image:url('${esc(r.f)}')`:''}">${r.f?'':'📻'}</div><div class="nom">${esc(r.n)}</div><div class="det">Radio</div></div>`;}
 function tarjetaPeli(p,i){return `<div class="tarjeta peli" data-tipo="peli" data-i="${i}"><div class="img" style="background-image:url('https://archive.org/services/img/${esc(p.id)}')"></div><div class="nom">${esc(p.t)}</div><div class="det">${esc(p.y||'')}</div></div>`;}
 function fila(titulo,items,sub,cls){if(!items.length)return '';return `<section class="fila ${cls||''}"><h2>${titulo}${sub?` <small>${sub}</small>`:''}</h2><div class="carril"><button class="flecha izq" aria-label="Anterior">‹</button><div class="pista">${items.join('')}</div><button class="flecha der" aria-label="Siguiente">›</button></div></section>`;}
@@ -386,7 +387,8 @@ if(matchMedia('(hover:hover)').matches){
 let identT0=0,quietoT=null;
 function identMostrar(nombre,logo){const id=$('#ident');id.classList.remove('fuera','error');$('#inom').textContent=nombre;const l=$('#ilogo');l.style.backgroundImage=logo?`url('${logo}')`:'none';l.textContent=logo?'':nombre;identT0=Date.now();}
 function identOcultar(){const espera=Math.max(0,1400-(Date.now()-identT0));setTimeout(()=>$('#ident').classList.add('fuera'),espera);}
-function identError(){$('#ident').classList.remove('fuera');$('#ident').classList.add('error');}
+function identError(){if(actual>=0){const c=CANALES[actual];CAIDOS.add(c.n+'|'+(c.p||''));$('#inom').textContent=c.n+' no está transmitiendo ahora. Pasamos al siguiente…';$('#ident').classList.remove('fuera');const a=actual;setTimeout(()=>{if(actual===a)zap(1);},1800);return;}
+ $('#ident').classList.remove('fuera');$('#ident').classList.add('error');}
 function abrirVisor(titulo,vivo,zap){prevQuitar();heroParar();cerrar(true);$('#vtitulo').textContent=titulo;$('#vvivo').style.display=vivo?'':'none';
  $('#zant').style.display=$('#zsig').style.display=zap?'':'none';$('#vfav').style.display=zap?'':'none';
  const V=$('#visor');const yaAbierto=V.classList.contains('abierto')&&!V.classList.contains('mini');V.classList.remove('mini');V.classList.add('abierto');document.body.style.overflow='hidden';despertar();if(!yaAbierto){try{history.pushState({sp:'visor'},'')}catch(e){}}}
@@ -396,14 +398,14 @@ addEventListener('popstate',()=>{const V=$('#visor');if(V.classList.contains('ab
 function despertar(){const v=$('#visor');v.classList.remove('quieto');clearTimeout(quietoT);quietoT=setTimeout(()=>v.classList.add('quieto'),3500);}
 $('#visor').addEventListener('mousemove',despertar);$('#visor').addEventListener('touchstart',despertar);
 
-function vecinos(i){const c=CANALES[i];return CANALES.map((x,k)=>k).filter(k=>c.p?CANALES[k].p===c.p:CANALES[k].g===c.g);}
+function vecinos(i){const c=CANALES[i];return CANALES.map((x,k)=>k).filter(k=>(k===i||!CAIDOS.es(CANALES[k]))&&(c.p?CANALES[k].p===c.p:CANALES[k].g===c.g));}
 function zap(d){if(actual<0)return;const l=vecinos(actual);const p=l.indexOf(actual);abrirCanal(l[(p+d+l.length)%l.length]);}
 $('#zant').onclick=()=>epAct?zapEp(-1):zap(-1);$('#zsig').onclick=()=>epAct?zapEp(1):zap(1);
 
 function abrirCanal(i){const c=CANALES[i];epAct=null;actual=i;abrirVisor(c.n,true,true);identMostrar(c.n,c.l);historial(c.n);
  favBoton($('#vfav'),c.n);$('#vfav').onclick=()=>{favToggle(c.n);favBoton($('#vfav'),c.n);};
  $('#vmedio').innerHTML='<video id="med" controls autoplay playsinline></video>';const el=$('#med');
- el.onplaying=identOcultar;el.onerror=identError;
+ el.onplaying=identOcultar;el.onerror=identError;const yo=i;setTimeout(()=>{if(actual===yo&&!(el.currentTime>0))identError();},20000);
  if(window.Hls&&Hls.isSupported()){hls=new Hls({maxBufferLength:30});hls.loadSource(c.u);hls.attachMedia(el);
   hls.on(Hls.Events.ERROR,(ev,d)=>{if(d.fatal){if(d.type==='mediaError')hls.recoverMediaError();else identError();}});}
  else el.src=c.u;
