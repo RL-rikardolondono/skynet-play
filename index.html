@@ -315,9 +315,66 @@ body.tv .tarjeta:focus .img,body.tv .t10:focus .img,body.tv .cat:focus{box-shado
 body.tv button:focus,body.tv input:focus{outline:3px solid #fff;outline-offset:2px}
 body.tv .flecha{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 4vw 18px}.chips button{background:#1b1e26;border:1px solid #2a2d36;color:#fff;border-radius:999px;padding:8px 14px;font-size:14px}.chips button:hover,.chips button:focus{border-color:var(--rojo2);background:#2a0d13;outline:none}
+
+/* ---------- CUENTAS ---------- */
+#acceso{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;overflow:auto;padding:24px 14px;background:linear-gradient(180deg,rgba(0,0,0,.72),rgba(7,8,11,.92)),url('img/promo-bg.jpg') center/cover,#07080B}
+#acceso.cargando,#acceso.on{display:flex}
+#acceso .aspin{width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.15);border-top-color:var(--rojo2);animation:gira 1s linear infinite;position:relative}
+#acceso .aspin[data-t]:after{content:attr(data-t);position:absolute;top:70px;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--suave);font-size:14px}
+@keyframes gira{to{transform:rotate(360deg)}}
+#acceso .acaja{width:min(440px,100%);background:rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:34px clamp(22px,5vw,48px) 26px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#acceso .amarca{display:flex;align-items:center;gap:10px;justify-content:center;font:800 30px 'Barlow Condensed';letter-spacing:2px;margin-bottom:18px}#acceso .amarca b{color:var(--rojo2)}
+#acceso h1{font:700 30px 'Barlow Condensed';margin:6px 0 16px}
+#acceso .asub{color:#c9cbd2;margin:-6px 0 16px;font-size:14px;line-height:1.5}
+#acceso form{display:flex;flex-direction:column;gap:12px}
+#acceso label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#b3b6bf}
+#acceso input[type=email],#acceso input[type=text],#acceso input[type=password]{width:100%;padding:14px 14px;border-radius:5px;border:1px solid #3a3d47;background:#1b1e26;color:#fff;font:inherit;font-size:16px}
+#acceso input:focus{outline:none;border-color:var(--rojo2);background:#232631}
+#acceso .aclave{position:relative;display:block}#acceso .aclave input{padding-right:46px}#acceso .ojo{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:18px;padding:6px}
+#acceso .acheck{flex-direction:row;align-items:flex-start;gap:10px;line-height:1.45}#acceso .acheck input{width:20px;height:20px;accent-color:#D7263D;flex:none;margin-top:2px}
+#acceso a{color:#fff}
+.abtn{display:inline-block;text-align:center;text-decoration:none;background:var(--rojo);color:#fff;border:0;border-radius:5px;padding:14px 18px;font-weight:700;font-size:16px;width:100%;margin-top:6px;transition:.15s}.abtn:hover{background:#ff4d5e}.abtn:disabled{opacity:.6}
+.abtn.sec{background:#2a2d36}.abtn.sec:hover{background:#3a3d47}
+#acceso .aerr{background:#e87c03;color:#fff;border-radius:4px;padding:10px 12px;font-size:14px;margin:0}
+#acceso .alink{background:none;border:0;color:#b3b6bf;padding:8px 0;font-size:14px;margin-top:6px}#acceso .alink:hover{color:#fff;text-decoration:underline}#acceso .alink.fuerte{color:#fff;font-weight:700}
+#acceso .anuevo{color:#8a8d97;margin-top:14px;font-size:15px}
+#acceso .anota{color:#8a8d97;font-size:13px;line-height:1.5;margin-top:16px}
+#acceso .apie{color:#6b6e78;font-size:12px;margin-top:22px;text-align:center}#acceso .apie a{color:#9a9da8}
+#adoc{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:14px}#adoc.on{display:flex}
+#adoc .adcaja{position:relative;width:min(760px,100%);height:min(86vh,900px);background:#fff;border-radius:10px;overflow:hidden}#adoc iframe{width:100%;height:100%;border:0}
+#adoc .adx{position:absolute;top:8px;right:10px;z-index:2;background:#07080B;color:#fff;border:0;border-radius:50%;width:36px;height:36px;font-size:16px}
+#plusBanda{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;background:#12141a;border:1px solid rgba(255,77,94,.45);border-radius:999px;padding:8px 10px 8px 18px;display:flex;align-items:center;gap:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.6);max-width:94vw}
+#plusBanda button{background:var(--rojo);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px}#plusBanda i{font-style:normal;cursor:pointer;color:#8a8d97;padding:0 6px}
+@media(max-width:820px){#plusBanda{bottom:74px}}
+body:has(#visor.abierto:not(.mini)) #plusBanda{display:none}
+#plusModal,#miCuenta{position:fixed;inset:0;z-index:92;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}#plusModal.on,#miCuenta.on{display:flex}
+.pmcaja,.mccaja{position:relative;width:min(520px,100%);background:linear-gradient(180deg,#1a0d12,#12141a 40%);border:1px solid rgba(255,77,94,.3);border-radius:14px;padding:28px 26px;box-shadow:0 24px 70px rgba(0,0,0,.7)}
+.pmx{position:absolute;top:10px;right:12px;background:none;border:0;color:#fff;font-size:22px}
+.pmtop small{color:var(--rojo2);letter-spacing:4px;font-weight:800;font-size:11px}.pmtop h2,.mccaja h2{margin:2px 0 8px;font:800 40px 'Barlow Condensed'}.pmfun{color:#ffd27a;margin:0 0 6px}
+.pmok{background:rgba(20,163,139,.15);border:1px solid rgba(20,163,139,.5);border-radius:8px;padding:10px 12px;margin:10px 0}
+.pmlista{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}.pmlista li{background:rgba(255,255,255,.04);border-radius:8px;padding:10px 12px;font-size:15px}
+.pmgratis{color:#9a9da8;font-size:13px}
+.pmplanes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 8px}
+.pmplan{position:relative;background:#1b1e26;border:2px solid #2f323c;border-radius:12px;color:#fff;padding:18px 10px 14px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:.15s}.pmplan:hover,.pmplan:focus{border-color:var(--rojo2);outline:none;transform:translateY(-2px)}
+.pmplan.dest{border-color:var(--rojo)}.pmplan em{position:absolute;top:-11px;background:var(--rojo);border-radius:999px;padding:2px 10px;font-size:11px;font-style:normal;font-weight:700}
+.pmplan b{font-size:15px}.pmplan span{font:800 30px 'Barlow Condensed'}.pmplan small{color:#9a9da8}
+.pmnota{color:#9a9da8;font-size:12.5px;line-height:1.5}
+.mccaja dl{display:grid;grid-template-columns:90px 1fr;gap:8px 12px;margin:14px 0 18px}.mccaja dt{color:#9a9da8}.mccaja dd{margin:0}
+.mcbots{display:grid;gap:8px}.mcleg{color:#6b6e78;font-size:12px;margin-top:16px}.mcleg a{color:#9a9da8}
+.mcform{display:flex;flex-direction:column;gap:10px}.mcform label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#b3b6bf}.mcform input{padding:12px;border-radius:5px;border:1px solid #3a3d47;background:#1b1e26;color:#fff;font:inherit}.mccaja .aerr{background:#e87c03;border-radius:4px;padding:8px 10px;margin:0}
+#saPanel{position:fixed;inset:0;z-index:93;background:#07080B;display:none;flex-direction:column}#saPanel.on{display:flex}
+.sacab{display:flex;align-items:center;gap:18px;padding:12px 18px;background:#12141a;border-bottom:1px solid #23262f;position:relative}.sacab nav{display:flex;gap:6px;flex:1}.sacab nav button{background:#1b1e26;border:1px solid #2a2d36;color:#fff;border-radius:6px;padding:7px 14px}.sacab nav button.on{background:var(--rojo);border-color:var(--rojo)}.sacab .pmx{position:static}
+.sacuerpo{flex:1;overflow:auto;padding:18px}
+.saresumen{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.saresumen div{background:#12141a;border:1px solid #23262f;border-radius:10px;padding:12px 16px;min-width:120px;color:#9a9da8;font-size:13px}.saresumen b{display:block;color:#fff;font:800 26px 'Barlow Condensed'}
+.sabus{width:min(420px,100%);padding:10px 12px;border-radius:6px;border:1px solid #3a3d47;background:#1b1e26;color:#fff;margin-bottom:10px;font:inherit}
+.satabla{overflow:auto}.satabla table{border-collapse:collapse;width:100%;font-size:13px}.satabla th,.satabla td{border-bottom:1px solid #23262f;padding:8px;text-align:left;vertical-align:top}.satabla th{color:#9a9da8;font-weight:600}
+.satabla td button{background:#1b1e26;border:1px solid #3a3d47;color:#fff;border-radius:5px;padding:4px 8px;margin:2px;font-size:12px}
+.samot{position:sticky;bottom:0;background:#12141a;border:1px solid #2a2d36;border-radius:10px;padding:12px;margin-top:12px;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.samot[hidden]{display:none}.samot label{flex:1;min-width:220px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:#b3b6bf}.samot input{padding:10px;border-radius:5px;border:1px solid #3a3d47;background:#1b1e26;color:#fff}.samot .abtn{width:auto;margin:0}
+#perfiles .pbots{margin-top:30px}#perfiles .pbots .pbtn{margin-top:0}
 </style>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a0b0f"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"></head>
 <body>
+<div id="acceso" class="cargando"><div class="aspin"></div></div>
 <div id="intro" aria-hidden="true">
  <div class="logo">
   <svg viewBox="0 0 64 64"><defs><linearGradient id="gi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF4D5E"/><stop offset="1" stop-color="#A3122A"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#gi)"/><path d="M25 19 L47 32 L25 45 Z" fill="#fff"/></svg>
@@ -657,6 +714,8 @@ async function cargarPelis(){
  try{SERIES=await (await fetch('series.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}
  pintar();setTimeout(heroArrancar,document.getElementById('intro')?2400:0);cargarRadios();cargarPelis();})();
 </script>
-<script src="extras.js?v=13"></script>
+<script src="extras.js?v=14"></script>
+<script type="module" src="cuenta.js?v=1"></script>
+<script>/* si no carga el sistema de cuentas, no dejar la pantalla en espera para siempre */setTimeout(()=>{const a=document.getElementById('acceso');if(a&&a.classList.contains('cargando')){let s=null;try{s=localStorage.getItem('sp_ses')}catch(e){}if(s==='1'){a.className='';a.innerHTML='';}else{a.className='on';a.innerHTML='<div class="acaja"><h1>Sin conexión</h1><p class="asub">No pudimos conectar con SkyNet Play. Revise su internet.</p><button class="abtn" onclick="location.reload()">Reintentar</button></div>';}}},20000);</script>
 </body>
 </html>

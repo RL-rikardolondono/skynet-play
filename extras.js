@@ -10,37 +10,37 @@ const TV=window.SP_TV;
 const AV=Array.from({length:22},(_,k)=>'img/av-'+k+'.jpg');
 const AVG=[['Familia',[6,7,8,9,10,11,12,13],['Niña','Niño','Chica adolescente','Chico adolescente','Mujer','Hombre','Abuela','Abuelo']],['Personalidad',[14,15,16,17,18,19,20,21],['Gamer','Deportista','Cinéfila','Músico','Chef','Lectora','Aventurero','Romántica']],['Divertidos',[0,1,2,3,4,5],['Palomitas','Música','Cohete','Guitarra','Osito','Cine']]];
 function perfiles(){return window.SP_PERFILES();}
-function guardarPerfiles(l){lss('sp_perfiles',l);}
+function guardarPerfiles(l){lss('sp_perfiles',l);if(window.spPerfilesCambio)spPerfilesCambio(l);}
 function perfilActual(){return perfiles().find(p=>p.id===window.SP_PERFIL)||perfiles()[0];}
 function pintarBotonPerfil(){const p=perfilActual();const b=$('#bperfil');if(b)b.innerHTML=`<img src="${AV[p.a%AV.length]}" alt=""><span>${esc(p.n)}</span>`;}
-function elegirPerfil(id){window.SP_PERFIL=id;try{sessionStorage.setItem('sp_perfil',id);localStorage.setItem('sp_ultperfil',id)}catch(e){}
+function elegirPerfil(id){if(window.spCambioPerfil)spCambioPerfil();window.SP_PERFIL=id;try{sessionStorage.setItem('sp_perfil',id);localStorage.setItem('sp_ultperfil',id)}catch(e){}
  const o=$('#perfiles');o&&o.classList.remove('on');pintarBotonPerfil();menu();pintar();}
 function pantallaPerfiles(editar){let o=$('#perfiles');if(!o){o=document.createElement('div');o.id='perfiles';document.body.appendChild(o);}
  const L=perfiles();
  o.innerHTML=`<div class="pcaja"><div class="marca">SKYNET <b>PLAY</b></div><h2>${editar?'Administrar perfiles':'¿Quién está viendo?'}</h2>
  <div class="plista">${L.map(p=>`<button class="pf" data-id="${p.id}"><img src="${AV[p.a%AV.length]}" alt=""><span>${esc(p.n)}</span>${editar?'<i>✎</i>':''}</button>`).join('')}
  ${L.length<6?`<button class="pf nuevo" data-nuevo="1"><b>＋</b><span>Agregar perfil</span></button>`:''}</div>
- <button class="pbtn" id="peditar">${editar?'Listo':'Administrar perfiles'}</button>
+ <div class="pbots"><button class="pbtn" id="peditar">${editar?'Listo':'Administrar perfiles'}</button>${window.spVerCuenta?'<button class="pbtn" id="pcuenta">Mi cuenta</button>':''}</div>
  <p class="pnota">Cada perfil guarda su propia lista, lo que va viendo y sus recomendaciones en este equipo.</p></div>`;
  o.classList.add('on');
  o.querySelectorAll('.pf').forEach(b=>b.onclick=()=>{
-  if(b.dataset.nuevo){const n=(prompt('Nombre del nuevo perfil')||'').trim().slice(0,16);if(!n)return;const l=perfiles();const id='p'+Date.now().toString(36);l.push({id,n,a:6+(l.length%8)});guardarPerfiles(l);editarPerfil(id,!editar);return;}
+  if(b.dataset.nuevo){if(perfiles().length>=1&&window.spRequierePlus&&!spRequierePlus('Perfiles para la familia'))return;const n=(prompt('Nombre del nuevo perfil')||'').trim().slice(0,16);if(!n)return;const l=perfiles();const id='p'+Date.now().toString(36);l.push({id,n,a:6+(l.length%8)});guardarPerfiles(l);editarPerfil(id,!editar);return;}
   const id=b.dataset.id;if(!editar){elegirPerfil(id);return;}editarPerfil(id);});
- $('#peditar').onclick=()=>pantallaPerfiles(!editar);}
+ $('#peditar').onclick=()=>pantallaPerfiles(!editar);const pc=$('#pcuenta');if(pc)pc.onclick=()=>{o.classList.remove('on');spVerCuenta();};}
+window.spPantallaPerfiles=pantallaPerfiles;window.spPintarBotonPerfil=pintarBotonPerfil;window.spRefrescarPerfiles=()=>{const o=$('#perfiles');if(o&&o.classList.contains('on'))pantallaPerfiles(!!o.querySelector('.pf i'));};
 function editarPerfil(id,entrar){const l=perfiles();const p=l.find(x=>x.id===id);if(!p)return;
  const o=$('#perfiles');o.innerHTML=`<div class="pcaja"><h2>${entrar?'Escoja su imagen':'Editar perfil'}</h2><img class="pgr" src="${AV[p.a%AV.length]}" alt="">
  <input id="pnom" maxlength="16" value="${esc(p.n)}">${AVG.map(([g,ids,nn])=>`<h4 class="pgt">${g}</h4><div class="pavs">${ids.map((k,j)=>`<figure><img src="${AV[k]}" data-a="${k}" class="${k===p.a?'si':''}" alt="${nn[j]}" tabindex="0"><figcaption>${nn[j]}</figcaption></figure>`).join('')}</div>`).join('')}
- <div class="pbots"><button class="pbtn rojo" id="pguardar">Guardar</button>${id!=='p0'?'<button class="pbtn" id="pborrar">Eliminar perfil</button>':''}<button class="pbtn" id="pvolver">Cancelar</button></div></div>`;
+ <div class="pbots"><button class="pbtn rojo" id="pguardar">Guardar</button>${l.length>1?'<button class="pbtn" id="pborrar">Eliminar perfil</button>':''}<button class="pbtn" id="pvolver">Cancelar</button></div></div>`;
  let a=p.a;o.querySelectorAll('.pavs img').forEach(im=>im.onclick=im.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;a=+im.dataset.a;o.querySelectorAll('.pavs img').forEach(x=>x.classList.toggle('si',x===im));o.querySelector('.pgr').src=AV[a];});
  $('#pguardar').onclick=()=>{p.n=($('#pnom').value.trim()||p.n).slice(0,16);p.a=a;guardarPerfiles(l);pintarBotonPerfil();if(entrar)elegirPerfil(id);else pantallaPerfiles(true);};
  $('#pvolver').onclick=()=>pantallaPerfiles(true);
  const bb=$('#pborrar');if(bb)bb.onclick=()=>{if(!confirm('¿Eliminar el perfil «'+p.n+'» y su lista en este equipo?'))return;
   for(const k of window.SP_PERK){try{localStorage.removeItem(k+'@'+id)}catch(e){}}
-  guardarPerfiles(l.filter(x=>x.id!==id));if(window.SP_PERFIL===id)window.SP_PERFIL='p0';pintarBotonPerfil();pantallaPerfiles(true);};}
+  guardarPerfiles(l.filter(x=>x.id!==id));if(window.SP_PERFIL===id)window.SP_PERFIL=perfiles()[0].id;pintarBotonPerfil();pantallaPerfiles(true);};}
 // botón en la cabecera
 (function(){const b=document.createElement('button');b.id='bperfil';b.title='Cambiar de perfil';b.onclick=()=>pantallaPerfiles(false);$('#bninos').before(b);pintarBotonPerfil();
- let elegido=false;try{elegido=!!sessionStorage.getItem('sp_perfil')}catch(e){}
- if(!elegido&&perfiles().length>1&&!NINOS)setTimeout(()=>pantallaPerfiles(false),$('#intro')?2600:0);})();
+})();
 
 /* ================= GUSTOS Y "PARA USTED" ================= */
 function gusto(k,w){if(!k)return;const g=lsg('sp_gusto',{});g[k]=(g[k]||0)+(w||1);lss('sp_gusto',g);}
@@ -66,7 +66,7 @@ const DESC={get(){return lsg('sp_desc',[])},set(v){lss('sp_desc',v)}};
 const DC='sp-descargas';const dkey=id=>new URL('descarga/'+encodeURIComponent(id),location.href.split('?')[0].replace(/[^/]*$/,'')).href;
 let bajando=null;
 function tarjetaDesc(d){return `<div class="tarjeta peli" data-tipo="desc" data-id="${esc(d.id)}"><div class="img" style="background-image:url('https://archive.org/services/img/${esc(d.id)}')"><span class="tag">⬇ SIN INTERNET</span><button class="dborrar" data-borrar="${esc(d.id)}" aria-label="Borrar descarga">✕</button></div><div class="nom">${esc(d.t)}</div><div class="det">Descargada</div></div>`;}
-async function descargar(){const t=$('#vtitulo').textContent;const u=ultSrc;const m=u.match(/archive\.org\/download\/([^/]+)\//);if(!m){toast('Solo se pueden descargar películas de dominio público');return;}
+async function descargar(){if(window.spRequierePlus&&!spRequierePlus('Descargar para ver sin internet'))return;const t=$('#vtitulo').textContent;const u=ultSrc;const m=u.match(/archive\.org\/download\/([^/]+)\//);if(!m){toast('Solo se pueden descargar películas de dominio público');return;}
  const id=decodeURIComponent(m[1]);if(DESC.get().some(d=>d.id===id)){toast('Esta película ya está descargada');return;}
  if(bajando){toast('Espere a que termine la descarga en curso');return;}
  if(!('caches' in window)){toast('Este navegador no permite descargas');return;}
@@ -98,7 +98,7 @@ const _pintar=pintar;window.pintar=pintar=function(){_pintar.apply(this,argument
  const q=$('#q').value.trim();
  if(!NINOS&&!q&&seccion==='Inicio'){
   insertar(fila('Descargadas para ver sin internet',DESC.get().map(tarjetaDesc)),'Seguir viendo');
-  insertar(fila('Para usted',paraUsted(),'Según lo que ve '+esc(perfilActual().n)),'Seguir viendo');
+  if(!window.esPlus||esPlus())insertar(fila('Para usted',paraUsted(),'Según lo que ve '+esc(perfilActual().n)),'Seguir viendo');
   insertar(`<section class="fila"><div class="mosbanner" data-mos="1" tabindex="0"><div><small>NUEVO</small><h3>▦ Vea 4 canales a la vez</h3><p>Noticias, deportes o lo que quiera, en una sola pantalla. Toque un recuadro para oír su sonido.</p></div><span class="btn rojo">Abrir mosaico</span></div></section>`,'Top 10');
  }
  if(seccion==='Mi lista'&&DESC.get().length){const m=$('#contenido');const t=document.createElement('div');t.innerHTML=rejilla('Descargadas',DESC.get().map(tarjetaDesc),'pelis');m.append(t.firstElementChild);}
@@ -110,7 +110,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-mos]'))mosaico(
 /* ================= MOSAICO 4 CANALES ================= */
 let MOS=null;
 function canalesMos(){return CANALES.map((c,i)=>c.u&&!c.tw&&!c.yt&&!c.ytv&&!CAIDOS.es(c)?i:-1).filter(i=>i>=0);}
-function mosaico(primero){const L=canalesMos();if(!L.length)return;
+function mosaico(primero){if(window.spRequierePlus&&!spRequierePlus('Ver 4 canales a la vez'))return;const L=canalesMos();if(!L.length)return;
  let sel=lsg('sp_mosaico',[]).map(n=>CANALES.findIndex(c=>c.n===n)).filter(i=>L.includes(i));
  const noti=L.filter(i=>CANALES[i].g==='Noticias');for(const i of [...noti,...L]){if(sel.length>=4)break;if(!sel.includes(i))sel.push(i);}
  if(primero!=null&&L.includes(primero)){sel=sel.filter(i=>i!==primero);sel.unshift(primero);sel=sel.slice(0,4);}
@@ -146,20 +146,20 @@ addEventListener('popstate',()=>{if(MOS)mosCerrar(true);});
 
 /* ================= VENTANA FLOTANTE (Picture in Picture) ================= */
 (function(){const b=document.createElement('button');b.className='rec';b.id='vpip';b.title='Ventana flotante';b.setAttribute('aria-label','Ventana flotante');b.textContent='⧉';$('#vcast').before(b);
- b.onclick=async()=>{const m=$('#vmedio video#med');
+ b.onclick=async()=>{if(window.spRequierePlus&&!spRequierePlus('Ventana flotante'))return;const m=$('#vmedio video#med');
   if(m&&document.pictureInPictureEnabled){try{if(document.pictureInPictureElement)await document.exitPictureInPicture();else{await m.requestPictureInPicture();toast('El video sigue en una ventana flotante, encima de cualquier programa');}}catch(e){minimizar();}return;}
   minimizar();toast('El video sigue en la esquina mientras busca otra cosa');};})();
 
 /* ================= YOUTUBE: subtítulos en español y "Está sonando" ================= */
 let ccPref=(()=>{try{return localStorage.getItem('sp_cc')||'auto'}catch(e){return 'auto'}})();
 (function(){const b=document.createElement('button');b.id='ytcc';b.setAttribute('aria-label','Subtítulos en español');b.title='Subtítulos en español';b.textContent='CC';$('#ytmute').before(b);
- b.onclick=()=>{const on=b.classList.contains('on');ccPref=on?'off':'on';try{localStorage.setItem('sp_cc',ccPref)}catch(e){}ccAplicar(true);toast(ccPref==='on'?'Subtítulos en español activados':'Subtítulos desactivados');despertar();};
+ b.onclick=()=>{if(!b.classList.contains('on')&&window.spRequierePlus&&!spRequierePlus('Subtítulos en español'))return;const on=b.classList.contains('on');ccPref=on?'off':'on';try{localStorage.setItem('sp_cc',ccPref)}catch(e){}ccAplicar(true);toast(ccPref==='on'?'Subtítulos en español activados':'Subtítulos desactivados');despertar();};
  const s=document.createElement('div');s.id='sonando';$('#visor').appendChild(s);})();
 let ccVid='',sonVid='';const ccTry={};
 function ingles(t){t=' '+String(t||'').toLowerCase()+' ';if(/[ñáéíóú¿¡]/.test(t))return false;const en=(t.match(/ (the|and|of|you|your|has|have|how|what|with|for|this|is|are|in|to|my|we|live|official|episode|full)(?= )/g)||[]).length,es=(t.match(/ (de|la|el|los|las|y|en|con|para|que|una|un|del|por|capítulo)(?= )/g)||[]).length;return en>es;}
 function ccAplicar(forzar){if(!ytP||!ytP.getVideoData)return;const vd=ytP.getVideoData()||{};const vid=vd.video_id||'';if(!vid)return;if(!forzar&&ccVid===vid)return;ccVid=vid;
  const en=ingles(vd.title),b=$('#ytcc');
- const quiere=ccPref==='on'||(ccPref==='auto'&&!!epAct&&en);
+ const quiere=(!window.esPlus||esPlus())&&(ccPref==='on'||(ccPref==='auto'&&!!epAct&&en));
  try{if(quiere){ytP.loadModule('captions');ytP.setOption('captions','track',en?{languageCode:'en',translationLanguage:{languageCode:'es',languageName:'Español'}}:{languageCode:'es'});b.classList.add('on');}
   else{if(forzar||b.classList.contains('on')){ytP.setOption('captions','track',{});try{ytP.unloadModule('captions')}catch(e){}}b.classList.remove('on');}}catch(e){}}
 setInterval(()=>{const V=$('#visor');if(!V.classList.contains('abierto')||!V.classList.contains('yt')||!ytP||!ytP.getPlayerState)return;let st=-1;try{st=ytP.getPlayerState()}catch(e){return}if(st!==1)return;
