@@ -107,6 +107,11 @@ main{position:relative;z-index:2;padding-bottom:30px}
 .img.gen .gt small{display:block;color:#ff4d5e;font:800 clamp(10px,.8vw,13px) 'Public Sans';letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .img.gen .gt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:800 clamp(17px,1.55vw,26px)/1 'Barlow Condensed';text-transform:uppercase;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6)}
 .top10 .t10 .img.gen{align-items:flex-end}.top10 .t10 .img.gen .gt b{font-size:clamp(16px,1.4vw,22px)}
+.tarjeta.peli .img.gen.poster{background-size:cover;background-position:center;padding:0;align-items:flex-end;justify-content:flex-start}
+.img.gen.poster:before{background:linear-gradient(0deg,rgba(5,6,9,.95) 0%,rgba(5,6,9,.55) 45%,rgba(5,6,9,.05) 75%)}
+.img.gen.poster .gt{padding:0 9% 11%}.img.gen.poster .gt b{-webkit-line-clamp:3;font-size:clamp(17px,1.5vw,24px)}.img.gen.poster .gt i{display:block;font-style:normal;color:#c9ccd3;font:600 12px 'Public Sans';margin-top:5px}
+.img.gen.kids:before{background:linear-gradient(90deg,rgba(40,20,90,.62) 0%,rgba(40,20,90,.25) 50%,transparent 100%)}
+.img.gen.kids .gt small{color:#ffe14d}.img.gen.kids .gt b{text-shadow:0 2px 8px rgba(60,0,120,.8),0 0 2px #000}
 .tarjeta .img.foto{padding:0;background-size:cover;background-color:#000}
 .tarjeta.peli{width:clamp(130px,12vw,180px)}
 .tarjeta.peli .img{aspect-ratio:2/3;background-size:cover;background-origin:border-box;padding:0;background-color:var(--sup2);color:var(--txt);font-size:16px}
@@ -436,7 +441,7 @@ body:has(#visor.abierto:not(.mini)) #plusBanda{display:none}
 
 <script>
 const GRUPOS=['Países','Noticias','Películas','Series','Niños','Documentales','Retro 70-80-90','Música','Cocina','Juegos y eSports','Cultura','Fe','Internacional','Deportes','Deportes extremos'];
-const SECCIONES=['Inicio','Conciertos','Series y novelas',...GRUPOS,'Radio','Podcasts','Cine clásico','Dominio público','Mi lista'];
+const SECCIONES=['Inicio','Podcasts','Series y novelas',...GRUPOS,'Radio','Conciertos','Cine clásico','Dominio público','Mi lista'];
 const SGEN=['Conciertos','Novelas colombianas','Novelas latinas','Series de EE. UU. y Europa','Series turcas','Realities y programas','Infantiles','Documentales'];
 const DESTACADOS=['Señal Colombia','Canal Capital','Telepacífico','DW Español','France 24 Español','Rai 3','Las Estrellas','Canal 13','TV Brasil','Love Nature','Cine Western','Clan'];
 const TOP10=['Señal Colombia','Canal Capital','Telepacífico','Canal Institucional','Las Estrellas','DW Español','El Chavo TV','Cine Western','Love Nature','France 24 Español'];
@@ -455,7 +460,7 @@ const CAIDOS={get(){try{return JSON.parse(localStorage.getItem('sp_caidos2')||'{
  const el=$('#intro');if(visto){el.remove();return;}setTimeout(()=>{el.classList.add('fuera');setTimeout(()=>el.remove(),700);},2700);})();
 addEventListener('scroll',()=>$('#cab').classList.toggle('solido',scrollY>40));
 
-const ETQ={'Series':'Canales de series','Películas':'Canales de cine','Cine clásico':'Cine','Series y novelas':'Series y novelas','Radio':'Radio por países'};const et=s=>ETQ[s]||s;const PRINC=['Inicio','Conciertos','Series y novelas','Países','Películas','Radio','Cine clásico','Dominio público','Mi lista'];
+const ETQ={'Series':'Canales de series','Películas':'Canales de cine','Cine clásico':'Cine','Series y novelas':'Series y novelas','Radio':'Radio por países'};const et=s=>ETQ[s]||s;const PRINC=['Inicio','Podcasts','Series y novelas','Países','Películas','Radio','Cine clásico','Dominio público','Mi lista'];
 function menu(){const vis=SECCIONES.filter(s=>s!=='Mi lista'||LS.get('sp_fav').length);let pr=vis.filter(s=>PRINC.includes(s));const N=$('#menu');N.innerHTML=pr.map(s=>`<button>${et(s)}</button>`).join('');while(pr.length>2&&N.scrollWidth>N.clientWidth+1){pr.pop();N.innerHTML=pr.map(s=>`<button>${et(s)}</button>`).join('');}
  $('#menu').innerHTML=pr.map(s=>`<button class="${s===seccion?'activo':''}" data-s="${s}">${et(s)}</button>`).join('');
  const otras=vis.filter(s=>!pr.includes(s));$('#masl').innerHTML=otras.map(s=>`<button data-s="${s}">${et(s)}</button>`).join('');$('#masb').classList.toggle('activo',otras.includes(seccion));$('#masb').textContent=(otras.includes(seccion)?et(seccion):'Más')+' ▾';
@@ -466,17 +471,21 @@ $('#inicio').onclick=()=>ir('Inicio');
 
 const SLUGP=p=>String(p||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const FMUS={'Totalmusic':'envivo1','Totalmusic Dance':'disco','Parranda Vallenata':'vallenatobg','Salsa Gorda TV':'salsabg','Totalmusic Concerts':'rockclasico','Supermúsica TV':'pop','MasMusica FM':'noventas','Sol Música':'envivo2','TVS Music Network':'soul','CMC Country':'country','Music TV Granada':'flamenco','Frecuencia Musical TV':'envivo4'};
-const FCAT={'Deportes':['cat-deportes','fondo/dep1','fondo/dep2','fondo/dep3','fondo/dep4'],'Deportes extremos':['cat-extremos','fondo/ext1','fondo/ext2'],'Películas':['cat-peliculas','fondo/pel1','fondo/pel2'],'Juegos y eSports':['cat-juegos','fondo/jue1'],'Noticias':['cat-noticias','fondo/not1'],'Fe':['cat-fe','fondo/fe1'],'Retro 70-80-90':['cat-retro','fondo/ret1'],'Niños':['cat-ninos','fondo/nin1'],'Internacional':['cat-mundo','fondo/int1'],'Cultura':['cat-cultura'],'Documentales':['cat-documentales'],'Series':['cat-series'],'Cocina':['cat-cocina'],'Música':['fondo/envivo3']};
+const FCAT={'Deportes':['cat-deportes','fondo/dep1','fondo/dep2','fondo/dep3','fondo/dep4'],'Deportes extremos':['cat-extremos','fondo/ext1','fondo/ext2'],'Películas':['cat-peliculas','fondo/pel1','fondo/pel2'],'Juegos y eSports':['cat-juegos','fondo/jue1'],'Noticias':['cat-noticias','fondo/not1'],'Fe':['cat-fe','fondo/fe1'],'Retro 70-80-90':['cat-retro','fondo/ret1'],'Niños':['fondo/kid1','fondo/kid2','fondo/kid3','fondo/kid4','fondo/kid5','fondo/kid6'],'Internacional':['cat-mundo','fondo/int1'],'Cultura':['cat-cultura'],'Documentales':['cat-documentales'],'Series':['cat-series'],'Cocina':['cat-cocina'],'Música':['fondo/envivo3']};
 const hashN=t=>{let h=0;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h);};
 function esFoto(c){return !!c.l&&/img\/wnds|ytimg/.test(c.l);}
 function fondoCanal(c){if(c.f)return c.f;if(c.g==='Países'&&c.p)return 'img/fondo/pais-'+SLUGP(c.p)+'.jpg';if(c.g==='Música'&&FMUS[c.n])return 'img/fondo/'+FMUS[c.n]+'.jpg';const L=FCAT[c.g]||['cat-mundo'];return 'img/'+L[hashN(c.n)%L.length]+'.jpg';}
 function subCanal(c){return c.g==='Países'?((BANDERA[c.p]||'')+' '+c.p):c.g;}
 function genCanal(c){return `<div class="gt"><small>${esc(subCanal(c))}</small><b>${esc(c.n)}</b></div>`;}
-function tarjetaCanal(c,i){const tw=c.tw?TWC[c.tw]:null;const fo=esFoto(c);return `<div class="tarjeta${c.tw?' tw':''}" data-tipo="tv" data-i="${i}"${c.tw?` data-tw="${c.tw}"`:''}><div class="img foto${fo?'':' gen'}" style="background-image:url('${esc(fo?c.l:fondoCanal(c))}')"><span class="tag${c.tw&&!(tw&&tw.v)?' off':''}">${c.tw?(tw?(tw.v?'🔴 EN VIVO AHORA':'FUERA DEL AIRE'):'…'):'EN VIVO'}</span>${fo?'':genCanal(c)}</div><div class="nom">${esc(c.n)}</div>${c.p?`<div class="det">${esc(c.p)}</div>`:''}</div>`;}
+function tarjetaCanal(c,i){const tw=c.tw?TWC[c.tw]:null;const fo=esFoto(c);return `<div class="tarjeta${c.tw?' tw':''}" data-tipo="tv" data-i="${i}"${c.tw?` data-tw="${c.tw}"`:''}><div class="img foto${fo?'':' gen'}${c.g==='Niños'?' kids':''}" style="background-image:url('${esc(fo?c.l:fondoCanal(c))}')"><span class="tag${c.tw&&!(tw&&tw.v)?' off':''}">${c.tw?(tw?(tw.v?'🔴 EN VIVO AHORA':'FUERA DEL AIRE'):'…'):'EN VIVO'}</span>${fo?'':genCanal(c)}</div><div class="nom">${esc(c.n)}</div>${c.p?`<div class="det">${esc(c.p)}</div>`:''}</div>`;}
 const PNR={CO:'🇨🇴 Colombia',IT:'🇮🇹 Italia',AR:'🇦🇷 Argentina',MX:'🇲🇽 México',CL:'🇨🇱 Chile',PE:'🇵🇪 Perú',EC:'🇪🇨 Ecuador',VE:'🇻🇪 Venezuela',UY:'🇺🇾 Uruguay',CR:'🇨🇷 Costa Rica',PA:'🇵🇦 Panamá',SV:'🇸🇻 El Salvador',NI:'🇳🇮 Nicaragua',CU:'🇨🇺 Cuba',DO:'🇩🇴 República Dominicana',PR:'🇵🇷 Puerto Rico',GT:'🇬🇹 Guatemala',HN:'🇭🇳 Honduras',BO:'🇧🇴 Bolivia',PY:'🇵🇾 Paraguay',BR:'🇧🇷 Brasil',ES:'🇪🇸 España',PT:'🇵🇹 Portugal',FR:'🇫🇷 Francia',DE:'🇩🇪 Alemania',GB:'🇬🇧 Reino Unido',IE:'🇮🇪 Irlanda',NL:'🇳🇱 Países Bajos',BE:'🇧🇪 Bélgica',CH:'🇨🇭 Suiza',AT:'🇦🇹 Austria',PL:'🇵🇱 Polonia',GR:'🇬🇷 Grecia',SE:'🇸🇪 Suecia',NO:'🇳🇴 Noruega',DK:'🇩🇰 Dinamarca',FI:'🇫🇮 Finlandia',VA:'🇻🇦 Vaticano',QA:'🇶🇦 Catar',AE:'🇦🇪 Emiratos Árabes',SA:'🇸🇦 Arabia Saudita',EG:'🇪🇬 Egipto',MA:'🇲🇦 Marruecos',LB:'🇱🇧 Líbano',JO:'🇯🇴 Jordania',US:'🇺🇸 Estados Unidos',CA:'🇨🇦 Canadá'};
 function tarjetaRadio(r,i){const pn=PNR[r.c]||'';const pa=pn.replace(/^\S+\s/,'');const bg=pa?'img/fondo/pais-'+SLUGP(pa)+'.jpg':'img/fondo/envivo4.jpg';return `<div class="tarjeta radio" data-tipo="radio" data-i="${i}"><div class="img foto gen" style="background-image:url('${bg}'),url('img/fondo/envivo4.jpg')"><span class="tag">📻 RADIO</span><div class="gt"><small>${esc(pa||'Radio')}</small><b>${esc(r.n)}</b></div></div><div class="nom">${esc(r.n)}</div><div class="det">Radio${pa?' · '+esc(pa):''}</div></div>`;}
-function tarjetaDP(gi,k){const p=DOMINIO[gi].items[k];return `<div class="tarjeta peli" data-tipo="dp" data-i="${gi}" data-k="${k}"><div class="img" style="background-image:url('https://archive.org/services/img/${esc(p.id)}')"></div><div class="nom">${esc(p.t)}</div><div class="det">${esc(DOMINIO[gi].g)}${p.y?' · '+esc(p.y):''}</div></div>`;}
-function tarjetaPeli(p,i){return `<div class="tarjeta peli" data-tipo="peli" data-i="${i}"><div class="img" style="background-image:url('https://archive.org/services/img/${esc(p.id)}')"></div><div class="nom">${esc(p.t)}</div><div class="det">${esc(p.y||'')}</div></div>`;}
+const FDP={'Superman':'dp-superman','Popeye':'dp-popeye','Chiflados':'dp-chiflados','Félix':'dp-felix','Lulú':'dp-lulu','Bonanza':'dp-bonanza','Beverly':'dp-beverly','Llanero':'dp-llanero'};
+function fondoDP(g){for(const k in FDP)if(g.includes(k))return 'img/fondo/'+FDP[k]+'.jpg';return 'img/fondo/cine8.jpg';}
+function limpiaT(t){return String(t||'').replace(/\s*[\(\[].*?[\)\]]\s*/g,' ').replace(/with spanish subtitles|subtitulad[oa]s?|full movie|pel[ií]cula completa/ig,'').replace(/\s+/g,' ').trim()||t;}
+function posterGen(bg,et,tit,ano){return `<div class="img gen poster" style="background-image:url('${bg}'),url('img/fondo/cine8.jpg')"><div class="gt"><small>${esc(et)}</small><b>${esc(tit)}</b>${ano?`<i>${esc(ano)}</i>`:''}</div></div>`;}
+function tarjetaDP(gi,k){const p=DOMINIO[gi].items[k];const g=DOMINIO[gi].g;return `<div class="tarjeta peli" data-tipo="dp" data-i="${gi}" data-k="${k}">${posterGen(fondoDP(g),g.replace(/\s*\(.*\)/,''),limpiaT(p.t),p.y)}<div class="nom">${esc(limpiaT(p.t))}</div><div class="det">${esc(g)}${p.y?' · '+esc(p.y):''}</div></div>`;}
+function tarjetaPeli(p,i){return `<div class="tarjeta peli" data-tipo="peli" data-i="${i}">${posterGen('img/fondo/cine'+(1+hashN(p.id)%8)+'.jpg','Cine clásico',limpiaT(p.t),p.y)}<div class="nom">${esc(limpiaT(p.t))}</div><div class="det">${esc(p.y||'')}</div></div>`;}
 function fila(titulo,items,sub,cls){if(!items.length)return '';return `<section class="fila ${cls||''}"><h2>${titulo}${sub?` <small>${sub}</small>`:''}</h2><div class="carril"><button class="flecha izq" aria-label="Anterior">‹</button><div class="pista">${items.join('')}</div><button class="flecha der" aria-label="Siguiente">›</button></div></section>`;}
 function rejilla(titulo,items,cls){if(!items.length)return '';return `<section class="fila"><h2>${titulo} <small>${items.length}</small></h2><div class="rejilla ${cls||''}">${items.join('')}</div></section>`;}
 const deNombres=ns=>ns.map(idx).filter(i=>i>=0);
@@ -733,7 +742,7 @@ async function cargarPelis(){
  try{SERIES=await (await fetch('series.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}
  pintar();setTimeout(heroArrancar,document.getElementById('intro')?2400:0);cargarRadios();cargarPelis();})();
 </script>
-<script src="podcasts.js?v=1"></script><script src="extras.js?v=24"></script>
+<script src="podcasts.js?v=1"></script><script src="extras.js?v=25"></script>
 <script type="module" src="cuenta.js?v=4"></script>
 <script>/* si no carga el sistema de cuentas, no dejar la pantalla en espera para siempre */setTimeout(()=>{const a=document.getElementById('acceso');if(a&&a.classList.contains('cargando')){let s=null;try{s=localStorage.getItem('sp_ses')}catch(e){}if(s==='1'){a.className='';a.innerHTML='';}else{a.className='on';a.innerHTML='<div class="acaja"><h1>Sin conexión</h1><p class="asub">No pudimos conectar con SkyNet Play. Revise su internet.</p><button class="abtn" onclick="location.reload()">Reintentar</button></div>';}}},20000);</script>
 </body>
