@@ -415,6 +415,7 @@ window.spSonando=function(){
  const _p=window.pintar;window.pintar=pintar=function(){_p.apply(this,arguments);
   try{const q=document.getElementById('q').value.trim();if(NINOS||q||(seccion!=='Inicio'&&seccion!=='Deportes'))return;
    const ir=seccion==='Inicio';
+   const insertar=(html,desp)=>{const m=document.getElementById('contenido');const t=document.createElement('div');t.innerHTML=html;const sec=t.firstElementChild;const ref=desp?[...m.querySelectorAll('.fila h2')].find(h=>h.textContent.startsWith(desp)):null;if(ref)ref.closest('section').after(sec);else m.prepend(sec);const c=sec.querySelector('.carril'),p=c.querySelector('.pista');c.querySelector('.izq').onclick=()=>p.scrollBy({left:-p.clientWidth*.85,behavior:'smooth'});c.querySelector('.der').onclick=()=>p.scrollBy({left:p.clientWidth*.85,behavior:'smooth'});};
    insertar(`<section class="fila" id="filaPartidos"><h2>⚽ Partidos de hoy <small>Resultados en vivo · toque 🔔 para que le avise</small></h2><div class="carril"><button class="flecha izq" aria-label="Anterior">‹</button><div class="pista"><div class="partido cargando">Cargando partidos…</div></div><button class="flecha der" aria-label="Siguiente">›</button></div></section>`,ir?'Top 10':null);
    const s=document.getElementById('filaPartidos');if(s)llenar(s,ir);}catch(x){}
  };
