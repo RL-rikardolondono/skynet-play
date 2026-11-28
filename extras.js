@@ -172,7 +172,34 @@ setInterval(()=>{const V=$('#visor');if(!V.classList.contains('abierto')||!V.cla
 function medSesion(t,a,img){if(!('mediaSession' in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:a||'SkyNet Play',album:'SkyNet Play',artwork:img?[{src:img,sizes:'512x512'}]:[{src:'/icon-512.png',sizes:'512x512',type:'image/png'}]});
  navigator.mediaSession.setActionHandler('nexttrack',()=>{if(epAct)zapEp(1);else if(ytP&&ytP.nextVideo&&$('#visor').classList.contains('yt'))ytP.nextVideo();else zap(1);});
  navigator.mediaSession.setActionHandler('previoustrack',()=>{if(epAct)zapEp(-1);else if(ytP&&ytP.previousVideo&&$('#visor').classList.contains('yt'))ytP.previousVideo();else zap(-1);});}catch(e){}}
-const _abrirVisor=abrirVisor;window.abrirVisor=abrirVisor=function(t){sonVid='';ccVid='';const s=$('#sonando');s&&s.classList.remove('on');medSesion(t);return _abrirVisor.apply(this,arguments);};
+/* cortinilla de sonido propia al entrar a un canal o video */
+let actx=null;
+function cortinilla(){try{if(localStorage.getItem('sp_cortinilla')==='0')return;}catch(e){}
+ try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();}catch(e){return;}
+ const A=actx,t=A.currentTime+0.02;
+ const comp=A.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=6;comp.connect(A.destination);
+ const master=A.createGain();master.gain.value=0.55;master.connect(comp);
+ // eco suave (sensación de sala de cine)
+ const eco=A.createDelay();eco.delayTime.value=0.19;const fb=A.createGain();fb.gain.value=0.32;const ecoF=A.createBiquadFilter();ecoF.type='lowpass';ecoF.frequency.value=2500;
+ eco.connect(ecoF);ecoF.connect(fb);fb.connect(eco);const ecoG=A.createGain();ecoG.gain.value=0.35;ecoF.connect(ecoG);ecoG.connect(master);
+ // 1) golpe grave
+ const b=A.createOscillator();b.type='sine';b.frequency.setValueAtTime(95,t);b.frequency.exponentialRampToValueAtTime(38,t+0.5);
+ const bg=A.createGain();bg.gain.setValueAtTime(0.0001,t);bg.gain.exponentialRampToValueAtTime(1,t+0.012);bg.gain.exponentialRampToValueAtTime(0.0001,t+1.3);b.connect(bg);bg.connect(master);b.start(t);b.stop(t+1.4);
+ // 2) impacto de aire (ruido filtrado)
+ const n=A.createBuffer(1,A.sampleRate*0.6,A.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
+ const ns=A.createBufferSource();ns.buffer=n;const nf=A.createBiquadFilter();nf.type='bandpass';nf.frequency.setValueAtTime(1800,t);nf.frequency.exponentialRampToValueAtTime(300,t+0.5);nf.Q.value=0.8;
+ const ng=A.createGain();ng.gain.value=0.35;ns.connect(nf);nf.connect(ng);ng.connect(master);ng.connect(eco);ns.start(t);
+ // 3) acorde que se abre (Re mayor con novena), con filtro que barre hacia arriba
+ const notas=[73.42,146.83,220,293.66,369.99,440,659.25];const flt=A.createBiquadFilter();flt.type='lowpass';flt.Q.value=4;
+ flt.frequency.setValueAtTime(260,t+0.08);flt.frequency.exponentialRampToValueAtTime(5200,t+0.9);flt.frequency.exponentialRampToValueAtTime(1400,t+2.4);
+ const cg=A.createGain();cg.gain.setValueAtTime(0.0001,t+0.08);cg.gain.exponentialRampToValueAtTime(0.32,t+0.55);cg.gain.exponentialRampToValueAtTime(0.0001,t+2.6);
+ flt.connect(cg);cg.connect(master);cg.connect(eco);
+ notas.forEach((f,k)=>{for(const det of [-7,7]){const o=A.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=det+(k%2?3:-3);const g=A.createGain();g.gain.value=0.11/(1+k*0.15);o.connect(g);g.connect(flt);o.start(t+0.08);o.stop(t+2.7);}});
+ // 4) brillo final
+ [1174.66,1760].forEach((f,k)=>{const o=A.createOscillator();o.type='sine';o.frequency.value=f;const g=A.createGain();const t1=t+0.42+k*0.09;g.gain.setValueAtTime(0.0001,t1);g.gain.exponentialRampToValueAtTime(0.12,t1+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t1+1.4);o.connect(g);g.connect(master);g.connect(eco);o.start(t1);o.stop(t1+1.5);});
+}
+window.cortinilla=cortinilla;
+const _abrirVisor=abrirVisor;window.abrirVisor=abrirVisor=function(t){{const V=$('#visor');if(!V.classList.contains('abierto')||V.classList.contains('mini'))cortinilla();}sonVid='';ccVid='';const s=$('#sonando');s&&s.classList.remove('on');medSesion(t);return _abrirVisor.apply(this,arguments);};
 // botón de descarga en películas
 (function(){const b=document.createElement('button');b.className='rec';b.id='vdesc';b.title='Descargar para ver sin internet';b.setAttribute('aria-label','Descargar para ver sin internet');b.textContent='⬇';$('#vcast').before(b);b.onclick=descargar;})();
 
