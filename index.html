@@ -75,7 +75,8 @@ footer a{color:var(--rojo2)}
 </div>
 
 <script>
-const SECCIONES=['Todo','Películas','Series','Entretenimiento','Niños','Retro 70-80-90','Comedia','Documentales','Radio','Cine clásico'];
+const GRUPOS=['Noticias','Colombia','Películas','Series','Niños','Documentales','Retro 70-80-90','Música','Cultura','Fe','España'];
+const SECCIONES=['Todo',...GRUPOS,'Radio','Cine clásico'];
 let CANALES=[],RADIOS=[],PELIS=[],GUIA={},seccion='Todo',hls=null;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -96,7 +97,7 @@ function pintar(){
  if(seccion==='Radio'||(seccion==='Todo'&&q)) bloque('Emisoras de radio',RADIOS.map((r,i)=>f(r.n)?tarjetaRadio(r,i):'').filter(Boolean));
  if(seccion==='Cine clásico'||(seccion==='Todo'&&q)) bloque('Cine clásico (dominio público)',PELIS.map((p,i)=>f(p.t)?tarjetaPeli(p,i):'').filter(Boolean));
  if(seccion!=='Radio'&&seccion!=='Cine clásico'){
-  const grupos=seccion==='Todo'?SECCIONES.slice(1,8):[seccion];
+  const grupos=seccion==='Todo'?GRUPOS:[seccion];
   for(const g of grupos) bloque(g,CANALES.map((c,i)=>c.g===g&&f(c.n)?tarjetaCanal(c,i):'').filter(Boolean));
   if(seccion==='Todo'&&!q) bloque('Emisoras de radio',RADIOS.slice(0,12).map(tarjetaRadio));
  }
@@ -170,7 +171,7 @@ async function cargarGuia(){
 }
 (async()=>{menu();$('#contenido').innerHTML='<p class="vacio">Cargando canales…</p>';
  try{CANALES=await (await fetch('canales.json')).json();}catch(e){}
- pintar();cargarRadios();cargarGuia();setInterval(pintar,120000);})();
+ pintar();cargarRadios();})();
 </script>
 </body>
 </html>
