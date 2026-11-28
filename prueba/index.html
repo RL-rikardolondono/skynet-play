@@ -651,6 +651,6 @@ async function cargarPelis(){
  try{SERIES=await (await fetch('series.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}
  pintar();setTimeout(heroArrancar,document.getElementById('intro')?2400:0);cargarRadios();cargarPelis();})();
 </script>
-<script src="extras.js?v=2"></script>
+<script src="extras.js?v=3"></script>
 </body>
 </html>

@@ -4,6 +4,7 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.a
 async function descarga(req){
  const c=await caches.open(D);const r=await c.match(req.url.split('?')[0]);
  if(!r)return new Response('No descargada',{status:404});
+ if(r.type==='opaque')return r;
  const blob=await r.blob();const tam=blob.size;const rg=req.headers.get('range');
  if(!rg)return new Response(blob,{status:200,headers:{'Content-Type':'video/mp4','Content-Length':String(tam),'Accept-Ranges':'bytes'}});
  const m=/bytes=(\d*)-(\d*)/.exec(rg);let a=m&&m[1]?+m[1]:0,b=m&&m[2]?+m[2]:tam-1;if(b>=tam)b=tam-1;

@@ -64,20 +64,23 @@ function paraUsted(){const g=lsg('sp_gusto',{});const top=Object.entries(g).sort
 const DESC={get(){return lsg('sp_desc',[])},set(v){lss('sp_desc',v)}};
 const DC='sp-descargas';const dkey=id=>new URL('descarga/'+encodeURIComponent(id),location.href.split('?')[0].replace(/[^/]*$/,'')).href;
 let bajando=null;
-function tarjetaDesc(d){return `<div class="tarjeta peli" data-tipo="desc" data-id="${esc(d.id)}"><div class="img" style="background-image:url('https://archive.org/services/img/${esc(d.id)}')"><span class="tag">⬇ SIN INTERNET</span><button class="dborrar" data-borrar="${esc(d.id)}" aria-label="Borrar descarga">✕</button></div><div class="nom">${esc(d.t)}</div><div class="det">${Math.round(d.b/1048576)} MB</div></div>`;}
+function tarjetaDesc(d){return `<div class="tarjeta peli" data-tipo="desc" data-id="${esc(d.id)}"><div class="img" style="background-image:url('https://archive.org/services/img/${esc(d.id)}')"><span class="tag">⬇ SIN INTERNET</span><button class="dborrar" data-borrar="${esc(d.id)}" aria-label="Borrar descarga">✕</button></div><div class="nom">${esc(d.t)}</div><div class="det">Descargada</div></div>`;}
 async function descargar(){const t=$('#vtitulo').textContent;const u=ultSrc;const m=u.match(/archive\.org\/download\/([^/]+)\//);if(!m){toast('Solo se pueden descargar películas de dominio público');return;}
  const id=decodeURIComponent(m[1]);if(DESC.get().some(d=>d.id===id)){toast('Esta película ya está descargada');return;}
  if(bajando){toast('Espere a que termine la descarga en curso');return;}
  if(!('caches' in window)){toast('Este navegador no permite descargas');return;}
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
- const barra=document.createElement('div');barra.id='dbarra';barra.innerHTML=`<b>⬇ Descargando</b> <span>${esc(t)}</span><i><u style="width:0"></u></i><em>0%</em><button aria-label="Cancelar">✕</button>`;document.body.appendChild(barra);
+ const barra=document.createElement('div');barra.id='dbarra';barra.innerHTML=`<b>⬇ Descargando</b> <span>${esc(t)}</span><i><u style="width:0"></u></i><em>0:00</em><button aria-label="Cancelar">✕</button>`;document.body.appendChild(barra);
  const ac=new AbortController();bajando=ac;barra.querySelector('button').onclick=()=>ac.abort();
- try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw 0;const tot=+r.headers.get('content-length')||0;let n=0;
-  const cont=new TransformStream({transform(ch,c){n+=ch.byteLength;if(tot){const p=Math.round(n/tot*100);barra.querySelector('u').style.width=p+'%';barra.querySelector('em').textContent=p+'%';}else barra.querySelector('em').textContent=Math.round(n/1048576)+' MB';c.enqueue(ch);}});
-  const c=await caches.open(DC);await c.put(dkey(id),new Response(r.body.pipeThrough(cont),{headers:{'Content-Type':'video/mp4'}}));
+ let tic=0;try{let n=0;const t0=Date.now();tic=setInterval(()=>{const sg=Math.round((Date.now()-t0)/1000);barra.querySelector('em').textContent=Math.floor(sg/60)+':'+String(sg%60).padStart(2,'0');barra.querySelector('u').style.width=((sg*3)%100)+'%';},1000);
+  let r;try{r=await fetch(u,{signal:ac.signal});}catch(x){r=await fetch(u,{signal:ac.signal,mode:'no-cors'});}finally{}
+  const c=await caches.open(DC);
+  if(r.type==='opaque'){await c.put(dkey(id),r);}
+  else{if(!r.ok)throw 0;await c.put(dkey(id),new Response(r.body,{headers:{'Content-Type':'video/mp4'}}));}
+  clearInterval(tic);
   const l=DESC.get();l.unshift({id,t,b:n,ts:Date.now()});DESC.set(l);toast('Lista para ver sin internet: '+t);if(seccion==='Inicio')pintar();
  }catch(e){try{(await caches.open(DC)).delete(dkey(id));}catch(x){}toast(ac.signal.aborted?'Descarga cancelada':'No se pudo descargar. Revise el espacio o la conexión.');}
- bajando=null;barra.remove();}
+ clearInterval(tic);bajando=null;barra.remove();}
 async function borrarDesc(id){const d=DESC.get().find(x=>x.id===id);if(!d||!confirm('¿Borrar «'+d.t+'» de este equipo?'))return;try{(await caches.open(DC)).delete(dkey(id));}catch(e){}DESC.set(DESC.get().filter(x=>x.id!==id));pintar();}
 function abrirDescarga(id){const d=DESC.get().find(x=>x.id===id);if(!d)return;actual=-1;epAct=null;abrirVisor(d.t,false,false);$('#visor').classList.add('vod');identMostrar(d.t,'https://archive.org/services/img/'+d.id);
  $('#vmedio').innerHTML='<video id="med" controls autoplay playsinline></video>';const el=$('#med');el.onplaying=identOcultar;el.onerror=identError;
