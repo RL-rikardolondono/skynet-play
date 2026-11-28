@@ -260,3 +260,29 @@ if(TV){document.body.classList.add('tv');
  setTimeout(()=>{tvPreparar();const h=$('#hver');(h&&visible(h)?h:candidatos()[0])?.focus();},3000);}
 
 })();
+
+/* Seguir sonando con la pantalla apagada (canales de TV HLS): al ocultarse la página
+   el sonido pasa a un reproductor de solo audio; al volver, regresa el video. */
+(function(){
+ let ah=null,au=null;
+ function parar(){try{ah&&ah.destroy();}catch(e){}ah=null;if(au){try{au.pause();au.removeAttribute('src');au.load();}catch(e){}au.remove();au=null;}}
+ function aSegundoPlano(){
+  try{
+   const v=document.getElementById('med');if(!v||v.tagName!=='VIDEO'||!(v.currentTime>0)||v.dataset.pausaUsuario==='1'||!document.getElementById('visor').classList.contains('abierto'))return;
+   if(typeof actual==='undefined'||actual<0)return;const c=CANALES[actual];if(!c||!c.u)return;
+   au=document.createElement('audio');au.id='bgaud';au.setAttribute('playsinline','');au.style.display='none';document.body.appendChild(au);
+   if(/\.m3u8/i.test(c.u)&&window.Hls&&Hls.isSupported()){ah=new Hls({maxBufferLength:20});ah.loadSource(c.u);ah.attachMedia(au);}else au.src=c.u;
+   au.volume=v.muted?1:v.volume;
+   const p=au.play();if(p&&p.then)p.then(()=>{try{v.pause();}catch(e){}}).catch(()=>parar());
+   if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:c.n,artist:'SkyNet Play · En vivo',artwork:c.l?[{src:c.l,sizes:'512x512'}]:[]});navigator.mediaSession.setActionHandler('pause',()=>au&&au.pause());navigator.mediaSession.setActionHandler('play',()=>au&&au.play());}catch(e){}}
+  }catch(e){parar();}
+ }
+ function alVolver(){
+  if(!au)return;parar();
+  try{const v=document.getElementById('med');if(v&&v.tagName==='VIDEO'){if(typeof hls!=='undefined'&&hls&&hls.liveSyncPosition)v.currentTime=hls.liveSyncPosition;v.play().catch(()=>{});}}catch(e){}
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)aSegundoPlano();else alVolver();});
+ window.addEventListener('pagehide',aSegundoPlano);
+ document.addEventListener('pause',e=>{if(e.target&&e.target.id==='med'&&!document.hidden)e.target.dataset.pausaUsuario='1';},true);
+ document.addEventListener('play',e=>{if(e.target&&e.target.id==='med')e.target.dataset.pausaUsuario='0';},true);
+})();
