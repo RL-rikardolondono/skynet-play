@@ -612,7 +612,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 let instEv=null;$('#instalar').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;$('#instalar').style.display='none';};addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;const b=$('#instalar');if(b)b.style.display='';});
 /* modo niños */
 function ninosAplicar(){document.body.classList.toggle('ninos',NINOS);try{localStorage.setItem('sp_ninos',NINOS?'1':'0')}catch(e){}if(NINOS){heroParar&&heroParar();}pintar();if(!NINOS){heroArrancar&&heroArrancar();}}
-$('#bninos').onclick=()=>{if(!NINOS){const k=prompt('Modo Niños: escriba una clave de 4 números para poder salir después');if(!k||!/^\d{4}$/.test(k)){if(k!==null)toast('La clave debe tener 4 números');return;}try{localStorage.setItem('sp_nclave',k)}catch(e){}NINOS=true;cerrar(true);ninosAplicar();toast('Modo Niños activado');}
+$('#bninos').onclick=()=>{if(!NINOS){if(window.spRequierePlus&&!spRequierePlus('Modo Niños con clave'))return;const k=prompt('Modo Niños: escriba una clave de 4 números para poder salir después');if(!k||!/^\d{4}$/.test(k)){if(k!==null)toast('La clave debe tener 4 números');return;}try{localStorage.setItem('sp_nclave',k)}catch(e){}NINOS=true;cerrar(true);ninosAplicar();toast('Modo Niños activado');}
  else{const k=prompt('Escriba la clave para salir del Modo Niños');let ok=false;try{ok=k===localStorage.getItem('sp_nclave')}catch(e){}if(ok){NINOS=false;ninosAplicar();toast('Modo Niños desactivado');}else if(k!==null)toast('Clave incorrecta');}};
 /* enviar a la TV */
 let castCtx=null;
@@ -718,8 +718,8 @@ async function cargarPelis(){
  try{SERIES=await (await fetch('series.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}
  pintar();setTimeout(heroArrancar,document.getElementById('intro')?2400:0);cargarRadios();cargarPelis();})();
 </script>
-<script src="podcasts.js?v=1"></script><script src="extras.js?v=18"></script>
-<script type="module" src="cuenta.js?v=2"></script>
+<script src="podcasts.js?v=1"></script><script src="extras.js?v=19"></script>
+<script type="module" src="cuenta.js?v=3"></script>
 <script>/* si no carga el sistema de cuentas, no dejar la pantalla en espera para siempre */setTimeout(()=>{const a=document.getElementById('acceso');if(a&&a.classList.contains('cargando')){let s=null;try{s=localStorage.getItem('sp_ses')}catch(e){}if(s==='1'){a.className='';a.innerHTML='';}else{a.className='on';a.innerHTML='<div class="acaja"><h1>Sin conexión</h1><p class="asub">No pudimos conectar con SkyNet Play. Revise su internet.</p><button class="abtn" onclick="location.reload()">Reintentar</button></div>';}}},20000);</script>
 </body>
 </html>

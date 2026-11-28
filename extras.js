@@ -269,7 +269,7 @@ if(TV){document.body.classList.add('tv');
  function aSegundoPlano(){
   try{
    const v=document.getElementById('med');if(!v||v.tagName!=='VIDEO'||!(v.currentTime>0)||v.dataset.pausaUsuario==='1'||!document.getElementById('visor').classList.contains('abierto'))return;
-   if(typeof actual==='undefined'||actual<0)return;const c=CANALES[actual];if(!c||!c.u)return;
+   if(typeof actual==='undefined'||actual<0)return;if(window.esPlus&&!esPlus())return;const c=CANALES[actual];if(!c||!c.u)return;
    au=document.createElement('audio');au.id='bgaud';au.setAttribute('playsinline','');au.style.display='none';document.body.appendChild(au);
    if(/\.m3u8/i.test(c.u)&&window.Hls&&Hls.isSupported()){ah=new Hls({maxBufferLength:20});ah.loadSource(c.u);ah.attachMedia(au);}else au.src=c.u;
    au.volume=v.muted?1:v.volume;
@@ -298,5 +298,61 @@ if(TV){document.body.classList.add('tv');
   const V=await ids(l);if(!V.length)return;const T=new Array(V.length).fill('');
   let i=0;const w=async()=>{while(i<V.length){const k=i++;try{const j=await (await fetch('https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v='+V[k])).json();T[k]=String(j.title||'').split(' | ')[0].replace(/\s*[-–]?\s*(Película Completa|Pelicula Completa|Película completa en español).*$/i,'').replace(/\s*[-–(]?\s*by\s*film.*$/i,'').replace(/\s+I\s+(HD|Thriller|Drama|Dramático|Comedia|Romántico|Western|Acción|Aventura|Histórico|Guerra|Crimen)\b.*$/i,'').trim().slice(0,70);}catch(e){}if(k%8===0){C[l]=T;pintar(l);}}};
   await Promise.all([w(),w(),w(),w()]);C[l]=T;guardar();pintar(l);
+ };
+})();
+
+/* ================= PLAN GRATIS vs PLUS: 2 horas al día, aviso SkyNet Genesis, temporizador ================= */
+(function(){
+ const LIM=7200,K='sp_uso';
+ const libre=()=>!window.esPlus||esPlus();
+ const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
+ const leer=()=>{try{const o=JSON.parse(Storage.prototype.getItem.call(localStorage,K)||'{}');return o.d===hoy()?o.s||0:0;}catch(e){return 0;}};
+ const guardar=s=>{try{Storage.prototype.setItem.call(localStorage,K,JSON.stringify({d:hoy(),s}));}catch(e){}};
+ function sonando(){
+  try{if(typeof ytP!=='undefined'&&ytP&&ytP.getPlayerState&&ytP.getPlayerState()===1)return true;}catch(e){}
+  return [...document.querySelectorAll('video,audio')].some(m=>!m.paused&&!m.ended&&m.readyState>2);
+ }
+ function pararTodo(){
+  try{window.mosCerrar&&mosCerrar(true);}catch(e){}
+  try{cerrar();}catch(e){}
+  document.querySelectorAll('video,audio').forEach(m=>{try{m.pause();}catch(e){}});
+  try{const f=document.querySelector('#podSpot iframe,iframe[src*="spotify"]');if(f)f.src=f.src;}catch(e){}
+ }
+ function limite(){window.spVerPlus&&spVerPlus('Ver más de 2 horas al día');setTimeout(()=>{const p=document.querySelector('#plusModal .pmfun');if(p)p.innerHTML='Hoy ya usó sus <b>2 horas gratis</b>. Vuelva mañana o active Plus para ver sin límite.';},0);}
+ window.spLimiteHoy=()=>!libre()&&leer()>=LIM;
+ let avisado=false;
+ setInterval(()=>{
+  if(libre()||!sonando())return;
+  const s=leer()+15;guardar(s);
+  if(!avisado&&s>=LIM-600&&s<LIM){avisado=true;window.toast&&toast('Plan gratis: le quedan 10 minutos de hoy');}
+  if(s>=LIM){pararTodo();limite();}
+ },15000);
+ // bloquear al abrir si ya se acabó el tiempo de hoy, y aviso corto de SkyNet Genesis
+ const orig=window.abrirVisor;
+ if(orig)window.abrirVisor=function(){
+  if(window.spLimiteHoy()){limite();throw new Error('limite');}
+  const r=orig.apply(this,arguments);
+  if(!libre())avisoSG();
+  return r;
+ };
+ function avisoSG(){
+  const v=document.getElementById('visor');if(!v)return;let a=document.getElementById('sgAviso');
+  if(!a){a=document.createElement('div');a.id='sgAviso';v.appendChild(a);}
+  let n=5;const pint=()=>{a.innerHTML=`<div><small>SKYNET PLAY es un servicio de</small><b>SkyNet Genesis</b><span>Software con inteligencia artificial para empresas · skynetgenesis.com</span><em>Su canal empieza en ${n} s · Con Plus, sin avisos</em></div>`;};
+  pint();a.classList.add('on');clearInterval(a._t);
+  a._t=setInterval(()=>{n--;if(n<=0){clearInterval(a._t);a.classList.remove('on');}else pint();},1000);
+ }
+ const st=document.createElement('style');st.textContent=`#sgAviso{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(5,6,9,.88);text-align:center;padding:20px}#sgAviso.on{display:flex}#sgAviso div{max-width:420px}#sgAviso small{display:block;letter-spacing:.12em;color:#9aa0ab;font-size:11px}#sgAviso b{display:block;font-size:30px;margin:6px 0;color:#fff}#sgAviso span{display:block;color:#d7d9de;font-size:14px}#sgAviso em{display:block;margin-top:14px;font-style:normal;color:#ff4d5e;font-size:13px;font-weight:700}#vdormir.on{background:var(--rojo);color:#fff}`;
+ document.head.appendChild(st);
+ // temporizador para dormir (Plus)
+ let tDorm=null,fin=0;const b=document.createElement('button');b.className='rec';b.id='vdormir';b.title='Temporizador para dormir';b.setAttribute('aria-label','Temporizador para dormir');b.textContent='⏾';
+ const vc=document.getElementById('vcast');if(vc)vc.before(b);
+ b.onclick=()=>{
+  if(window.spRequierePlus&&!spRequierePlus('Temporizador para dormir'))return;
+  if(tDorm){clearTimeout(tDorm);tDorm=null;b.classList.remove('on');toast('Temporizador apagado');return;}
+  const m=prompt('Temporizador para dormir: ¿en cuántos minutos apago? (15, 30, 60 o 90)','30');const n=parseInt(m,10);
+  if(!n||n<1||n>480){if(m!==null)toast('Escriba los minutos, por ejemplo 30');return;}
+  fin=Date.now()+n*60000;b.classList.add('on');toast('Se apagará en '+n+' minutos');
+  tDorm=setTimeout(()=>{tDorm=null;b.classList.remove('on');pararTodo();toast('Buenas noches: se apagó con el temporizador');},n*60000);
  };
 })();
