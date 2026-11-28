@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <script>
 /* perfiles y modo TV: deben cargar antes que todo */
-(function(){const K=['sp_hist','sp_fav','sp_ep','sp_vpos','sp_gusto','sp_mosaico'];window.SP_PERK=K;
+(function(){const K=['sp_hist','sp_fav','sp_ep','sp_vpos','sp_gusto','sp_mosaico','sp_dvistos'];window.SP_PERK=K;
  window.SP_PERFILES=()=>{let l=null;try{l=JSON.parse(localStorage.getItem('sp_perfiles'))}catch(e){}return Array.isArray(l)&&l.length?l:[{id:'p0',n:'Principal',a:0}];};
  let p=null;try{p=sessionStorage.getItem('sp_perfil')||localStorage.getItem('sp_ultperfil')}catch(e){}
  window.SP_PERFIL=window.SP_PERFILES().some(x=>x.id===p)?p:'p0';
@@ -514,7 +514,7 @@ function pintar(){
   html+=rejilla('Cine clásico',PELIS.map((p,i)=>f(p.t)?tarjetaPeli(p,i):'').filter(Boolean),'pelis');
  } else if(seccion==='Inicio'){
   html+=`<div class="accesos">${[['Juegos','🎮'],['Microdramas','🎬'],['Audiolibros','🎧'],['Podcasts','🎙️'],['Series y novelas','📺'],['Países','🌎'],['Radio','📻'],['Cine clásico','🎞️']].map(([s,e])=>`<button data-acc="${s}"><b>${e}</b>${s==='Series y novelas'?'Series':s==='Cine clásico'?'Cine':s}</button>`).join('')}</div>`;
-  html+=fila('Seguir viendo',[...seguirSeries(),...seguirPelis(),...deNombres(LS.get('sp_hist')).map(i=>tarjetaCanal(CANALES[i],i))]);
+  html+=fila('Seguir viendo',[...(window.spDramasSeguir?spDramasSeguir():[]),...seguirSeries(),...seguirPelis(),...deNombres(LS.get('sp_hist')).filter(i=>CANALES[i].g!=='_drama').map(i=>tarjetaCanal(CANALES[i],i))]);
   html+=fila('Mi lista',deNombres(LS.get('sp_fav')).map(i=>tarjetaCanal(CANALES[i],i)));
   html+=fila('Top 10 en SkyNet Play hoy',deNombres(TOP10).map((i,k)=>`<div class="t10" data-tipo="tv" data-i="${i}"><span class="num">${k+1}</span><div class="img tarjeta-img${esFoto(CANALES[i])?' foto':' gen'}" style="background-image:url('${esc(esFoto(CANALES[i])?CANALES[i].l:fondoCanal(CANALES[i]))}')">${esFoto(CANALES[i])?'':genCanal(CANALES[i])}</div></div>`),'','top10');
   html+=fila('🎮 Juegos',window.spJuegosTarjetas?spJuegosTarjetas():[],'Toque uno para jugar');html+=fila('🎬 Microdramas',window.spDramasTarjetas?spDramasTarjetas(30):[],`${(window.DRAMAS||[]).length} novelas cortas completas · <button class="dver" data-dcat="">Ver todas por categoría ›</button>`);
@@ -687,14 +687,14 @@ function vecinos(i){const c=CANALES[i];return CANALES.map((x,k)=>k).filter(k=>(k
 function zap(d){if(actual<0)return;const l=vecinos(actual);if(l.length<=1){cerrar();return;}const p=l.indexOf(actual);abrirCanal(l[(p+d+l.length)%l.length]);}
 $('#zant').onclick=()=>epAct?zapEp(-1):zap(-1);$('#zsig').onclick=()=>epAct?zapEp(1):zap(1);
 
-function abrirCanal(i){ultimo=()=>abrirCanal(i);contar('tv',CANALES[i].n);epAct=null;const c=CANALES[i];epAct=null;actual=i;abrirVisor(c.n,true,true);identMostrar(c.n,c.l);historial(c.n);
+function abrirCanal(i){ultimo=()=>abrirCanal(i);contar('tv',CANALES[i].n);epAct=null;const c=CANALES[i];epAct=null;actual=i;abrirVisor(c.n,true,true);identMostrar(c.n,c.l);if(c.g!=='_drama')historial(c.n);
  favBoton($('#vfav'),c.n);$('#vfav').onclick=()=>{favToggle(c.n);favBoton($('#vfav'),c.n);};
  if(c.tw){const yo=i;twVivo(c.tw).then(v=>{if(actual!==yo)return;
    if(!v){$('#inom').textContent=c.n+' no está transmitiendo en este momento';$('#ident .err').firstChild.textContent=c.n+' transmite solo en vivo, en ciertos horarios, y ahora está fuera del aire. Vuelva más tarde.';$('#ident').classList.add('error');return;}
    $('#vmedio').innerHTML=`<iframe src="https://player.twitch.tv/?channel=${encodeURIComponent(c.tw)}&parent=${location.hostname}&autoplay=true" allow="autoplay; fullscreen" allowfullscreen></iframe>`;setTimeout(identOcultar,2500);});return;}
  if(c.yt||c.ytv){$('#visor').classList.add('yt');ytReloj();$('#vmedio').innerHTML='<div id="ytp"></div>';const yo=i;ytAPI().then(()=>{if(actual!==yo)return;
   ytP=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:Object.assign(c.yt?{listType:'playlist',list:c.yt}:{},{autoplay:1,controls:0,rel:0,playsinline:1,iv_load_policy:3,hl:'es',cc_lang_pref:'es',disablekb:1,fs:0,loop:1}),
-   events:{onReady:ev=>{const p=ev.target;if(c.ytv){const L=c.ord?[...c.ytv]:[...c.ytv].sort(()=>Math.random()-.5);p.loadPlaylist(L,0);if(!c.uno)p.setLoop(true);return;}if(c.ord){p.setLoop(true);return;}p.setShuffle(true);p.setLoop(true);setTimeout(()=>{const n=(p.getPlaylist()||[]).length;p.playVideoAt(n?Math.floor(Math.random()*n):0);},400);},
+   events:{onReady:ev=>{const p=ev.target;if(c.ytv){const L=c.ord?[...c.ytv]:[...c.ytv].sort(()=>Math.random()-.5);p.loadPlaylist(L,0,c.ini||0);if(!c.uno)p.setLoop(true);return;}if(c.ord){p.setLoop(true);return;}p.setShuffle(true);p.setLoop(true);setTimeout(()=>{const n=(p.getPlaylist()||[]).length;p.playVideoAt(n?Math.floor(Math.random()*n):0);},400);},
     onStateChange:ev=>{$('#ytpp').textContent=ev.data===1?'❚❚':'▶';if(ev.data===1)identOcultar();},onError:ev=>{try{ev.target.nextVideo()}catch(e){}}}});});return;}
  $('#vmedio').innerHTML='<video id="med" controls autoplay playsinline></video>';const el=$('#med');
  el.onplaying=identOcultar;el.onerror=identError;const yo=i;setTimeout(()=>{if(actual===yo&&!(el.currentTime>0))identError();},20000);
@@ -750,7 +750,7 @@ async function cargarPelis(){
  try{SERIES=await (await fetch('series.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}
  pintar();setTimeout(heroArrancar,document.getElementById('intro')?2400:0);cargarRadios();cargarPelis();})();
 </script>
-<script src="podcasts.js?v=3"></script><script src="biblioteca.js?v=2"></script><script src="juegos.js?v=4"></script><script src="dramas.js?v=3"></script><script src="extras.js?v=30"></script><script src="plan10.js?v=2"></script>
+<script src="podcasts.js?v=3"></script><script src="biblioteca.js?v=2"></script><script src="juegos.js?v=4"></script><script src="dramas.js?v=4"></script><script src="extras.js?v=30"></script><script src="plan10.js?v=2"></script>
 <script type="module" src="cuenta.js?v=11"></script>
 <script>/* si no carga el sistema de cuentas, no dejar la pantalla en espera para siempre */setTimeout(()=>{const a=document.getElementById('acceso');if(a&&a.classList.contains('cargando')){let s=null;try{s=localStorage.getItem('sp_ses')}catch(e){}if(s==='1'){a.className='';a.innerHTML='';}else{a.className='on';a.innerHTML='<div class="acaja"><h1>Sin conexión</h1><p class="asub">No pudimos conectar con SkyNet Play. Revise su internet.</p><button class="abtn" onclick="location.reload()">Reintentar</button></div>';}}},20000);</script>
 </body>
