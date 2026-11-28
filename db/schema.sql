@@ -191,3 +191,25 @@ begin
   return json_build_object('ok', true);
 end $$;
 revoke all on function bold_pago_aprobado(text,int,numeric,text,text,text) from public, authenticated, anonymous;
+-- ---------- pantallas a la vez (gratis 1, Plus 2) ----------
+create table if not exists pantalla(user_id text not null, disp text not null, nombre text, desde timestamptz not null default now(), visto timestamptz not null default now(), primary key(user_id, disp));
+alter table pantalla enable row level security;
+create or replace function pantalla_latido(p_disp text, p_nombre text default null) returns json
+language plpgsql security definer set search_path = public, auth, pg_temp as $$
+declare u text := yo(); c cuenta; lim int; pos int; act int;
+begin
+  if u is null then raise exception 'Sin sesión'; end if;
+  select * into c from cuenta where user_id = u;
+  lim := case estado_plus(c) when 'interna' then 10 when 'plus' then 2 when 'prueba' then 2 else 1 end;
+  delete from pantalla where user_id = u and visto < now() - interval '90 seconds';
+  insert into pantalla(user_id, disp, nombre) values (u, left(p_disp,64), left(p_nombre,60))
+    on conflict (user_id, disp) do update set visto = now(), nombre = coalesce(excluded.nombre, pantalla.nombre);
+  select count(*) into act from pantalla where user_id = u;
+  select count(*) into pos from pantalla where user_id = u and (desde, disp) < (select desde, disp from pantalla where user_id = u and disp = left(p_disp,64));
+  return json_build_object('ok', pos < lim, 'limite', lim, 'activas', act);
+end $$;
+create or replace function pantalla_fin(p_disp text) returns void
+language sql security definer set search_path = public, auth, pg_temp as $$
+  delete from pantalla where user_id = yo() and disp = left(p_disp,64);
+$$;
+grant execute on function pantalla_latido(text, text), pantalla_fin(text) to authenticated;

@@ -356,3 +356,85 @@ if(TV){document.body.classList.add('tv');
   tDorm=setTimeout(()=>{tDorm=null;b.classList.remove('on');pararTodo();toast('Buenas noches: se apagó con el temporizador');},n*60000);
  };
 })();
+
+/* ================= PANTALLAS A LA VEZ (gratis 1, Plus 2; lo controla el servidor) ================= */
+(function(){
+ const R={get:k=>{try{return Storage.prototype.getItem.call(localStorage,k)}catch(e){return null}},set:(k,v)=>{try{Storage.prototype.setItem.call(localStorage,k,v)}catch(e){}}};
+ let D=R.get('sp_disp');if(!D){D=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());R.set('sp_disp',D);}
+ const equipo=()=>{const u=navigator.userAgent;return /Android/i.test(u)?(/SkyNetPlayApp/.test(u)?'App Android':'Android'):/iPhone|iPad/i.test(u)?'iPhone/iPad':/Windows/i.test(u)?'Windows':/Mac/i.test(u)?'Mac':'Otro';};
+ let activo=false,ult=0;
+ function sonando(){try{if(typeof ytP!=='undefined'&&ytP&&ytP.getPlayerState&&ytP.getPlayerState()===1)return true;}catch(e){}return [...document.querySelectorAll('video,audio')].some(m=>!m.paused&&!m.ended);}
+ function parar(){try{window.mosCerrar&&mosCerrar(true);}catch(e){}try{cerrar();}catch(e){}document.querySelectorAll('video,audio').forEach(m=>{try{m.pause()}catch(e){}});}
+ function mostrar(r){
+  let o=document.getElementById('pantMod');if(!o){o=document.createElement('div');o.id='pantMod';document.body.appendChild(o);}
+  const gratis=r.limite<2;
+  o.innerHTML=`<div class="pmcaja"><button class="pmx" aria-label="Cerrar">✕</button><div class="pmtop"><small>SKYNET PLAY</small><h2>📺 Pantallas a la vez</h2></div><p class="pmfun">Su cuenta ya se está viendo en ${r.limite===1?'otra pantalla':r.limite+' pantallas'}.</p><p class="pmgratis">${gratis?'El plan gratis permite <b>1 pantalla</b> a la vez. Con Plus pueden ver <b>2 pantallas</b> al mismo tiempo.':'Su plan permite '+r.limite+' pantallas a la vez. Cierre el video en otro equipo y vuelva a intentarlo.'}</p>${gratis?'<button class="abtn" id="pantPlus">Ver Plus</button>':''}</div>`;
+  o.classList.add('on');o.querySelector('.pmx').onclick=()=>o.classList.remove('on');o.onclick=e=>{if(e.target===o)o.classList.remove('on')};
+  const b=o.querySelector('#pantPlus');if(b)b.onclick=()=>{o.classList.remove('on');window.spVerPlus&&spVerPlus('2 pantallas a la vez');};
+ }
+ async function latido(){
+  if(!window.SPN||!window.spCuenta||!spCuenta())return;ult=Date.now();
+  try{const r=await SPN.rpc('pantalla_latido',{p_disp:D,p_nombre:equipo()});if(r.error||!r.data)return;activo=true;
+   if(!r.data.ok){parar();fin();mostrar(r.data);}}catch(e){}
+ }
+ async function fin(){if(!activo||!window.SPN)return;activo=false;try{await SPN.rpc('pantalla_fin',{p_disp:D});}catch(e){}}
+ window.spPantallaLatido=()=>setTimeout(latido,1500);
+ setInterval(()=>{if(sonando()){if(Date.now()-ult>=28000)latido();}else if(activo&&Date.now()-ult>60000)fin();},10000);
+ addEventListener('pagehide',fin);
+ const st=document.createElement('style');st.textContent='#pantMod{position:fixed;inset:0;z-index:93;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:16px}#pantMod.on{display:flex}#pantMod .abtn{margin-top:12px}';document.head.appendChild(st);
+ const ov=window.abrirVisor;if(ov)window.abrirVisor=function(){const r=ov.apply(this,arguments);latido();return r;};
+})();
+
+/* ================= PARTIDOS EN VIVO (ESPN) + ALERTAS (Plus) ================= */
+(function(){
+ const LIGAS={'col.1':'Liga colombiana','esp.1':'LaLiga','eng.1':'Premier League','ita.1':'Serie A','ger.1':'Bundesliga','fra.1':'Ligue 1','uefa.champions':'Champions League','uefa.europa':'Europa League','conmebol.libertadores':'Libertadores','conmebol.sudamericana':'Sudamericana','mex.1':'Liga MX','arg.1':'Liga argentina','bra.1':'Brasileirão','chi.1':'Liga chilena','per.1':'Liga peruana','ecu.1':'Liga ecuatoriana','uru.1':'Liga uruguaya','usa.1':'MLS','por.1':'Liga Portugal','ned.1':'Eredivisie'};
+ const R={get:k=>{try{return JSON.parse(Storage.prototype.getItem.call(localStorage,k)||'null')}catch(e){return null}},set:(k,v)=>{try{Storage.prototype.setItem.call(localStorage,k,JSON.stringify(v))}catch(e){}}};
+ let CACHE=null,T0=0,cargando=null;
+ const url=l=>'https://site.api.espn.com/apis/site/v2/sports/soccer/'+l+'/scoreboard';
+ function leer(l,j){return (j.events||[]).map(e=>{const c=(e.competitions||[])[0]||{};const L=c.competitors||[];const h=L.find(x=>x.homeAway==='home')||L[0]||{},a=L.find(x=>x.homeAway==='away')||L[1]||{};const s=(e.status||{}).type||{};
+  return {id:e.id,l,liga:LIGAS[l],f:e.date,est:s.state,det:s.shortDetail||'',h:{n:(h.team||{}).shortDisplayName||'',g:(h.team||{}).logo||'',s:h.score},a:{n:(a.team||{}).shortDisplayName||'',g:(a.team||{}).logo||'',s:a.score}};});}
+ async function datos(forzar){
+  if(!forzar&&CACHE&&Date.now()-T0<120000)return CACHE;if(cargando)return cargando;
+  cargando=Promise.all(Object.keys(LIGAS).map(l=>fetch(url(l)).then(r=>r.json()).then(j=>leer(l,j)).catch(()=>[]))).then(x=>{
+   const ahora=Date.now();const ev=x.flat().filter(e=>{const t=new Date(e.f).getTime();return e.est==='in'||(t>ahora-6*3600e3&&t<ahora+40*3600e3);});
+   const o={in:0,pre:1,post:2};ev.sort((p,q)=>(o[p.est]-o[q.est])||(new Date(p.f)-new Date(q.f)));CACHE=ev;T0=Date.now();cargando=null;return ev;});
+  return cargando;
+ }
+ const al=()=>R.get('sp_alertas')||{};
+ function hora(f){const d=new Date(f),h=new Date();const hh=d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});const m=new Date(h);m.setDate(h.getDate()+1);return d.toDateString()===h.toDateString()?'Hoy '+hh:d.toDateString()===m.toDateString()?'Mañana '+hh:d.toLocaleDateString('es-CO',{weekday:'short',day:'numeric'})+' '+hh;}
+ const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function tarjeta(p,ir){const A=al();const vivo=p.est==='in',fin=p.est==='post';
+  const eq=t=>`<div class="peq"><span class="plg" style="background-image:url('${e(t.g)}')"></span><b>${e(t.n)}</b>${p.est!=='pre'?`<em>${e(t.s)}</em>`:''}</div>`;
+  return `<div class="partido${vivo?' vivo':''}" ${ir?'data-ir="Deportes"':''}><div class="pcab"><small>${e(p.liga)}</small>${p.est==='pre'?`<button class="pcamp${A[p.id]?' on':''}" data-alerta="${e(p.id)}" data-l="${e(p.l)}" aria-label="Avisarme">🔔</button>`:''}</div>${eq(p.h)}${eq(p.a)}<div class="pest">${vivo?'<i>● EN VIVO</i> '+e(p.det):fin?'Final':e(hora(p.f))}</div></div>`;}
+ async function llenar(sec,ir){const ev=await datos();const pi=sec.querySelector('.pista');if(!pi)return;if(!ev.length){sec.remove();return;}pi.innerHTML=ev.slice(0,40).map(p=>tarjeta(p,ir)).join('');}
+ const _p=window.pintar;window.pintar=pintar=function(){_p.apply(this,arguments);
+  try{const q=document.getElementById('q').value.trim();if(NINOS||q||(seccion!=='Inicio'&&seccion!=='Deportes'))return;
+   const ir=seccion==='Inicio';
+   insertar(`<section class="fila" id="filaPartidos"><h2>⚽ Partidos de hoy <small>Resultados en vivo · toque 🔔 para que le avise</small></h2><div class="carril"><button class="flecha izq" aria-label="Anterior">‹</button><div class="pista"><div class="partido cargando">Cargando partidos…</div></div><button class="flecha der" aria-label="Siguiente">›</button></div></section>`,ir?'Top 10':null);
+   const s=document.getElementById('filaPartidos');if(s)llenar(s,ir);}catch(x){}
+ };
+ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-alerta]');if(!b)return;ev.stopPropagation();ev.preventDefault();
+  if(window.spRequierePlus&&!spRequierePlus('Alertas de partidos en vivo'))return;
+  const A=al(),id=b.dataset.alerta;if(A[id]){delete A[id];b.classList.remove('on');toast('Alerta quitada');}
+  else{const p=(CACHE||[]).find(x=>x.id===id);A[id]={l:b.dataset.l,n:p?p.h.n+' vs '+p.a.n:'Partido',f:p&&p.f,est:'pre',m:''};b.classList.add('on');toast('Le avisaremos cuando empiece y en cada gol');
+   if('Notification' in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});}
+  R.set('sp_alertas',A);},true);
+ function avisar(t,c){toast(t);try{if('Notification' in window&&Notification.permission==='granted'){const o={body:c||'',icon:'icon-192.png',tag:'sp-'+t};if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(t,o));else new Notification(t,o);}}catch(e){}}
+ async function revisar(){
+  const A=al(),ids=Object.keys(A);if(!ids.length)return;
+  const ligas=[...new Set(ids.map(i=>A[i].l))];const ev=(await Promise.all(ligas.map(l=>fetch(url(l)).then(r=>r.json()).then(j=>leer(l,j)).catch(()=>[])))).flat();
+  for(const id of ids){const a=A[id],p=ev.find(x=>x.id===id);
+   if(!p){if(a.f&&Date.now()-new Date(a.f)>8*3600e3)delete A[id];continue;}
+   const mar=p.h.s+'-'+p.a.s,txt=p.h.n+' '+p.h.s+' - '+p.a.s+' '+p.a.n;
+   if(p.est==='pre'&&!a.pre10&&new Date(p.f)-Date.now()<10*60e3){a.pre10=1;avisar('⏰ En 10 minutos: '+p.h.n+' vs '+p.a.n,p.liga);}
+   if(p.est==='in'&&a.est==='pre'){avisar('⚽ ¡Empezó! '+p.h.n+' vs '+p.a.n,p.liga+' · Vea los canales de deportes en SkyNet Play');}
+   else if(p.est==='in'&&a.m&&a.m!==mar){avisar('⚽ ¡GOL! '+txt,p.liga+' · '+p.det);}
+   if(p.est==='post'&&a.est!=='post'){avisar('🏁 Final: '+txt,p.liga);a.est='post';delete A[id];continue;}
+   a.est=p.est;if(p.est==='in')a.m=mar;}
+  R.set('sp_alertas',A);
+  if(CACHE&&(seccion==='Inicio'||seccion==='Deportes')){CACHE=null;const s=document.getElementById('filaPartidos');if(s)llenar(s,seccion==='Inicio');}
+ }
+ setInterval(()=>{if(!window.esPlus||esPlus())revisar();},60000);setTimeout(revisar,8000);
+ const st=document.createElement('style');st.textContent=`.partido{flex:none;width:250px;background:#14161d;border:1px solid #262a35;border-radius:10px;padding:10px 12px;cursor:pointer;scroll-snap-align:start}.partido.vivo{border-color:rgba(255,77,94,.7)}.partido.cargando{color:#9aa0ab;display:flex;align-items:center;justify-content:center;height:120px}.pcab{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.pcab small{color:#9aa0ab;font-size:11px;text-transform:uppercase;letter-spacing:.05em}.pcamp{background:none;border:1px solid #3a3f4c;border-radius:999px;padding:2px 8px;cursor:pointer;filter:grayscale(1);opacity:.7}.pcamp.on{filter:none;opacity:1;border-color:#ff4d5e;background:rgba(255,77,94,.15)}.peq{display:flex;align-items:center;gap:8px;padding:3px 0}.peq b{flex:1;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.peq em{font-style:normal;font-weight:800;font-size:17px}.plg{width:22px;height:22px;flex:none;background:center/contain no-repeat}.pest{margin-top:6px;font-size:12px;color:#c9ccd3}.pest i{font-style:normal;color:#ff4d5e;font-weight:800}`;document.head.appendChild(st);
+})();
+document.addEventListener('click',e=>{const p=e.target.closest('.partido[data-ir]');if(p&&!e.target.closest('[data-alerta]'))ir('Deportes');});
