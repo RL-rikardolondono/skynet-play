@@ -39,7 +39,7 @@ function abrir(k){const d=D[k];if(!d)return;
  if(i<0){CANALES.push({n:d.t,ytv:[d.id],ord:1,uno:1,g:'_drama',dramaId:d.id,l:'https://i.ytimg.com/vi/'+d.id+'/hqdefault.jpg'});i=CANALES.length-1;}
  const v=VIS.get().find(x=>x.id===d.id);CANALES[i].ini=v?Math.max(0,v.pos-5):0;
  abrirCanal(i);
- if(v&&v.pos>30&&window.toast)setTimeout(()=>toast('▶ Continúa donde iba ('+Math.floor(v.pos/60)+' min)'),900);
+ if(v&&v.pos>=60&&window.toast)setTimeout(()=>toast('▶ Continúa donde iba ('+Math.floor(v.pos/60)+' min)'),900);
  const b=document.getElementById('vfav');if(b&&!document.getElementById('vcomp')){const x=document.createElement('button');x.id='vcomp';x.className='rec';x.title='Compartir';x.setAttribute('aria-label','Compartir');x.textContent='↗';b.before(x);}
  const x=document.getElementById('vcomp');if(x){x.style.display='';x.onclick=()=>compartir(k);}}
 async function compartir(k){const d=D[k];if(!d)return;
