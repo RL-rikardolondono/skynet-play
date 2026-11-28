@@ -286,3 +286,17 @@ if(TV){document.body.classList.add('tv');
  document.addEventListener('pause',e=>{if(e.target&&e.target.id==='med'&&!document.hidden)e.target.dataset.pausaUsuario='1';},true);
  document.addEventListener('play',e=>{if(e.target&&e.target.id==='med')e.target.dataset.pausaUsuario='0';},true);
 })();
+
+/* Títulos reales de las películas de «Cine libre» (lista de YouTube + oEmbed), con caché */
+(function(){
+ const K='sp_titulos';let C={};try{C=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+ const guardar=()=>{try{localStorage.setItem(K,JSON.stringify(C))}catch(e){}};
+ function pintar(l){const L=C[l];if(!L)return;document.querySelectorAll('#fcaps .cap').forEach(d=>{const k=+d.dataset.k,t=L[k];if(t){d.innerHTML=`<b>${k+1}</b>${t.replace(/[<>&]/g,'')}`;d.title=t;}});}
+ async function ids(l){return new Promise(res=>{ytAPI().then(()=>{const h=document.createElement('div');h.style.cssText='position:fixed;width:1px;height:1px;left:-9px;top:-9px;opacity:0';const d=document.createElement('div');h.appendChild(d);document.body.appendChild(h);let fin=false;const p=new YT.Player(d,{host:'https://www.youtube-nocookie.com',width:1,height:1,playerVars:{listType:'playlist',list:l,autoplay:0,mute:1},events:{onReady:()=>{let n=0;const t=setInterval(()=>{const L=p.getPlaylist&&p.getPlaylist();if((L&&L.length)||++n>20){clearInterval(t);fin=true;try{p.destroy()}catch(e){}h.remove();res(L||[]);}},400);}}});setTimeout(()=>{if(!fin){try{p.destroy()}catch(e){}h.remove();res([]);}},12000);});});}
+ window.spTitulos=async(s,tp)=>{
+  if(!s||s.g!=='Cine libre'||!tp)return;const l=tp.l;if(C[l]&&C[l].length){pintar(l);return;}
+  const V=await ids(l);if(!V.length)return;const T=new Array(V.length).fill('');
+  let i=0;const w=async()=>{while(i<V.length){const k=i++;try{const j=await (await fetch('https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v='+V[k])).json();T[k]=String(j.title||'').split(' | ')[0].replace(/\s*[-–]?\s*(Película Completa|Pelicula Completa|Película completa en español).*$/i,'').slice(0,70);}catch(e){}if(k%8===0){C[l]=T;pintar(l);}}};
+  await Promise.all([w(),w(),w(),w()]);C[l]=T;guardar();pintar(l);
+ };
+})();

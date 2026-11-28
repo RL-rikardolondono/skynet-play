@@ -431,7 +431,7 @@ body:has(#visor.abierto:not(.mini)) #plusBanda{display:none}
 <script>
 const GRUPOS=['Países','Noticias','Películas','Series','Niños','Documentales','Retro 70-80-90','Música','Cocina','Juegos y eSports','Cultura','Fe','Internacional'];
 const SECCIONES=['Inicio','Conciertos','Series y novelas',...GRUPOS,'Radio','Podcasts','Cine clásico','Dominio público','Mi lista'];
-const SGEN=['Conciertos','Novelas colombianas','Novelas latinas','Series turcas','Infantiles','Documentales'];
+const SGEN=['Conciertos','Novelas colombianas','Novelas latinas','Series de EE. UU. y Europa','Series turcas','Realities y programas','Infantiles','Documentales'];
 const DESTACADOS=['Señal Colombia','Canal Capital','Telepacífico','DW Español','France 24 Español','Rai 3','Las Estrellas','Canal 13','TV Brasil','Love Nature','Cine Western','Clan'];
 const TOP10=['Señal Colombia','Canal Capital','Telepacífico','Canal Institucional','Las Estrellas','DW Español','El Chavo TV','Cine Western','Love Nature','France 24 Español'];
 const CATIMG={'Noticias':'noticias','Películas':'peliculas','Series':'series','Niños':'ninos','Documentales':'documentales','Retro 70-80-90':'retro','Música':'musica','Cocina':'cocina','Juegos y eSports':'juegos','Cultura':'cultura','Fe':'fe','Internacional':'mundo','Radio':'radio','Cine clásico':'cineclasico','Dominio público':'dominio','Conciertos':'conciertos'};
@@ -507,7 +507,7 @@ function pintar(){
  else if(seccion==='Series y novelas'){const gs=['🆕 Recién agregadas',...SGEN.filter(g=>g!=='Conciertos'),'Conciertos'];const sl=g=>'sg-'+slugP(g);html+=`<div class="chips">${gs.map(g=>`<button data-salta="${sl(g)}">${esc(g)}</button>`).join('')}</div>`;html+=fila(`<span id="${sl(gs[0])}"></span>${gs[0]}`,SERIES.map((s,i)=>s.nuevo?tarjetaSerie(s,i):'').filter(Boolean));for(const g of gs.slice(1)) html+=fila(`<span id="${sl(g)}"></span>${esc(g)}`,seriesDe(g));}
  else if(seccion==='Podcasts'){html+=window.spPodcasts?spPodcasts():'';}
   else if(seccion==='Radio'){const PN={CO:'🇨🇴 Colombia',IT:'🇮🇹 Italia',AR:'🇦🇷 Argentina',MX:'🇲🇽 México',CL:'🇨🇱 Chile',PE:'🇵🇪 Perú',EC:'🇪🇨 Ecuador',VE:'🇻🇪 Venezuela',UY:'🇺🇾 Uruguay',CR:'🇨🇷 Costa Rica',PA:'🇵🇦 Panamá',SV:'🇸🇻 El Salvador',NI:'🇳🇮 Nicaragua',CU:'🇨🇺 Cuba',DO:'🇩🇴 República Dominicana',PR:'🇵🇷 Puerto Rico',GT:'🇬🇹 Guatemala',HN:'🇭🇳 Honduras',BO:'🇧🇴 Bolivia',PY:'🇵🇾 Paraguay',BR:'🇧🇷 Brasil',ES:'🇪🇸 España',PT:'🇵🇹 Portugal',FR:'🇫🇷 Francia',DE:'🇩🇪 Alemania',GB:'🇬🇧 Reino Unido',IE:'🇮🇪 Irlanda',NL:'🇳🇱 Países Bajos',BE:'🇧🇪 Bélgica',CH:'🇨🇭 Suiza',AT:'🇦🇹 Austria',PL:'🇵🇱 Polonia',GR:'🇬🇷 Grecia',SE:'🇸🇪 Suecia',NO:'🇳🇴 Noruega',DK:'🇩🇰 Dinamarca',FI:'🇫🇮 Finlandia',VA:'🇻🇦 Vaticano',QA:'🇶🇦 Catar',AE:'🇦🇪 Emiratos Árabes',SA:'🇸🇦 Arabia Saudita',EG:'🇪🇬 Egipto',MA:'🇲🇦 Marruecos',LB:'🇱🇧 Líbano',JO:'🇯🇴 Jordania',US:'🇺🇸 Estados Unidos',CA:'🇨🇦 Canadá'};const PORD=Object.keys(PN);const nomR=c=>(PN[c]||c).replace(/^\S+\s/,'');const cs=[...new Set(RADIOS.map(r=>r.c))];const gs=porCont(cs.map(nomR).sort(ordP)).map(([c,e,l])=>[c,e,l.map(n=>cs.find(k=>nomR(k)===n))]);html+=gs.map(([c,e,l])=>`<div class="chips"><b class="contc">${e} ${c}</b>${l.map(k=>`<button data-salta="r-${k}">${PN[k]||k}</button>`).join('')}</div>`).join('');for(const [c,e,l] of gs){html+=`<h2 class="contT">${e} ${c}</h2>`;for(const k of l)html+=rejilla(`<span id="r-${k}"></span>Radio · ${PN[k]||k}`,RADIOS.map((r,i)=>r.c===k?tarjetaRadio(r,i):'').filter(Boolean));}}
- else if(seccion==='Cine clásico') html+=PELIS.length?rejilla('Cine clásico',PELIS.map(tarjetaPeli),'pelis'):'<p class="vacio">Cargando películas…</p>';
+ else if(seccion==='Cine clásico'){html+=fila('🎬 Cine libre <small>Film&amp;Clips en Español · canal oficial</small>',seriesDe('Cine libre'));html+=PELIS.length?rejilla('Cine clásico',PELIS.map(tarjetaPeli),'pelis'):'<p class="vacio">Cargando películas…</p>';}
  else if(seccion==='Mi lista') html+=rejilla('Mi lista',deNombres(LS.get('sp_fav')).map(i=>tarjetaCanal(CANALES[i],i)))||'<p class="vacio">Aún no tiene canales en su lista. Ábralo y toque ♡.</p>';
  else if(seccion==='Dominio público'){html+='<p class="aviso">🏛️ <b>Dominio público:</b> obras que ya no tienen derechos de autor y son libres para todos (Internet Archive y la NASA). Casi todas están en su idioma original, inglés.</p>';
   html+=rejilla('Ciencia y espacio (NASA)',seriesDe('Ciencia y espacio'));DOMINIO.forEach((d,gi)=>{html+=rejilla(d.g,d.items.map((x,k)=>tarjetaDP(gi,k)),'pelis');});}
@@ -564,13 +564,13 @@ function abrirFicha(i){fichaI=i;const s=SERIES[i],p=prog(i);fichaT=p.t||0;$('#fb
 function fichaPintar(){const s=SERIES[fichaI];const P=PROG.get()[s.t]||{};
  $('#ftemps').innerHTML=s.temps.length>1?s.temps.map((t,k)=>`<button class="${k===fichaT?'activo':''}" data-t="${k}">${esc(t.n)}</button>`).join(''):'';
  $('#ftemps').querySelectorAll('button').forEach(b=>b.onclick=()=>{fichaT=+b.dataset.t;fichaPintar();});
- const vis=new Set((P.vis||[]));$('#fcaps').innerHTML=caps(s.temps[fichaT]).map((_,k)=>`<div class="cap ${vis.has(fichaT+'-'+k)?'visto':''}" data-k="${k}"><b>${k+1}</b>Capítulo ${k+1}</div>`).join('');
+ const vis=new Set((P.vis||[]));$('#fcaps').innerHTML=caps(s.temps[fichaT]).map((_,k)=>`<div class="cap ${vis.has(fichaT+'-'+k)?'visto':''}" data-k="${k}"><b>${k+1}</b>${s.g==='Cine libre'?'Película':'Capítulo'} ${k+1}</div>`).join('');window.spTitulos&&spTitulos(s,s.temps[fichaT]);
  $('#fcaps').querySelectorAll('.cap').forEach(c=>c.onclick=()=>abrirEpisodio(fichaI,fichaT,+c.dataset.k));}
 function cerrarFicha(){$('#ficha').classList.remove('abierta');if(!$('#visor').classList.contains('abierto')||$('#visor').classList.contains('mini'))document.body.style.overflow='';if(seccion==='Inicio')pintar();}
 $('#fx').onclick=cerrarFicha;$('#ficha').onclick=e=>{if(e.target.id==='ficha')cerrarFicha();};
 function ytAPI(){return new Promise(r=>{if(window.YT&&YT.Player)return r();const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev&&prev();r();};if(!document.getElementById('ytapi')){const s=document.createElement('script');s.id='ytapi';s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);}});}
 async function abrirEpisodio(si,ti,k){const s=SERIES[si],tp=s.temps[ti],L=caps(tp);if(!epAct||epAct.si!==si)contar('serie',s.t);if(k>=L.length){ti++;k=0;if(ti>=s.temps.length)return cerrar();return abrirEpisodio(si,ti,0);}
- $('#ficha').classList.remove('abierta');actual=-1;epAct={si,ti,k};abrirVisor(`${s.t} · ${s.temps.length>1?tp.n+' · ':''}${VIDS.includes(s.g)?'Video':'Capítulo'} ${k+1}`,false,true);$('#vfav').style.display='none';identMostrar(s.t,miniatura(s.v));
+ $('#ficha').classList.remove('abierta');actual=-1;epAct={si,ti,k};abrirVisor(`${s.t} · ${s.temps.length>1?tp.n+' · ':''}${VIDS.includes(s.g)?'Video':s.g==='Cine libre'?'Película':'Capítulo'} ${k+1}`,false,true);$('#vfav').style.display='none';identMostrar(s.t,miniatura(s.v));
  const P=PROG.get();const e=P[s.t]||{vis:[]};e.t=ti;e.k=k;e.ts=Date.now();e.vis=[...new Set([...(e.vis||[]),ti+'-'+k])].slice(-400);P[s.t]=e;PROG.set(P);
  $('#visor').classList.add('yt');ytReloj();$('#vmedio').innerHTML='<div id="ytp"></div>';await ytAPI();if(!epAct||epAct.si!==si||epAct.k!==k||epAct.ti!==ti)return;
  ytP=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:{listType:'playlist',list:tp.l,index:L[k]+1,autoplay:1,controls:0,rel:0,playsinline:1,iv_load_policy:3,hl:'es',cc_lang_pref:'es',disablekb:1,fs:0,cc_load_policy:0},
@@ -718,7 +718,7 @@ async function cargarPelis(){
  try{SERIES=await (await fetch('series.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}
  pintar();setTimeout(heroArrancar,document.getElementById('intro')?2400:0);cargarRadios();cargarPelis();})();
 </script>
-<script src="podcasts.js?v=1"></script><script src="extras.js?v=16"></script>
+<script src="podcasts.js?v=1"></script><script src="extras.js?v=17"></script>
 <script type="module" src="cuenta.js?v=2"></script>
 <script>/* si no carga el sistema de cuentas, no dejar la pantalla en espera para siempre */setTimeout(()=>{const a=document.getElementById('acceso');if(a&&a.classList.contains('cargando')){let s=null;try{s=localStorage.getItem('sp_ses')}catch(e){}if(s==='1'){a.className='';a.innerHTML='';}else{a.className='on';a.innerHTML='<div class="acaja"><h1>Sin conexión</h1><p class="asub">No pudimos conectar con SkyNet Play. Revise su internet.</p><button class="abtn" onclick="location.reload()">Reintentar</button></div>';}}},20000);</script>
 </body>
