@@ -1,0 +1,81 @@
+{
+ "id": "doctora",
+ "t": "La doctora del pueblo",
+ "c": "Romance",
+ "sinopsis": "Sofía llega a un pueblo de pescadores del Caribe a abrir un puesto de salud que nadie quiere. El alcalde quiere cerrarlo, y el pescador más terco del pueblo no le cree… hasta la noche de la tormenta.",
+ "voces": {"Narrador": "Neno", "Sofía": "Zuri", "Julián": "Rami", "Alcalde": "Arlo", "Lupe": "Jori", "Mateíto": "Sola"},
+ "personajes": {
+  "Sofía": "Latin American woman doctor, 30, light brown skin, curly dark hair in a high ponytail, white doctor coat over a light blue blouse, stethoscope, determined warm eyes",
+  "Julián": "Latin American fisherman, 35, dark tanned skin, short curly black hair, short beard, strong arms, open faded blue shirt, serious face",
+  "Alcalde": "Latin American politician, 55, heavy set, bald, cream guayabera shirt, gold chain, fake smile, sunglasses on head",
+  "Lupe": "Afro-Latin American woman, 60, colorful headscarf, flowered dress, cheerful, owns a small fried-fish kiosk",
+  "Mateíto": "Latin American boy, 8, Julián's son, curly hair, tank top, shorts, barefoot"
+ },
+ "estilo": "cinematic photorealistic still from a telenovela, 16:9, warm tropical light, turquoise Caribbean sea, colorful fishing village with wooden boats and palm trees, no text, no logos",
+ "escenas": [
+  {"img": "Aerial wide shot of a small colorful Caribbean fishing village at sunrise, wooden boats on the beach, palm trees, turquoise sea", "lineas": [
+   ["Narrador", "A Puerto Esperanza no llegaba un médico desde hacía diez años."],
+   ["Narrador", "Hasta que una mañana de sol bajó del bus la doctora Sofía Herrera, con una maleta y muchas ganas."]]},
+  {"img": "Sofía arriving with a suitcase in front of an abandoned small health post with peeling paint and a broken window, villagers watching curiously", "lineas": [
+   ["Sofía", "¿Este es el puesto de salud? Bueno… con pintura y escoba queda como nuevo."],
+   ["Lupe", "Ay, doctorcita, bienvenida. Pero no se encariñe, que aquí todos los médicos se van al mes."]]},
+  {"img": "The mayor in a cream guayabera shaking Sofía's hand with a fake smile in front of the town hall", "lineas": [
+   ["Alcalde", "Doctora, un placer. Le seré sincero: ese puesto se cierra en treinta días. El terreno ya tiene comprador para un hotel."],
+   ["Sofía", "Pues en treinta días le voy a demostrar que este pueblo lo necesita, señor alcalde."]]},
+  {"img": "Sofía and Lupe cleaning and painting the health post white, villagers helping, kids carrying buckets, cheerful", "lineas": [
+   ["Narrador", "Sofía limpió, pintó y abrió las puertas. Al tercer día, la fila de pacientes daba vuelta a la cuadra."]]},
+  {"img": "Julián on the beach repairing a fishing net, looking with distrust at Sofía who approaches with a medical bag", "lineas": [
+   ["Sofía", "Buenas tardes. Usted es Julián, ¿cierto? Su mamá me dijo que hace meses le duele la espalda."],
+   ["Julián", "Mi mamá habla mucho. Y yo no necesito médicos de ciudad que vienen a tomarse fotos y se van."]]},
+  {"img": "Mateíto, the fisherman's young son, coughing while playing on the beach, Sofía watching with concern", "lineas": [
+   ["Narrador", "Pero Sofía notó algo que nadie había visto: el hijo de Julián tosía demasiado."],
+   ["Sofía", "Esa tos no me gusta. Mateíto, ¿desde cuándo estás así?"],
+   ["Mateíto", "Desde siempre, doctora. Mi papá dice que es el viento del mar."]]},
+  {"img": "Night, the mayor meeting with a businessman in a luxury beach restaurant, looking at hotel blueprints", "lineas": [
+   ["Alcalde", "Tranquilo, socio. La doctorcita no aguanta. Le corto la luz y el agua, y se va solita."]]},
+  {"img": "The health post in darkness, Sofía attending a patient with a flashlight held in her mouth, determined", "lineas": [
+   ["Narrador", "Al día siguiente, el puesto amaneció sin luz y sin agua."],
+   ["Sofía", "Si creen que me voy a ir por un apagón, no me conocen."]]},
+  {"img": "Lupe and villagers bringing water buckets and an old generator to the health post, solidarity", "lineas": [
+   ["Lupe", "Doctora, el pueblo habló. Aquí le traemos agua del pozo y la planta de don Chepe. Usted no se va."]]},
+  {"img": "Julián watching from a distance with crossed arms as villagers support Sofía, his expression softening", "lineas": [
+   ["Narrador", "Julián lo vio todo desde lejos. Y por primera vez, dudó."]]},
+  {"img": "Dark stormy night, huge waves, rain, palm trees bending, lightning over the fishing village", "lineas": [
+   ["Narrador", "Una semana después, llegó la tormenta más fuerte en veinte años."]]},
+  {"img": "Julián soaked in rain, carrying his son Mateíto who is struggling to breathe, running through the flooded street toward the health post lit by a generator", "lineas": [
+   ["Julián", "¡Doctora! ¡Doctora, abra! ¡Mi hijo no puede respirar!"]]},
+  {"img": "Inside the health post at night, Sofía treating Mateíto with a nebulizer mask, Julián desperate holding the boy's hand", "lineas": [
+   ["Sofía", "Es una crisis de asma. Tranquilo, Julián, míreme: lo vamos a sacar de esta. Respira conmigo, Mateíto, despacito."],
+   ["Julián", "Por favor… es lo único que tengo."]]},
+  {"img": "Dawn after the storm, Mateíto sleeping peacefully on the cot, Sofía exhausted sitting beside him, Julián looking at her with gratitude", "lineas": [
+   ["Narrador", "Al amanecer, Mateíto dormía tranquilo. Sofía no se había movido de su lado en toda la noche."],
+   ["Julián", "Le debo la vida de mi hijo. Y le debo una disculpa."],
+   ["Sofía", "No me debe nada. Solo prométame que va a volver a control. Y que usted también se deja revisar esa espalda."]]},
+  {"img": "Julián and Sofía walking together on the beach at sunset, laughing, his shirt open, her coat over her arm", "lineas": [
+   ["Narrador", "Desde ese día, el pescador terco empezó a pasar por el puesto todas las tardes. Siempre con una excusa."],
+   ["Julián", "Le traje pescado fresco. Para la doctora que no come por atender a todo el mundo."]]},
+  {"img": "The mayor arriving at the health post with two policemen and an eviction paper, angry villagers gathering", "lineas": [
+   ["Alcalde", "Se acabó el plazo, doctora. Orden de cierre. Recoja sus cosas."],
+   ["Sofía", "Aquí atendimos a trescientas personas este mes, señor alcalde. Incluidos sus propios sobrinos."]]},
+  {"img": "Julián stepping forward between the mayor and Sofía, holding a folder, fishermen standing behind him", "lineas": [
+   ["Julián", "Un momento, alcalde. Este terreno no es suyo para vender. Mi abuelo lo donó al pueblo para un puesto de salud. Aquí están las escrituras."]]},
+  {"img": "A journalist with a camera and microphone recording the scene, the mayor sweating and nervous", "lineas": [
+   ["Narrador", "Y no solo eso: la tormenta había traído periodistas al pueblo. Y las cámaras grabaron todo."],
+   ["Alcalde", "Yo… claro, esto es un malentendido. El puesto de salud se queda, por supuesto."]]},
+  {"img": "Villagers celebrating and hugging Sofía, Lupe crying of happiness, children cheering", "lineas": [
+   ["Lupe", "¡Se queda la doctora! ¡Se queda nuestra doctora!"]]},
+  {"img": "Night, Sofía alone on the dock looking at a letter from a big city hospital offering her a job, thoughtful", "lineas": [
+   ["Narrador", "Esa noche llegó una carta: un gran hospital de la capital le ofrecía a Sofía el trabajo de sus sueños."],
+   ["Sofía", "Toda la vida soñé con esto… ¿y ahora por qué no me alegra?"]]},
+  {"img": "Julián approaching Sofía on the dock under the moonlight, sea reflections, romantic tension", "lineas": [
+   ["Julián", "Lupe me contó lo de la carta. Si se va, la entiendo. Pero antes tengo que decirle algo."],
+   ["Julián", "Desde la noche de la tormenta no hay un solo día en que no piense en usted, Sofía."]]},
+  {"img": "Sofía tearing the job letter and letting the pieces fly over the sea, smiling with tears, Julián surprised", "lineas": [
+   ["Sofía", "Mi sueño era ser médica donde de verdad me necesitaran. Y creo que lo encontré… aquí."]]},
+  {"img": "Romantic kiss between Sofía and Julián on the wooden dock under the full moon, fishing boats behind", "lineas": [
+   ["Narrador", "Y bajo la luna de Puerto Esperanza, el pescador y la doctora se dieron el primer beso."]]},
+  {"img": "Epilogue: renovated bright health post with a garden, Sofía in her coat attending happy villagers, Mateíto healthy playing, Julián bringing fish", "lineas": [
+   ["Narrador", "Hoy el puesto de salud tiene médico, enfermera… y un pescador que nunca falta a la hora del almuerzo."],
+   ["Narrador", "Fin. Gracias por ver esta historia original de SkyNet Play."]]}
+ ]
+}

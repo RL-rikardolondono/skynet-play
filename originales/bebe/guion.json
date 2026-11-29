@@ -1,0 +1,76 @@
+{
+ "id": "bebe",
+ "t": "El hijo que no sabía que tenía",
+ "c": "Bebés y familia",
+ "sinopsis": "Mariana crió sola a su hijo Tomás. El día que el pequeño se pierde en la ciudad, lo encuentra un empresario que tiene su misma sonrisa… y el mismo lunar en la mano.",
+ "voces": {"Narrador": "Neno", "Mariana": "Zali", "Tomás": "Sola", "Daniel": "Finn", "Doña Beatriz": "Tova", "Clara": "Kira"},
+ "personajes": {
+  "Mariana": "Latin American woman, 28, long dark brown hair in a messy bun, warm brown eyes, simple green waitress uniform, tired but loving",
+  "Tomás": "Latin American boy, 6, curly brown hair, big brown eyes, small heart-shaped birthmark on the back of his right hand, blue backpack, yellow t-shirt",
+  "Daniel": "Latin American man, 32, wavy brown hair, warm brown eyes, light beard, casual-elegant navy blazer over white t-shirt, small heart-shaped birthmark on the back of his right hand",
+  "Doña Beatriz": "elegant Latin American woman, 60, short platinum hair, pearl necklace, stern face, Daniel's mother",
+  "Clara": "Latin American woman, 30, nurse uniform, ponytail, kind, Mariana's best friend"
+ },
+ "estilo": "cinematic photorealistic still from a family telenovela, 16:9, warm soft lighting, modern Latin American city with parks and cafes, emotional, no text, no logos",
+ "escenas": [
+  {"img": "Small cozy apartment at sunrise, Mariana in waitress uniform making breakfast while little Tomás eats cereal and laughs", "lineas": [
+   ["Narrador", "Mariana trabaja doble turno en un café del centro. Todo lo hace por una sola persona: su hijo Tomás."],
+   ["Tomás", "Mami, ¿hoy sí me cuentas cómo era mi papá?"],
+   ["Mariana", "Algún día, mi amor. Ahora, a comer, que llegamos tarde."]]},
+  {"img": "Flashback in soft golden tones: seven years earlier, Mariana and Daniel younger dancing on a beach at night, in love", "lineas": [
+   ["Narrador", "Siete años atrás, en unas vacaciones en la playa, Mariana conoció a un muchacho de sonrisa fácil. Fue un verano perfecto."],
+   ["Narrador", "Pero él se fue sin despedirse. Y ella nunca supo por qué."]]},
+  {"img": "Busy city park with a fair, Tomás chasing a red balloon away from Mariana who is distracted on the phone", "lineas": [
+   ["Narrador", "Un domingo, en la feria del parque, Tomás corrió detrás de un globo rojo…"],
+   ["Mariana", "¿Tomás? ¡Tomás! ¿Dónde estás?"]]},
+  {"img": "Tomás crying alone near a fountain, a man in a navy blazer kneeling to talk to him kindly", "lineas": [
+   ["Daniel", "Ey, campeón, no llores. ¿Te perdiste? Yo te ayudo a buscar a tu mamá. Me llamo Daniel."],
+   ["Tomás", "Yo soy Tomás. Tengo seis años y medio."]]},
+  {"img": "Close-up of two hands side by side, a child's hand and a man's hand, both with the same small heart-shaped birthmark", "lineas": [
+   ["Tomás", "¡Mira! ¡Tienes un corazón en la mano, igualito al mío!"],
+   ["Daniel", "Es verdad… qué coincidencia tan rara."]]},
+  {"img": "Mariana running and hugging Tomás, then looking up and freezing when she sees Daniel's face", "lineas": [
+   ["Mariana", "¡Mi amor! Gracias, señor, muchas gracias… ¿Daniel?"],
+   ["Daniel", "¿Mariana? No puede ser… después de tanto tiempo."]]},
+  {"img": "Mariana pulling Tomás away quickly, Daniel standing confused with his hand still extended", "lineas": [
+   ["Mariana", "Nos tenemos que ir. Gracias por cuidarlo."],
+   ["Narrador", "Pero Daniel no podía dejar de pensar en aquel niño. En su sonrisa. En su mano."]]},
+  {"img": "Daniel at night in his luxury apartment looking at an old photo of himself as a child with the same curly hair as Tomás", "lineas": [
+   ["Daniel", "Seis años y medio… Mariana, ¿por qué no me lo dijiste?"]]},
+  {"img": "Daniel arriving at the café where Mariana works, she drops a tray when she sees him", "lineas": [
+   ["Daniel", "Necesito saber la verdad. ¿Tomás es mi hijo?"],
+   ["Mariana", "¿Tu hijo? Tú te fuiste sin decir nada. Te escribí cien veces, Daniel. Nunca contestaste."]]},
+  {"img": "Daniel shocked, Mariana showing him old letters returned unopened stamped by mail, tense café scene", "lineas": [
+   ["Daniel", "Yo nunca recibí ninguna carta. Te lo juro. Esa misma semana mi papá murió y mi mamá me mandó a estudiar al exterior."]]},
+  {"img": "Elegant older woman with platinum hair and pearls in a mansion, hiding a box of old letters in a drawer, guilty face", "lineas": [
+   ["Narrador", "Lo que ninguno de los dos sabía era que alguien había escondido esas cartas durante siete años."],
+   ["Doña Beatriz", "Una mesera no era mujer para mi hijo. Hice lo que tenía que hacer."]]},
+  {"img": "Clara, nurse friend, talking to Mariana in the hospital break room, encouraging", "lineas": [
+   ["Clara", "Mari, Tomás pregunta por su papá todos los días. Y ese hombre parece bueno. Déjalo acercarse, aunque sea un poquito."]]},
+  {"img": "Daniel teaching Tomás to ride a bicycle in the park, both laughing, Mariana watching with emotion", "lineas": [
+   ["Narrador", "Poco a poco, Daniel empezó a aparecer los domingos. Le enseñó a Tomás a montar en bicicleta. Y le enseñó a Mariana a sonreír otra vez."],
+   ["Tomás", "¡Mami, mira! ¡Sin manos!"]]},
+  {"img": "Daniel finding the hidden box of letters in his mother's drawer, reading them with tears, devastated", "lineas": [
+   ["Daniel", "Las cartas… todas están aquí. Mamá, ¿qué hiciste?"]]},
+  {"img": "Confrontation in the mansion living room, Daniel holding the letters, his mother defensive", "lineas": [
+   ["Doña Beatriz", "¡Te protegí! Esa muchacha no tenía nada que ofrecerte."],
+   ["Daniel", "Me quitaste siete años de mi hijo, mamá. Siete cumpleaños. Su primera palabra. Eso no se devuelve."]]},
+  {"img": "Hospital corridor, Tomás on a stretcher after a bike accident with a small bandage, Mariana and Daniel running together", "lineas": [
+   ["Narrador", "Días después, Tomás tuvo un accidente en la bicicleta y necesitó una transfusión."],
+   ["Clara", "Necesitamos sangre tipo O negativo. Es muy escasa."],
+   ["Daniel", "Yo soy O negativo. Sáquenme toda la que necesiten."]]},
+  {"img": "Daniel donating blood in a hospital chair, Mariana holding his hand, emotional look between them", "lineas": [
+   ["Mariana", "Te escribí cien cartas, Daniel. En todas te decía lo mismo: que te seguía esperando."]]},
+  {"img": "Doña Beatriz arriving timidly at the hospital with a teddy bear, looking at Tomás through the glass, tears", "lineas": [
+   ["Doña Beatriz", "Mariana… no tengo cómo pedirte perdón. ¿Me dejarías conocer a mi nieto?"],
+   ["Mariana", "Él no tiene la culpa de nada, señora. Pase."]]},
+  {"img": "Tomás awake in the hospital bed, smiling, Daniel sitting beside him, both showing their heart birthmarks", "lineas": [
+   ["Daniel", "Tomás, tengo que contarte algo muy importante. ¿Te acuerdas del corazón en la mano?"],
+   ["Tomás", "¿Tú eres mi papá? ¡Lo sabía! ¡Lo sabía desde el parque!"]]},
+  {"img": "Family hug in the hospital room: Daniel, Mariana and Tomás, the grandmother crying softly in the background, warm light", "lineas": [
+   ["Narrador", "Ese día, en un cuarto de hospital, una familia que el destino había separado volvió a ser una sola."]]},
+  {"img": "Epilogue: beach at sunset, Daniel, Mariana and Tomás walking hand in hand, Mariana showing an engagement ring, red balloon in Tomás's hand", "lineas": [
+   ["Narrador", "Un año después volvieron a la misma playa donde todo empezó. Esta vez, los tres juntos. Y nadie se fue sin despedirse."],
+   ["Narrador", "Fin. Gracias por ver esta historia original de SkyNet Play."]]}
+ ]
+}
