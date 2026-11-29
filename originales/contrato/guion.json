@@ -1,0 +1,72 @@
+{
+ "id": "contrato",
+ "t": "El contrato del millonario",
+ "c": "Millonarios y CEO",
+ "sinopsis": "Para salvar la panadería de su familia, Valeria acepta un trato imposible: casarse por un año con el CEO más frío de la ciudad. Lo que no estaba en el contrato era enamorarse.",
+ "voces": {"Narrador": "Neno", "Valeria": "Cleo", "Sebastián": "Cruz", "Abuelo Alfonso": "Jett", "Daniela": "Nyla", "Doña Rosa": "Tova"},
+ "personajes": {
+  "Valeria": "Latin American woman, 26, medium brown skin, shoulder-length wavy chestnut hair, freckles, flour-dusted yellow apron over a white t-shirt, cheerful",
+  "Sebastián": "Latin American man, 33, tall, sharp jaw, short neat black hair, cold gray-green eyes, impeccable black three-piece suit, luxury watch",
+  "Abuelo Alfonso": "elderly Latin American man, 80, white beard, cardigan, cane, kind playful eyes, very rich patriarch",
+  "Daniela": "Latin American woman, 30, sleek black bob haircut, elegant white designer dress, cold ambitious look, Sebastián's ex-fiancée",
+  "Doña Rosa": "Latin American woman, 58, Valeria's mother, gray streaked hair in a bun, apron, worried kind face"
+ },
+ "estilo": "cinematic photorealistic still from a telenovela, 16:9, glossy romantic lighting, modern Latin American city, cozy family bakery and luxury penthouse contrast, no text, no logos",
+ "escenas": [
+  {"img": "Cozy old family bakery at dawn with warm bread in the window, Valeria with flour on her face taking bread out of the oven, her mother beside her", "lineas": [
+   ["Narrador", "En la panadería La Espiga, Valeria hornea pan desde las cuatro de la mañana. Como su papá antes que ella."],
+   ["Doña Rosa", "Mija, llegó otra carta del banco. Si no pagamos en un mes, nos quitan el local."]]},
+  {"img": "Sleek black luxury car crashing lightly into the bakery's bicycle delivery cart, bread on the street, Valeria angry facing Sebastián getting out of the car", "lineas": [
+   ["Valeria", "¡Oiga! ¡Me tumbó todo el pedido del día! ¿Sabe cuánto trabajo es eso?"],
+   ["Sebastián", "Mi asistente le pagará. Dígale una cifra y quítese de mi camino."]]},
+  {"img": "Valeria throwing the money back at Sebastián, crowd watching, he raises an eyebrow, intrigued", "lineas": [
+   ["Valeria", "No todo se arregla con plata, señor. Una disculpa no le cuesta nada."],
+   ["Narrador", "Nadie le había hablado así a Sebastián Aranda en diez años."]]},
+  {"img": "Luxury mansion study, elderly patriarch with white beard and cane talking firmly to Sebastián", "lineas": [
+   ["Abuelo Alfonso", "Te lo dije, Sebastián. Si no te casas antes de mi cumpleaños ochenta y uno, las acciones de la empresa pasan a tu primo."],
+   ["Sebastián", "Abuelo, eso es chantaje."],
+   ["Abuelo Alfonso", "No, hijo. Es amor de abuelo. Te estás volviendo de piedra."]]},
+  {"img": "Sebastián entering the small bakery in his black suit, out of place, Valeria surprised behind the counter", "lineas": [
+   ["Sebastián", "Señorita Valeria. Sé que su panadería tiene deudas. Yo le propongo un negocio."],
+   ["Valeria", "¿Usted? ¿Viene a comprar pan o a comprarme a mí?"]]},
+  {"img": "Close-up of a contract on a bakery table next to bread, Sebastián's luxury pen, Valeria reading shocked", "lineas": [
+   ["Sebastián", "Un año de matrimonio. Solo de papel. Yo pago todas sus deudas y usted me ayuda a cumplir con mi abuelo. Sin sentimientos."],
+   ["Valeria", "Usted está loco… pero mi mamá va a perder la panadería. Está bien. Pero con una condición: nada de enamorarse."],
+   ["Sebastián", "Eso, señorita, no será ningún problema."]]},
+  {"img": "Small civil wedding ceremony, Valeria in a simple white dress, Sebastián in black, the grandfather smiling widely, Doña Rosa crying", "lineas": [
+   ["Narrador", "Dos semanas después, la panadera y el millonario se casaron. El único feliz de verdad era el abuelo."]]},
+  {"img": "Luxury modern penthouse, Valeria in pajamas in the huge empty kitchen baking bread at night, Sebastián coming in surprised by the smell", "lineas": [
+   ["Sebastián", "¿Qué hace despierta a las tres de la mañana?"],
+   ["Valeria", "Pan. Esta cocina de millones de pesos nunca había olido a nada. Tome, pruebe."]]},
+  {"img": "Sebastián tasting warm bread, a rare genuine smile, Valeria laughing", "lineas": [
+   ["Sebastián", "Esto sabe… a la casa de mi mamá. Ella hacía pan los domingos, antes de morir."],
+   ["Narrador", "Por primera vez en años, el hombre de piedra sonrió."]]},
+  {"img": "Valeria and the grandfather playing cards and laughing in the garden, Sebastián watching from a window, softening", "lineas": [
+   ["Abuelo Alfonso", "Esta muchacha me gana a las cartas y me regaña por las pastillas. ¡Por fin una persona normal en esta familia!"]]},
+  {"img": "Elegant woman with black bob in white dress arriving at the penthouse door, Valeria opening, tension", "lineas": [
+   ["Daniela", "Así que tú eres la panadera. Soy Daniela, la exprometida de Sebastián. Y la que va a volver a su lado cuando tu contrato se acabe."]]},
+  {"img": "Daniela secretly photographing the marriage contract in Sebastián's office, sneaky", "lineas": [
+   ["Narrador", "Daniela no venía a saludar. Venía a destruirlos."]]},
+  {"img": "Family dinner at the mansion, Daniela throwing the printed contract on the table, the grandfather shocked, Valeria pale", "lineas": [
+   ["Daniela", "Don Alfonso, perdone, pero usted merece la verdad. Este matrimonio es un contrato. Lo compró como compra todo."],
+   ["Abuelo Alfonso", "¿Es cierto esto, Sebastián?"]]},
+  {"img": "Valeria running out of the mansion in tears into the night rain, Sebastián calling after her", "lineas": [
+   ["Valeria", "Tenía razón ella. Yo solo soy un negocio para usted. Quédese con su plata."]]},
+  {"img": "Sebastián alone in the dark penthouse kitchen, touching the bread basket, devastated", "lineas": [
+   ["Narrador", "Esa noche, el penthouse volvió a estar en silencio. Y Sebastián entendió que el contrato hacía mucho que se había roto."]]},
+  {"img": "Grandfather Alfonso visiting Valeria at the bakery, holding her hands kindly", "lineas": [
+   ["Abuelo Alfonso", "Mija, yo sabía lo del contrato desde el primer día. ¿Usted cree que a un viejo zorro lo engañan? Lo dejé pasar porque vi cómo la mira mi nieto."],
+   ["Valeria", "Don Alfonso… yo también me enamoré. Rompí la única regla."]]},
+  {"img": "Sebastián walking into the bakery at dawn wearing an apron over his shirt, flour on his hands, Valeria amazed", "lineas": [
+   ["Sebastián", "Aprendí a hacer una cosa. Me costó toda la noche y doce intentos."],
+   ["Valeria", "¿Usted hizo pan? ¿El gran Sebastián Aranda?"]]},
+  {"img": "Sebastián tearing the contract in half in the bakery, then kneeling with a simple ring, Doña Rosa and neighbors watching through the window", "lineas": [
+   ["Sebastián", "Este contrato se acabó. Ahora le propongo algo sin cláusulas ni fechas: que se case conmigo de verdad, Valeria. Porque la amo."],
+   ["Valeria", "Sí… sí, mil veces sí. Pero el pan lo sigo haciendo yo."]]},
+  {"img": "Real wedding in a garden full of flowers and bread baskets, Valeria radiant, Sebastián smiling, the grandfather dancing", "lineas": [
+   ["Narrador", "Esta vez la boda tuvo flores, música, pan recién hecho… y un abuelo bailando como nunca."]]},
+  {"img": "Epilogue: the bakery renovated and full of customers, a new sign-free elegant storefront, Valeria and Sebastián behind the counter together", "lineas": [
+   ["Narrador", "La Espiga ahora tiene diez sucursales. Y cada domingo, el CEO más frío de la ciudad hornea pan con su esposa."],
+   ["Narrador", "Fin. Gracias por ver esta historia original de SkyNet Play."]]}
+ ]
+}

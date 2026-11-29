@@ -1,0 +1,77 @@
+{
+ "id": "venganza",
+ "t": "La venganza de Isabela",
+ "c": "Venganza y traición",
+ "sinopsis": "Su esposo y su mejor amiga le robaron la empresa, la casa y el nombre. Cinco años después, Isabela regresa… y esta vez ella pone las reglas.",
+ "voces": {"Narrador": "Neno", "Isabela": "Kira", "Rodrigo": "Zeno", "Camila": "Nyla", "Elena": "Tova", "Martín": "Daro"},
+ "personajes": {
+  "Isabela": "elegant Latin American woman, 32, long straight black hair, sharp brown eyes, red lipstick; at the beginning simple beige dress, later powerful black tailored suit and red stiletto heels",
+  "Rodrigo": "handsome Latin American man, 38, slicked dark hair, perfect stubble, expensive gray suit, arrogant smile",
+  "Camila": "Latin American woman, 30, blonde wavy hair, glamorous pink dress, fake sweet smile, diamond necklace",
+  "Elena": "Latin American woman, 62, silver short hair, glasses, wise and elegant, Isabela's mentor and godmother",
+  "Martín": "Latin American man, 40, lawyer, short gray-black hair, glasses, navy suit, loyal and serious"
+ },
+ "estilo": "cinematic photorealistic still from a telenovela, 16:9, glossy dramatic lighting, modern Latin American city skyscrapers, luxury interiors, no text, no logos",
+ "escenas": [
+  {"img": "Luxury modern mansion at night with a glamorous anniversary party, string lights, guests with champagne", "lineas": [
+   ["Narrador", "Isabela lo tenía todo: una empresa de diseño que ella misma fundó, una casa de revista y un esposo perfecto."],
+   ["Narrador", "O eso creía."]]},
+  {"img": "Isabela in a beige dress opening a door and discovering Rodrigo and Camila kissing in a study, shocked", "lineas": [
+   ["Isabela", "¿Rodrigo? ¿Camila? Mi esposo… y mi mejor amiga."],
+   ["Camila", "Ay, Isa, no hagas un drama. Tarde o temprano te ibas a enterar."]]},
+  {"img": "Rodrigo coldly throwing documents on a desk in front of Isabela, Camila smiling behind him", "lineas": [
+   ["Rodrigo", "Y ya que lo sabes, firma el divorcio. Ah, y revisa bien: la empresa ya está a mi nombre. Me firmaste un poder hace un año, ¿recuerdas?"],
+   ["Isabela", "Ese poder era para un viaje… ¡Me robaste todo!"]]},
+  {"img": "Rain at night, Isabela alone on the street outside the mansion gate with a small suitcase, soaked, crying", "lineas": [
+   ["Narrador", "Esa noche Isabela salió de su propia casa con una maleta. Sin empresa, sin dinero y sin nadie."]]},
+  {"img": "Isabela sitting on a bench in the rain, an elegant older woman with silver hair offering her an umbrella", "lineas": [
+   ["Elena", "Isabela Montoya. Te vi crecer, ¿sabes? Tu madre era mi mejor amiga. Levántate, hija. Llorar no te va a devolver nada."],
+   ["Isabela", "Doña Elena… lo perdí todo."],
+   ["Elena", "Todo no. Te queda el talento. Y eso, querida, no te lo puede robar nadie."]]},
+  {"img": "Montage style: Isabela studying late at night with books and laptop, Elena teaching her in a luxury office, Isabela transforming", "lineas": [
+   ["Narrador", "Durante cinco años, Elena le enseñó todo: finanzas, negocios, y la paciencia de esperar el momento justo."]]},
+  {"img": "Isabela transformed, walking confidently in a black tailored suit and red heels out of a private jet, sunglasses", "lineas": [
+   ["Narrador", "Cinco años después, Isabela volvió. Pero ya no era la mujer ingenua que todos recordaban."]]},
+  {"img": "Rodrigo and Camila in a boardroom looking worried at financial reports with red graphs", "lineas": [
+   ["Rodrigo", "La empresa está quebrando, Camila. Si no conseguimos un inversionista este mes, lo perdemos todo."],
+   ["Camila", "Dicen que hay un fondo extranjero interesado. Una tal señora E. Montenegro."]]},
+  {"img": "Martín the lawyer handing a folder to Isabela in a glass office overlooking the city at night", "lineas": [
+   ["Martín", "Todo listo, Isabela. A través del fondo de doña Elena ya compramos el cuarenta por ciento de las deudas de Rodrigo. Él no sospecha nada."],
+   ["Isabela", "Perfecto. Que crea que lo voy a salvar."]]},
+  {"img": "Glamorous gala, Isabela entering in a stunning red gown, everyone turning to look, Rodrigo and Camila frozen in shock", "lineas": [
+   ["Narrador", "En la gala de los empresarios del año, una mujer de rojo hizo voltear todas las cabezas."],
+   ["Camila", "No puede ser… ¿Isabela?"]]},
+  {"img": "Isabela smiling coldly while Rodrigo approaches her with a glass of champagne, tension", "lineas": [
+   ["Rodrigo", "Isabela… estás… diferente. ¿Qué haces aquí?"],
+   ["Isabela", "Negocios, Rodrigo. Lo mismo que tú. Aunque dicen que a ti no te van muy bien."]]},
+  {"img": "Camila in a bathroom furiously calling someone on the phone, mascara running", "lineas": [
+   ["Camila", "Investígala. Quiero saber de dónde sacó dinero esa muerta de hambre. ¡Ya!"]]},
+  {"img": "Boardroom meeting, Rodrigo waiting for the mysterious investor, the doors open and Isabela enters with Martín", "lineas": [
+   ["Rodrigo", "Estamos esperando a la representante del fondo Montenegro…"],
+   ["Isabela", "Ya llegó. Yo soy el fondo Montenegro, Rodrigo. Bueno, mi madrina y yo."]]},
+  {"img": "Isabela sitting at the head of the boardroom table, Rodrigo standing pale, shareholders watching", "lineas": [
+   ["Isabela", "Compramos tus deudas. Todas. Así que, desde hoy, tengo el sesenta por ciento de esta empresa. Mi empresa."],
+   ["Rodrigo", "¡Esto es una trampa!"],
+   ["Isabela", "No, querido. Una trampa fue el poder que me hiciste firmar. Esto es justicia."]]},
+  {"img": "Martín handing documents to two police officers in the corporate lobby", "lineas": [
+   ["Martín", "Y además, agentes, aquí están las pruebas de que el poder fue falsificado. El señor Rodrigo tendrá que responder ante un juez."]]},
+  {"img": "Camila desperately grabbing Isabela's arm in the hallway, Isabela looking at her coldly", "lineas": [
+   ["Camila", "Isa, por favor… yo era tu amiga. Él me engañó a mí también."],
+   ["Isabela", "Fuiste mi hermana, Camila. Por eso dolió más. Pero no te preocupes, no te voy a hacer nada. La vida ya se está encargando."]]},
+  {"img": "Rodrigo being escorted by police out of the glass building, photographers flashing cameras", "lineas": [
+   ["Narrador", "Rodrigo salió del edificio esposado, frente a las mismas cámaras que tanto le gustaban."]]},
+  {"img": "Isabela alone in her old office, touching her old designs on the wall, emotional, city view behind", "lineas": [
+   ["Isabela", "Volví, mamá. Lo recuperé todo. Pero no me siento como pensé que me iba a sentir."]]},
+  {"img": "Elena entering the office and hugging Isabela like a mother, warm light", "lineas": [
+   ["Elena", "Porque la venganza no llena el corazón, hija. Lo que lo llena es lo que construyas ahora."]]},
+  {"img": "Isabela announcing to a crowd of employees in a bright atrium, everyone applauding", "lineas": [
+   ["Isabela", "Desde hoy, esta empresa vuelve a ser lo que soñé: un lugar donde nadie le robe el trabajo a nadie. Y todos ustedes serán socios de las ganancias."]]},
+  {"img": "Martín and Isabela on a rooftop terrace at sunset, sharing a quiet smile, city skyline", "lineas": [
+   ["Martín", "¿Y ahora qué sigue para la gran Isabela Montoya?"],
+   ["Isabela", "Ahora… empezar de nuevo. Pero esta vez con gente de verdad a mi lado. ¿Te quedas, Martín?"],
+   ["Martín", "Me quedé desde el primer día."]]},
+  {"img": "Close-up of Isabela smiling confidently in her black suit, golden sunset light, empowered", "lineas": [
+   ["Narrador", "Isabela no solo recuperó su empresa. Recuperó algo que valía mucho más: a sí misma."],
+   ["Narrador", "Fin. Gracias por ver esta historia original de SkyNet Play."]]}
+ ]
+}
