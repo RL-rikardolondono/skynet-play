@@ -43,7 +43,7 @@ def pagina(ruta, titulo, desc, h1, cuerpo, ld=None):
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Public+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>{CSS}</style>{ldj}</head><body>
 <header><a href="/" style="text-decoration:none"><b>SKYNET <span>PLAY</span></b></a>
-<nav><a href="/television-en-vivo/">TV</a><a href="/radio-en-vivo/">Radio</a><a href="/podcasts/">Podcasts</a><a href="/series-y-peliculas/">Series</a><a href="/microdramas/">Microdramas</a></nav></header>
+<nav><a href="/television-en-vivo/">TV</a><a href="/radio-en-vivo/">Radio</a><a href="/podcasts/">Podcasts</a><a href="/series-y-peliculas/">Series</a><a href="/microdramas/">Microdramas</a><a href="/app/">App</a></nav></header>
 <main><h1>{esc(h1)}</h1>{cuerpo}
 <p><a class="cta" href="/">▶ Entrar a SkyNet Play</a></p></main>
 <footer>SkyNet Play es un servicio de SkyNet Genesis · contacto@skynetgenesis.com · <a href="/terminos.html">Términos</a> · <a href="/privacidad.html">Privacidad</a></footer>
@@ -83,7 +83,7 @@ urls.append(pagina('microdramas', 'Microdramas y novelas cortas en español · S
   {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Microdramas", "url": f"{DOM}/microdramas/"}))
 
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-for u in [DOM + '/'] + urls + [DOM + '/terminos.html', DOM + '/privacidad.html']:
+for u in [DOM + '/'] + urls + [DOM + '/app/', DOM + '/terminos.html', DOM + '/privacidad.html']:
     sm += f'  <url><loc>{u}</loc><lastmod>{HOY}</lastmod></url>\n'
 open('sitemap.xml', 'w').write(sm + '</urlset>\n')
 open('robots.txt', 'w').write(f'User-agent: *\nAllow: /\nDisallow: /tools/\nDisallow: /db/\nDisallow: /android/\nSitemap: {DOM}/sitemap.xml\n')
