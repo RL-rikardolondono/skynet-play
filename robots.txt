@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /tools/
+Disallow: /db/
+Disallow: /android/
+Sitemap: https://skynetplaytv.com/sitemap.xml
