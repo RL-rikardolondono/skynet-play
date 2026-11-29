@@ -3,7 +3,7 @@ import { createClient } from 'https://esm.sh/@neondatabase/neon-js@0.7.0-beta';
 
 const AUTH = 'https://ep-bitter-bonus-bd3gu0pl.neonauth.c-8.us-east-2.aws.neon.tech/neondb/auth';
 const DATA = 'https://ep-bitter-bonus-bd3gu0pl.apirest.c-8.us-east-2.aws.neon.tech/neondb/rest/v1';
-const ORIGEN = 'https://play.skynetgenesis.com/';
+const ORIGEN = (/skynetplaytv\.com$|skynetgenesis\.com$/.test(location.hostname) ? location.origin : 'https://skynetplaytv.com') + '/';
 const WA = 'https://wa.me/573044375758';
 const TERMINOS = 'v1-2026-11-28';
 const APP_TIENDA = /SkyNetPlayApp/.test(navigator.userAgent); // dentro de la app de tienda no van pagos Bold
@@ -72,7 +72,7 @@ function pantallaIngreso(correo) {
   setTimeout(() => (correo ? $('#aClave') : $('#aCorreo')).focus(), 50);
 }
 
-const VOLVER = 'https://play.skynetgenesis.com/?verificado=1';
+const VOLVER = ORIGEN + '?verificado=1';
 const noVerificado = e => /not verified|EMAIL_NOT_VERIFIED|verif/i.test(String((e && (e.message || e.code)) || e || ''));
 const DESECHABLES = 'mailinator.com yopmail.com yopmail.fr yopmail.net guerrillamail.com guerrillamail.net guerrillamail.org sharklasers.com grr.la 10minutemail.com 10minutemail.net temp-mail.org tempmail.com tempmail.net tempmail.dev temp-mail.io tempmailo.com tmpmail.org tmpmail.net emailondeck.com getnada.com nada.email dispostable.com trashmail.com trashmail.de mailnesia.com maildrop.cc mintemail.com throwawaymail.com fakeinbox.com mohmal.com mailcatch.com mytemp.email tempinbox.com moakt.com emailfake.com fakemail.net spamgourmet.com mailpoof.com burnermail.io inboxkitten.com tempr.email discard.email mail.tm mail.gw tempmailaddress.com 33mail.com anonaddy.me linshiyouxiang.net minuteinbox.com luxusmail.org emltmp.com cuvox.de armyspy.com dayrep.com einrot.com fleckens.hu gustr.com jourrapide.com rhyta.com superrito.com teleworm.us byom.de spambox.us spam4.me tempail.com 1secmail.com 1secmail.net 1secmail.org esiix.com wwjmp.com xojxe.com yoggm.com txcct.com kzccv.com qiott.com zwoho.com'.split(' ');
 function correoNoValido(c) {
@@ -312,7 +312,7 @@ window.spRequierePlus = funcion => { if (window.esPlus()) return true; verPlus(f
 function verPlus(funcion) {
   let o = $('#plusModal'); if (!o) { o = document.createElement('div'); o.id = 'plusModal'; document.body.appendChild(o); }
   const est = !CU ? '' : CU.estado === 'plus' ? `<p class="pmok">✓ Su plan Plus está activo hasta el <b>${fecha(CU.pagado_hasta)}</b>.</p>` : CU.estado === 'interna' ? `<p class="pmok">✓ Cuenta interna de SkyNet Genesis: Plus sin costo.</p>` : CU.estado === 'prueba' ? `<p class="pmok">⭐ Tiene Plus gratis hasta el <b>${fecha(CU.prueba_hasta)}</b>.</p>` : '';
-  const pago = APP_TIENDA ? `<p class="pmnota">Para activar Plus, entre desde el navegador a <b>play.skynetgenesis.com</b> con esta misma cuenta.</p>`
+  const pago = APP_TIENDA ? `<p class="pmnota">Para activar Plus, entre desde el navegador a <b>skynetplaytv.com</b> con esta misma cuenta.</p>`
     : `<div class="pmplanes"><button class="pmplan" data-plan="mensual"><b>Mensual</b><span>$9.900</span><small>al mes</small></button><button class="pmplan dest" data-plan="anual"><em>Ahorre 2 meses</em><b>Anual</b><span>$99.000</span><small>al año</small></button></div><p class="pmnota">Pago seguro con Bold (PSE, tarjetas, Nequi). No se renueva solo: usted decide cuándo pagar.</p>`;
   o.innerHTML = `<div class="pmcaja"><button class="pmx" aria-label="Cerrar">✕</button><div class="pmtop"><small>SKYNET PLAY</small><h2>Plus ⭐</h2>${funcion ? `<p class="pmfun">«${esc(funcion)}» es parte de Plus.</p>` : ''}</div>${est}
    <ul class="pmlista"><li>📺 <b>TODO el contenido</b>: canales, radios, series, capítulos, microdramas, cine y audiolibros (gratis: 10 %)</li><li>🚫 Sin avisos al abrir los canales</li><li>⏱ Sin límite de horas (gratis: 2 horas al día)</li><li>📺 2 pantallas a la vez (gratis: 1)</li><li>🔔 Alertas de partidos en vivo: inicio y goles</li><li>🎮 Todos los juegos (gratis: Triqui)</li><li>🎧 Audiolibros y Biblia completos (gratis: 10 %)</li><li>📱 Sigue sonando con la pantalla apagada</li><li>⏾ Temporizador para dormir</li><li>▦ Ver 4 canales a la vez</li><li>👥 Hasta 6 perfiles para la familia</li><li>🧸 Modo Niños con clave</li><li>⬇ Descargar películas para ver sin internet</li><li>⧉ Ventana flotante · CC subtítulos en español</li></ul>
@@ -330,7 +330,7 @@ async function cargarBold() {
   for (let i = 0; i < 20 && !window.BoldCheckout; i++) await dormir(150);
 }
 async function pagar(plan, boton, empresa) {
-  if (APP_TIENDA) { aviso('Active Plus desde play.skynetgenesis.com'); return; }
+  if (APP_TIENDA) { aviso('Active Plus desde skynetplaytv.com'); return; }
   ocupado(boton, 'Abriendo el pago…');
   try {
     const q = new URLSearchParams({ plan, empresa: empresa || UID, meses: '1', volver: ORIGEN });
