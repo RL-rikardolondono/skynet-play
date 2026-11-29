@@ -1,0 +1,326 @@
+{
+ "id": "heredera",
+ "t": "La heredera del cafetal",
+ "c": "Millonarios y CEO",
+ "sinopsis": "Lucía recoge café desde niña en una hacienda de la montaña. El día que muere el dueño, un testamento revela que ella es su única nieta… y su tío hará lo que sea para quitarle todo.",
+ "voces": {
+  "Narrador": "Neno",
+  "Lucía": "Cleo",
+  "Mauricio": "Zeno",
+  "Andrés": "Finn",
+  "Doña Carmen": "Tova",
+  "Notario": "Cruz",
+  "Don Ernesto": "Jett"
+ },
+ "personajes": {
+  "Lucía": "Latin American woman, 23, warm brown skin, long dark wavy hair in a low braid, big expressive brown eyes, slim, wears simple coffee-picker clothes: faded red plaid shirt, straw hat, woven basket at the waist",
+  "Mauricio": "Latin American man, 50, slicked-back graying hair, thin mustache, cold eyes, expensive dark navy suit, gold watch",
+  "Andrés": "Latin American man, 30, short black hair, light stubble, kind smile, white linen shirt with sleeves rolled up, tall",
+  "Doña Carmen": "Latin American woman, 65, gray hair in a bun, apron, kind wrinkled face, Lucía's adoptive grandmother figure",
+  "Don Ernesto": "elderly Latin American man, 85, white hair and white mustache, wide-brimmed hat, poncho, frail but dignified",
+  "Notario": "Latin American man, 60, round glasses, brown suit, bald"
+ },
+ "estilo": "cinematic photorealistic still from a telenovela, 16:9, dramatic soft lighting, shallow depth of field, lush green coffee mountains of the Andes, no text, no logos",
+ "escenas": [
+  {
+   "img": "Wide shot at sunrise: steep green coffee mountains covered in mist, a colorful old coffee hacienda house with red balconies, workers picking red coffee cherries",
+   "lineas": [
+    [
+     "Narrador",
+     "En lo alto de la montaña, donde la niebla besa los cafetales, está la hacienda La Esperanza."
+    ],
+    [
+     "Narrador",
+     "Allí, cada mañana desde que tenía ocho años, Lucía recoge café antes de que salga el sol."
+    ]
+   ]
+  },
+  {
+   "img": "Lucía picking red coffee cherries into her basket, smiling, sunlight through the leaves",
+   "lineas": [
+    [
+     "Lucía",
+     "Veinte kilos más, Doña Carmen, y hoy sí me alcanza para la medicina."
+    ],
+    [
+     "Doña Carmen",
+     "Ay, mija… usted trabaja como tres. Ese viejo terco del patrón no sabe lo que tiene."
+    ]
+   ]
+  },
+  {
+   "img": "Don Ernesto, the elderly owner, sitting on the hacienda balcony looking down at Lucía in the field with a sad, tender expression",
+   "lineas": [
+    [
+     "Narrador",
+     "Desde el balcón, Don Ernesto, el dueño de la hacienda, la miraba en silencio. Como todos los días."
+    ],
+    [
+     "Don Ernesto",
+     "Tan parecida a su madre… perdóneme, Lucía. Perdóneme por callar tanto tiempo."
+    ]
+   ]
+  },
+  {
+   "img": "Night, inside a dim colonial bedroom, Don Ernesto in bed coughing, holding an old sealed envelope, candle light",
+   "lineas": [
+    [
+     "Narrador",
+     "Esa noche, Don Ernesto escribió una última carta. Y antes del amanecer, su corazón se detuvo."
+    ]
+   ]
+  },
+  {
+   "img": "Funeral at a small white mountain church, people in black, Mauricio in a dark suit standing apart looking at his phone, Lucía crying in the background",
+   "lineas": [
+    [
+     "Narrador",
+     "Al entierro llegó Mauricio, el único hijo del patrón. Hacía quince años que no visitaba a su padre."
+    ],
+    [
+     "Mauricio",
+     "Que sea rápido. Mañana firmo la venta de la hacienda y me regreso a la capital."
+    ]
+   ]
+  },
+  {
+   "img": "Mauricio confronting Lucía in the hacienda courtyard, pointing at her with contempt, workers watching",
+   "lineas": [
+    [
+     "Mauricio",
+     "¿Y usted quién es? ¿Qué hace dentro de la casa?"
+    ],
+    [
+     "Lucía",
+     "Vine a dejar las flores de Don Ernesto, señor. Yo le llevaba el café todas las tardes."
+    ],
+    [
+     "Mauricio",
+     "Pues ya no. Desde mañana esta tierra es mía, y no quiero recolectoras metidas en mi casa. Fuera."
+    ]
+   ]
+  },
+  {
+   "img": "Elegant office inside the hacienda, the notary with round glasses opening a sealed envelope at a wooden desk, Mauricio sitting confident, Lucía standing shyly by the door",
+   "lineas": [
+    [
+     "Notario",
+     "Antes de cualquier venta, debo leer el testamento. Don Ernesto pidió expresamente que la señorita Lucía estuviera presente."
+    ],
+    [
+     "Mauricio",
+     "¿La recolectora? Qué tontería. Lea de una vez."
+    ]
+   ]
+  },
+  {
+   "img": "Close-up of the notary reading an old handwritten letter, dramatic light",
+   "lineas": [
+    [
+     "Notario",
+     "«Yo, Ernesto Valderrama, declaro que Lucía es hija de mi hija Rosa, a quien eché de esta casa por amor a un recolector. Es mi única nieta.»"
+    ],
+    [
+     "Notario",
+     "«Le dejo la hacienda La Esperanza, sus tierras y su marca de café. A mi hijo Mauricio le dejo lo que siempre quiso: su libertad, lejos de aquí.»"
+    ]
+   ]
+  },
+  {
+   "img": "Lucía in shock, hands over her mouth, tears in her eyes, Mauricio standing up furious knocking over a chair",
+   "lineas": [
+    [
+     "Lucía",
+     "¿Yo… nieta de Don Ernesto? Pero… mi mamá nunca me dijo nada."
+    ],
+    [
+     "Mauricio",
+     "¡Esto es un fraude! ¡Mi padre estaba enfermo, no sabía lo que firmaba! Voy a impugnar ese testamento."
+    ]
+   ]
+  },
+  {
+   "img": "Mauricio on the phone in a luxury car at night, scheming expression, city lights",
+   "lineas": [
+    [
+     "Mauricio",
+     "Sí, los compradores siguen interesados. Denme una semana. Esa muchachita va a firmar la venta… por las buenas o por las malas."
+    ]
+   ]
+  },
+  {
+   "img": "Morning, a modern black SUV arrives at the hacienda, Andrés stepping out in a white linen shirt, looking at the coffee fields with admiration",
+   "lineas": [
+    [
+     "Narrador",
+     "Al día siguiente llegó a la hacienda un visitante inesperado."
+    ],
+    [
+     "Andrés",
+     "Buenos días. Soy Andrés Rivas, de la exportadora Café del Alba. Vengo a hablar con la nueva dueña."
+    ]
+   ]
+  },
+  {
+   "img": "Lucía, still in work clothes, facing Andrés in the coffee field, both a little awkward, golden light",
+   "lineas": [
+    [
+     "Lucía",
+     "La nueva dueña soy yo… aunque todavía no me lo creo. Y no vendo la hacienda, si a eso viene."
+    ],
+    [
+     "Andrés",
+     "No vengo a comprarla. Vengo a comprar su café. Es el mejor que he probado en diez años."
+    ]
+   ]
+  },
+  {
+   "img": "Lucía and Andrés sitting at a rustic wooden table tasting coffee cups, laughing together, steam rising",
+   "lineas": [
+    [
+     "Narrador",
+     "Durante días, Andrés le enseñó a Lucía lo que valía su café en el mundo. Y ella le enseñó a él lo que valía la tierra."
+    ],
+    [
+     "Andrés",
+     "Usted no necesita vender nada, Lucía. Necesita que el mundo conozca este café con su nombre."
+    ]
+   ]
+  },
+  {
+   "img": "Night, Mauricio secretly meeting Andrés by a dark road, handing him a folder, tense",
+   "lineas": [
+    [
+     "Narrador",
+     "Pero esa misma noche…"
+    ],
+    [
+     "Mauricio",
+     "Buen trabajo, Rivas. Que se enamore, que confíe en usted… y que firme este poder. La multinacional le paga el triple."
+    ],
+    [
+     "Andrés",
+     "Ese no era el trato, Mauricio. Yo vine por el café."
+    ]
+   ]
+  },
+  {
+   "img": "Doña Carmen hiding behind a tree in the dark, overhearing, shocked expression",
+   "lineas": [
+    [
+     "Narrador",
+     "Lo que ninguno de los dos sabía es que alguien los estaba escuchando."
+    ]
+   ]
+  },
+  {
+   "img": "Doña Carmen telling Lucía the news in the kitchen at dawn, Lucía devastated, coffee pot on the stove",
+   "lineas": [
+    [
+     "Doña Carmen",
+     "Mija, ese muchacho está con Mauricio. Los vi anoche. Le dieron unos papeles para que usted firme."
+    ],
+    [
+     "Lucía",
+     "No puede ser… yo le creí. Le creí todo."
+    ]
+   ]
+  },
+  {
+   "img": "Andrés arriving at the hacienda with a folder, Lucía waiting on the stairs with crossed arms, cold expression, dramatic overcast sky",
+   "lineas": [
+    [
+     "Lucía",
+     "¿Me trae el poder para que lo firme, Andrés? ¿Cuánto le pagaron por enamorarme?"
+    ],
+    [
+     "Andrés",
+     "Lucía, escúcheme. Mauricio me buscó hace un mes, sí. Pero no voy a hacerle daño."
+    ]
+   ]
+  },
+  {
+   "img": "Andrés tearing the documents in half in front of Lucía, papers flying in the wind",
+   "lineas": [
+    [
+     "Andrés",
+     "Este es el poder que él quería que usted firmara. Y esto es lo que pienso de él."
+    ],
+    [
+     "Andrés",
+     "Y le traigo otra cosa: la grabación de Mauricio confesando que falsificó una deuda de su padre para quitarle la hacienda."
+    ]
+   ]
+  },
+  {
+   "img": "Courtroom in a small town, judge, Mauricio pale and sweating, police officers approaching him",
+   "lineas": [
+    [
+     "Narrador",
+     "Una semana después, ante el juez, la verdad salió a la luz."
+    ],
+    [
+     "Notario",
+     "El testamento es válido. Y la deuda que presentó el señor Mauricio Valderrama… es falsa."
+    ],
+    [
+     "Mauricio",
+     "¡Esto no se queda así! ¡Esa hacienda es mía!"
+    ]
+   ]
+  },
+  {
+   "img": "Lucía walking out of the courthouse in an elegant simple white dress, head high, sunlight, townspeople applauding",
+   "lineas": [
+    [
+     "Narrador",
+     "Lucía salió del juzgado siendo, por fin y para siempre, la dueña de La Esperanza."
+    ]
+   ]
+  },
+  {
+   "img": "Lucía at Don Ernesto's grave on a green hill above the coffee fields, placing yellow flowers, peaceful",
+   "lineas": [
+    [
+     "Lucía",
+     "Abuelo… no alcancé a decírselo en vida. Gracias por devolverme mi nombre. Le voy a cuidar la tierra, se lo prometo."
+    ]
+   ]
+  },
+  {
+   "img": "Andrés approaching Lucía on the hill at sunset, holding a small coffee bag with a hand-drawn label reading nothing, hopeful expression",
+   "lineas": [
+    [
+     "Andrés",
+     "Mire. La primera bolsa del café de su hacienda… con su nombre. Ya tenemos pedidos de tres países."
+    ],
+    [
+     "Lucía",
+     "¿Y usted, Andrés? ¿Se va a ir ahora que todo terminó?"
+    ],
+    [
+     "Andrés",
+     "Solo si usted me lo pide. Porque yo vine por el café… pero me quedé por usted."
+    ]
+   ]
+  },
+  {
+   "img": "Romantic sunset kiss between Lucía and Andrés among coffee plants, golden light, mist in the valley",
+   "lineas": [
+    [
+     "Narrador",
+     "Y en lo alto de la montaña, donde la niebla besa los cafetales, la hacienda La Esperanza volvió a hacer honor a su nombre."
+    ]
+   ]
+  },
+  {
+   "img": "Epilogue: the hacienda full of happy workers, new sign-free coffee packages stacked, Lucía as the owner smiling with Doña Carmen and Andrés",
+   "lineas": [
+    [
+     "Narrador",
+     "Fin. Gracias por ver esta historia original de SkyNet Play."
+    ]
+   ]
+  }
+ ]
+}
