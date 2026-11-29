@@ -329,7 +329,7 @@ body.tv .tarjeta:focus,body.tv .cat:focus,body.tv .t10:focus{outline:none;transf
 body.tv .tarjeta:focus .img,body.tv .t10:focus .img,body.tv .cat:focus{box-shadow:0 0 0 4px #fff,0 14px 30px rgba(0,0,0,.7)}
 body.tv button:focus,body.tv input:focus{outline:3px solid #fff;outline-offset:2px}
 body.tv .flecha{display:none}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 4vw 18px}.chips button{background:#1b1e26;border:1px solid #2a2d36;color:#fff;border-radius:999px;padding:8px 14px;font-size:14px}.chips button:hover,.chips button:focus{border-color:var(--rojo2);background:#2a0d13;outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 4vw 18px}.chips.gpeli button,.chips.gser button{font-weight:700}.chips button{background:#1b1e26;border:1px solid #2a2d36;color:#fff;border-radius:999px;padding:8px 14px;font-size:14px}.chips button:hover,.chips button:focus{border-color:var(--rojo2);background:#2a0d13;outline:none}
 
 /* ---------- CUENTAS ---------- */
 #acceso{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;overflow:auto;padding:24px 14px;background:linear-gradient(180deg,rgba(0,0,0,.72),rgba(7,8,11,.92)),url('img/promo-bg.jpg') center/cover,#07080B}
@@ -425,7 +425,7 @@ body:has(#visor.abierto:not(.mini)) #plusBanda{display:none}
  Un servicio de <b>SkyNet Genesis</b> · <a href="mailto:contacto@skynetgenesis.com">contacto@skynetgenesis.com</a> · WhatsApp <a href="https://wa.me/573044375758">304 437 5758</a>
 </footer>
 
-<div id="tabbar"><button data-s="Inicio"><b>⌂</b>Inicio</button><button data-s="Series y novelas"><b>▶</b>Series</button><button data-s="Microdramas"><b>🎬</b>Dramas</button><button data-s="Juegos"><b>🎮</b>Juegos</button><button data-s="Radio"><b>♪</b>Radio</button><button data-s="Cine clásico"><b>▣</b>Cine</button></div>
+<div id="tabbar"><button data-s="Inicio"><b>⌂</b>Inicio</button><button data-s="Series y novelas"><b>▶</b>Series</button><button data-s="Microdramas"><b>🎬</b>Dramas</button><button data-s="Juegos"><b>🎮</b>Juegos</button><button data-s="Radio"><b>♪</b>Radio</button><button data-s="Cine clásico"><b>🍿</b>Películas</button></div>
 <div id="ficha"><div class="caja"><div class="ban" id="fban"><button class="x" id="fx" aria-label="Cerrar">✕</button><div class="info"><h2 id="ftit"></h2><div class="meta" id="fmeta"></div><button class="btn play" id="fver">▶&nbsp; Ver</button></div></div><div class="cuerpo"><div class="temps" id="ftemps"></div><div class="caps" id="fcaps"></div></div></div></div>
 
 <div id="visor" role="dialog" aria-modal="true">
@@ -463,7 +463,7 @@ const CAIDOS={get(){try{return JSON.parse(localStorage.getItem('sp_caidos2')||'{
  const el=$('#intro');if(visto){el.remove();return;}setTimeout(()=>{el.classList.add('fuera');setTimeout(()=>el.remove(),700);},2700);})();
 addEventListener('scroll',()=>$('#cab').classList.toggle('solido',scrollY>40));
 
-const ETQ={'Series':'Canales de series','Películas':'Canales de cine','Cine clásico':'Cine','Series y novelas':'Series y novelas','Radio':'Radio por países'};const et=s=>ETQ[s]||s;const PRINC=['Inicio','Podcasts','Juegos','Microdramas','Audiolibros','Series y novelas','Países','Películas','Radio','Cine clásico','Dominio público','Mi lista'];
+const ETQ={'Series':'Canales de series','Películas':'Canales de cine','Cine clásico':'Películas','Series y novelas':'Series y novelas','Radio':'Radio por países'};const et=s=>ETQ[s]||s;const PRINC=['Inicio','Series y novelas','Cine clásico','Microdramas','Podcasts','Juegos','Audiolibros','Países','Películas','Radio','Dominio público','Mi lista'];
 function menu(){const vis=SECCIONES.filter(s=>s!=='Mi lista'||LS.get('sp_fav').length||LS.get('sp_dfav').length||LS.get('sp_ofav').length);let pr=vis.filter(s=>PRINC.includes(s));const N=$('#menu');N.innerHTML=pr.map(s=>`<button>${et(s)}</button>`).join('');while(pr.length>2&&N.scrollWidth>N.clientWidth+1){pr.pop();N.innerHTML=pr.map(s=>`<button>${et(s)}</button>`).join('');}
  $('#menu').innerHTML=pr.map(s=>`<button class="${s===seccion?'activo':''}" data-s="${s}">${et(s)}</button>`).join('');
  const otras=vis.filter(s=>!pr.includes(s));$('#masl').innerHTML=otras.map(s=>`<button data-s="${s}">${et(s)}</button>`).join('');$('#masb').classList.toggle('activo',otras.includes(seccion));$('#masb').textContent=(otras.includes(seccion)?et(seccion):'Más')+' ▾';
@@ -516,7 +516,7 @@ function pintar(){
   html+=rejilla('Emisoras de radio',RADIOS.map((r,i)=>f(r.n)?tarjetaRadio(r,i):'').filter(Boolean));
   html+=rejilla('Cine clásico',PELIS.map((p,i)=>f(p.t)?tarjetaPeli(p,i):'').filter(Boolean),'pelis');
  } else if(seccion==='Inicio'){
-  html+=`<div class="accesos">${[['Juegos','🎮'],['Microdramas','🎬'],['Audiolibros','🎧'],['Podcasts','🎙️'],['Series y novelas','📺'],['Países','🌎'],['Radio','📻'],['Cine clásico','🎞️']].map(([s,e])=>`<button data-acc="${s}"><b>${e}</b>${s==='Series y novelas'?'Series':s==='Cine clásico'?'Cine':s}</button>`).join('')}</div>`;
+  html+=`<div class="accesos">${[['Series y novelas','📺'],['Cine clásico','🍿'],['Microdramas','🎬'],['Juegos','🎮'],['Audiolibros','🎧'],['Podcasts','🎙️'],['Países','🌎'],['Radio','📻']].map(([s,e])=>`<button data-acc="${s}"><b>${e}</b>${s==='Series y novelas'?'Series':s==='Cine clásico'?'Películas':s}</button>`).join('')}</div>`;
   html+=fila('Seguir viendo',[...(window.spDramasSeguir?spDramasSeguir():[]),...seguirSeries(),...seguirPelis(),...deNombres(LS.get('sp_hist')).filter(i=>CANALES[i].g!=='_drama').map(i=>tarjetaCanal(CANALES[i],i))]);
   html+=fila('Mi lista',[...(window.spOriginalesFav?spOriginalesFav():[]),...(window.spDramasFav?spDramasFav():[]),...deNombres(LS.get('sp_fav')).map(i=>tarjetaCanal(CANALES[i],i))]);
   html+=fila('Top 10 en SkyNet Play hoy',deNombres(TOP10).map((i,k)=>`<div class="t10" data-tipo="tv" data-i="${i}"><span class="num">${k+1}</span><div class="img tarjeta-img${esFoto(CANALES[i])?' foto':' gen'}" style="background-image:url('${esc(esFoto(CANALES[i])?CANALES[i].l:fondoCanal(CANALES[i]))}')">${esFoto(CANALES[i])?'':genCanal(CANALES[i])}</div></div>`),'','top10');
@@ -535,14 +535,17 @@ function pintar(){
   for(const p of paises) html+=filaPais(p);
  } else if(seccion==='Países'){const gs=porCont(paises);html+=gs.map(([c,e,l])=>`<div class="chips"><b class="contc">${e} ${c}</b>${l.map(p=>`<button data-salta="p-${slugP(p)}">${(BANDERA[p]||'🌎')+' '+esc(p)}</button>`).join('')}</div>`).join('');for(const [c,e,l] of gs){html+=`<h2 class="contT">${e} ${c}</h2>`;for(const p of l) html+=filaPais(p);}}
  else if(seccion==='Conciertos'){html+=rejilla('Conciertos completos',seriesDe('Conciertos'));html+=rejilla('Música en vivo 24 horas',canalesDe('Música'));}
- else if(seccion==='Series y novelas'){const gs=['🆕 Recién agregadas',...SGEN.filter(g=>g!=='Conciertos'),'Conciertos'];const sl=g=>'sg-'+slugP(g);html+=`<div class="chips">${gs.map(g=>`<button data-salta="${sl(g)}">${esc(g)}</button>`).join('')}</div>`;html+=fila('🎬 Microdramas',window.spDramasTarjetas?spDramasTarjetas(30):[],`${(window.DRAMAS||[]).length} novelas cortas completas · <button class="dver" data-dcat="">Ver todas por categoría ›</button>`);html+=fila(`<span id="${sl(gs[0])}"></span>${gs[0]}`,SERIES.map((s,i)=>s.nuevo?tarjetaSerie(s,i):'').filter(Boolean));for(const g of gs.slice(1)) html+=fila(`<span id="${sl(g)}"></span>${esc(g)}`,seriesDe(g));}
+ else if(seccion==='Series y novelas'){const gs=['🆕 Recién agregadas',...SGEN.filter(g=>g!=='Conciertos'),'Conciertos'];const sl=g=>'sg-'+slugP(g);html+=`<h2 class="contT" style="margin:8px 4vw 10px">📺 Series por categoría</h2><div class="chips gser">${gs.map(g=>`<button data-salta="${sl(g)}">${esc(g)}</button>`).join('')}</div>`;html+=fila('🎬 Microdramas',window.spDramasTarjetas?spDramasTarjetas(30):[],`${(window.DRAMAS||[]).length} novelas cortas completas · <button class="dver" data-dcat="">Ver todas por categoría ›</button>`);html+=fila(`<span id="${sl(gs[0])}"></span>${gs[0]}`,SERIES.map((s,i)=>s.nuevo?tarjetaSerie(s,i):'').filter(Boolean));for(const g of gs.slice(1)) html+=fila(`<span id="${sl(g)}"></span>${esc(g)}`,seriesDe(g));}
  else if(seccion==='Podcasts'){html+=window.spPodcasts?spPodcasts():'';}
  else if(seccion==='Audiolibros'){html+=window.spAudiolibros?spAudiolibros():'';}
  else if(seccion==='Juegos'){html+=window.spJuegos?spJuegos():'';}
  else if(seccion==='Microdramas'){html+=window.spDramas?spDramas():'';}
  else if(seccion==='Fe'){html+=window.spBibliaFila?spBibliaFila():'';html+=rejilla(seccion,canalesDe(seccion));}
   else if(seccion==='Radio'){const PN=PNR;const PORD=Object.keys(PN);const nomR=c=>(PN[c]||c).replace(/^\S+\s/,'');const cs=[...new Set(RADIOS.map(r=>r.c))];const gs=porCont(cs.map(nomR).sort(ordP)).map(([c,e,l])=>[c,e,l.map(n=>cs.find(k=>nomR(k)===n))]);html+=`<h2 class="contT" style="margin-top:10px">📻 Radio por países</h2>`;html+=gs.map(([c,e,l])=>`<div class="chips"><b class="contc">${e} ${c}</b>${l.map(k=>`<button data-salta="r-${k}">${PN[k]||k} <small>${RADIOS.filter(r=>r.c===k).length}</small></button>`).join('')}</div>`).join('');for(const [c,e,l] of gs){html+=`<h2 class="contT">${e} ${c}</h2>`;for(const k of l)html+=fila(`<span id="r-${k}"></span>${PN[k]||k}`,RADIOS.map((r,i)=>r.c===k?tarjetaRadio(r,i):'').filter(Boolean));}}
- else if(seccion==='Cine clásico'){html+=fila('🎬 Cine libre <small>Film&amp;Clips en Español · canal oficial</small>',seriesDe('Cine libre'));html+=PELIS.length?rejilla('Cine clásico',PELIS.map(tarjetaPeli),'pelis'):'<p class="vacio">Cargando películas…</p>';}
+ else if(seccion==='Cine clásico'){const GP=['Acción y aventura','Comedia','Drama y romance','Suspenso y crimen','Terror y fantasía','Ciencia ficción','Tango y música','Cine español y europeo','Películas en 4K'];const EM={'Acción y aventura':'💥','Comedia':'😂','Drama y romance':'❤️','Suspenso y crimen':'🕵️','Terror y fantasía':'👻','Ciencia ficción':'🚀','Tango y música':'🎶','Cine español y europeo':'🇪🇺','Películas en 4K':'✨'};const sl=g=>'pg-'+slugP(g);const gp=id=>{const g=PGEN[id]||'Drama y romance';return g==='Aventura y western'?'Acción y aventura':g;};const lib=g=>SERIES.map((x,i)=>x.g==='Cine libre'&&(x.t===g||(g==='Drama y romance'&&x.t==='Drama'))?tarjetaSerie(x,i):'').filter(Boolean);
+ html+=`<h2 class="contT" style="margin:8px 4vw 10px">🍿 Películas por género</h2><div class="chips gpeli">${GP.map(g=>`<button data-salta="${sl(g)}">${EM[g]} ${esc(g)}</button>`).join('')}</div>`;
+ for(const g of GP){const it=[...lib(g),...PELIS.map((x,i)=>gp(x.id)===g?tarjetaPeli(x,i):'').filter(Boolean)];html+=fila(`<span id="${sl(g)}"></span>${EM[g]} ${esc(g)}`,it,lib(g).length?'colecciones completas + clásicos':'clásicos');}
+ if(!PELIS.length)html+='<p class="vacio">Cargando más películas…</p>';}
  else if(seccion==='Mi lista'){const md=window.spDramasFav?spDramasFav():[];const mo=window.spOriginalesFav?spOriginalesFav():[];const ml=(mo.length?rejilla('⭐ SkyNet Originales en mi lista',mo):'')+(md.length?rejilla('🎬 Microdramas en mi lista',md):'')+(rejilla('Canales en mi lista',deNombres(LS.get('sp_fav')).map(i=>tarjetaCanal(CANALES[i],i)))||'');html+=ml||'<p class="vacio">Aún no tiene nada en su lista. Toque ♡ en un canal, un microdrama o un SkyNet Original.</p>';}
  else if(seccion==='Dominio público'){html+='<p class="aviso">🏛️ <b>Dominio público:</b> obras que ya no tienen derechos de autor y son libres para todos (Internet Archive y la NASA). Casi todas están en su idioma original, inglés.</p>';
   html+=rejilla('Ciencia y espacio (NASA)',seriesDe('Ciencia y espacio'));DOMINIO.forEach((d,gi)=>{html+=rejilla(d.g,d.items.map((x,k)=>tarjetaDP(gi,k)),'pelis');});}
@@ -738,7 +741,7 @@ async function cargarRadios(){
    pintar();return;}catch(e){}
  }
 }
-let pelisCargando=false;
+let pelisCargando=false,PGEN={};fetch('peliculas_genero.json?v=1').then(r=>r.json()).then(j=>{PGEN=j;if(seccion==='Cine clásico')pintar();}).catch(()=>{});
 async function cargarPelis(){
  if(PELIS.length||pelisCargando)return;pelisCargando=true;
  let ok=[];try{ok=await (await fetch('peliculas.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}
