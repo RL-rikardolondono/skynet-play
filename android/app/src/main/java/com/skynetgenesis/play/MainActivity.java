@@ -25,7 +25,7 @@ public class MainActivity extends Activity {
   private FrameLayout raiz;
   private View pantallaCompleta;
   private WebChromeClient.CustomViewCallback cbCompleta;
-  private static final String HOST = "play.skynetgenesis.com";
+  private static final String HOST = "skynetplaytv.com";
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -55,7 +55,7 @@ public class MainActivity extends Activity {
         Uri u = r.getUrl();
         String h = u.getHost() == null ? "" : u.getHost();
         // Todo lo de SkyNet Play y los reproductores se queda dentro de la app
-        if (h.endsWith(HOST) || !r.isForMainFrame()) return false;
+        if (h.endsWith(HOST) || h.endsWith("skynetgenesis.com") || !r.isForMainFrame()) return false;
         return true; // ningún enlace saca al usuario de la app
       }
     });

@@ -7,7 +7,7 @@
 <title>SkyNet Play · Televisión, radio y cine gratis</title>
 <meta name="description" content="SkyNet Play: canales en vivo de todo el mundo, emisoras de radio y cine clásico gratis. Un servicio de SkyNet Genesis.">
 <meta name="theme-color" content="#07080B">
-<meta property="og:title" content="SkyNet Play"><meta property="og:description" content="Televisión, radio, series y cine gratis de todo el mundo."><meta property="og:image" content="https://play.skynetgenesis.com/img/compartir.jpg"><meta property="og:url" content="https://play.skynetgenesis.com/">
+<meta property="og:title" content="SkyNet Play"><meta property="og:description" content="Televisión, radio, series y cine gratis de todo el mundo."><meta property="og:image" content="https://skynetplaytv.com/img/compartir.jpg"><meta property="og:url" content="https://skynetplaytv.com/">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <script>
@@ -751,7 +751,7 @@ async function cargarPelis(){
  pintar();setTimeout(heroArrancar,document.getElementById('intro')?2400:0);cargarRadios();cargarPelis();})();
 </script>
 <script src="podcasts.js?v=3"></script><script src="biblioteca.js?v=2"></script><script src="juegos.js?v=4"></script><script src="dramas.js?v=7"></script><script src="originales.js?v=2"></script><script src="extras.js?v=31"></script><script src="plan10.js?v=2"></script>
-<script type="module" src="cuenta.js?v=11"></script>
+<script type="module" src="cuenta.js?v=12"></script>
 <script>/* si no carga el sistema de cuentas, no dejar la pantalla en espera para siempre */setTimeout(()=>{const a=document.getElementById('acceso');if(a&&a.classList.contains('cargando')){let s=null;try{s=localStorage.getItem('sp_ses')}catch(e){}if(s==='1'){a.className='';a.innerHTML='';}else{a.className='on';a.innerHTML='<div class="acaja"><h1>Sin conexión</h1><p class="asub">No pudimos conectar con SkyNet Play. Revise su internet.</p><button class="abtn" onclick="location.reload()">Reintentar</button></div>';}}},20000);</script>
 </body>
 </html>
