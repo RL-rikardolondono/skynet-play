@@ -3,16 +3,27 @@
 let O=[];
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const plus=()=>!window.esPlus||esPlus();
-const libre=o=>o.gratis||plus();
+const comprado=o=>!!(window.spMonedas&&spMonedas().items.includes('original:'+o.id));
+const libre=o=>o.gratis||plus()||comprado(o);
+document.addEventListener('sp-monedas',()=>{try{if(typeof pintar==='function')pintar();}catch(e){}});
 fetch('originales/originales.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{O=j;window.ORIGINALES=O;try{if(typeof pintar==='function')pintar();}catch(e){}}).catch(()=>{});
 const OFAV=()=>{try{const v=JSON.parse(localStorage.getItem('sp_ofav')||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
 const corazon=(o,i,largo)=>{const si=OFAV().includes(o.id);return `<button class="${largo?'ofavL':'dcomp dfav ofav'}${si?' si':''}" data-ofav="${i}" aria-label="Mi lista" title="Mi lista">${largo?(si?'✓ En mi lista':'＋ Mi lista'):(si?'♥':'♡')}</button>`;};
-const tarjeta=(o,i)=>`<div class="tarjeta drama orig${libre(o)?'':' bloq'}" data-orig="${i}"><div class="img foto" style="background-image:url('originales/${o.id}/portada-mini.webp');position:relative"><span class="tag">⭐ SkyNet Original</span>${corazon(o,i)}${o.min?`<span class="dmin">${o.min} min</span>`:''}${libre(o)?'':'<span class="plusMini">🔒 PLUS</span>'}${o.gratis?'<span class="ogratis">GRATIS</span>':''}</div><div class="nom">${esc(o.t)}</div><div class="det">${esc(o.c)}</div></div>`;
+const tarjeta=(o,i)=>`<div class="tarjeta drama orig${libre(o)?'':' bloq'}" data-orig="${i}"><div class="img foto" style="background-image:url('originales/${o.id}/portada-mini.webp');position:relative"><span class="tag">⭐ SkyNet Original</span>${corazon(o,i)}${o.min?`<span class="dmin">${o.min} min</span>`:''}${libre(o)?'':'<span class="plusMini">🔒 30 🪙 o PLUS</span>'}${o.gratis?'<span class="ogratis">GRATIS</span>':''}</div><div class="nom">${esc(o.t)}</div><div class="det">${esc(o.c)}</div></div>`;
 window.spOriginalesFav=()=>O.length?OFAV().map(id=>O.findIndex(x=>x.id===id)).filter(i=>i>=0).map(i=>tarjeta(O[i],i)):[];
 window.spOriginalesFila=()=>{if(!O.length)return '';return `<section class="fila"><h2>⭐ SkyNet Originales <small>historias propias, solo aquí</small></h2><div class="carril"><button class="flecha izq" aria-label="Anterior">‹</button><div class="pista">${O.map(tarjeta).join('')}</div><button class="flecha der" aria-label="Siguiente">›</button></div></section>`;};
 // ---- reproductor ----
 let o=null,au=null,raf=0,escAct=-1,capa=0;
-function abrir(i){o=O[i];if(!o)return;if(!libre(o)){window.spRequierePlus&&spRequierePlus('Los SkyNet Originales');return;}
+function desbloquear(x,i){let d=document.getElementById('odesb');if(!d){d=document.createElement('div');d.id='odesb';document.body.appendChild(d);}
+ const m=window.spMonedas?spMonedas():{saldo:0},alc=m.saldo>=30;
+ d.innerHTML=`<div class="odcaja"><button class="pmx" aria-label="Cerrar">✕</button><div class="odimg" style="background-image:url('originales/${x.id}/portada-mini.webp')"></div><h2>${esc(x.t)}</h2><p>Desbloquéelo para siempre con <b>30 monedas</b>.<br>Su saldo: <b>🪙 ${m.saldo}</b></p>
+ <button class="abtn odsi">${alc?'Desbloquear con 30 🪙':'Comprar monedas'}</button><button class="abtn sec odplus">O vea todos con Plus ⭐</button></div>`;
+ d.classList.add('on');const c=()=>d.classList.remove('on');d.querySelector('.pmx').onclick=c;d.onclick=e=>{if(e.target===d)c();};
+ d.querySelector('.odplus').onclick=()=>{c();window.spVerPlus&&spVerPlus('Los SkyNet Originales');};
+ d.querySelector('.odsi').onclick=async e=>{if(!alc){c();window.spVerMonedas&&spVerMonedas('«'+x.t+'» cuesta 30 monedas.');return;}
+  const b=e.target;b.disabled=true;b.textContent='Desbloqueando…';const r=window.spGastarMonedas?await spGastarMonedas('original:'+x.id):{ok:false};
+  if(r&&r.ok){c();window.toast&&toast('⭐ ¡Desbloqueado! Ya es suyo.');abrir(i);}else{b.disabled=false;b.textContent='Desbloquear con 30 🪙';window.toast&&toast(r&&r.error==='saldo'?'No le alcanzan las monedas.':'No se pudo desbloquear. Intente de nuevo.');}};}
+function abrir(i){o=O[i];if(!o)return;if(!libre(o)){desbloquear(o,i);return;}
  cerrar(true);const d=document.createElement('div');d.id='orig';d.innerHTML=`<div class="oimg a"></div><div class="oimg b"></div><div class="osomb"></div>
  <div class="otop"><button class="ox" aria-label="Cerrar">✕</button><b>${esc(o.t)}</b><span>⭐ SkyNet Original</span><button class="ocomp" aria-label="Compartir">↗</button></div>
  <div class="osub"><i></i><p></p></div>
@@ -79,5 +90,9 @@ const st=document.createElement('style');st.textContent=`
 #orig .oplay{background:#e50914;color:#fff;border:0;border-radius:8px;padding:14px 30px;font:800 20px 'Barlow Condensed';letter-spacing:1px;cursor:pointer}
 .ogratis{position:absolute;left:8px;top:34px;background:#14A38B;color:#fff;font:700 10px 'Public Sans';padding:2px 6px;border-radius:4px}
 .tarjeta.orig .tag{background:#b8860b!important}
-body.conorig{overflow:hidden}`;document.head.appendChild(st);
+body.conorig{overflow:hidden}
+#odesb{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:16px}#odesb.on{display:flex}
+#odesb .odcaja{position:relative;background:#141414;color:#fff;border-radius:14px;max-width:380px;width:100%;padding:0 0 18px;overflow:hidden;text-align:center;font-family:'Public Sans',sans-serif}
+#odesb .odimg{height:170px;background-size:cover;background-position:center}#odesb h2{font:800 26px 'Barlow Condensed';margin:14px 16px 6px}#odesb p{color:#ccc;margin:0 16px 14px;line-height:1.5}
+#odesb .abtn{display:block;width:calc(100% - 32px);margin:8px 16px 0}#odesb .pmx{position:absolute;right:10px;top:10px;z-index:2}`;document.head.appendChild(st);
 })();

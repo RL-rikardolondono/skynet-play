@@ -20,6 +20,18 @@ const LSraw = { get(k) { try { return Storage.prototype.getItem.call(localStorag
 let CU = null, UID = null, PERFILES = [];
 window.spCuenta = () => CU;
 window.esPlus = () => !CU || ['plus', 'prueba', 'interna'].includes(CU.estado);
+let MON = { saldo: 0, items: [] };
+window.spMonedas = () => MON;
+async function cargarMonedas() {
+  try { const r = await N.rpc('mis_monedas'); if (!r.error && r.data) { MON = { saldo: +r.data.saldo || 0, items: r.data.items || [] }; document.dispatchEvent(new Event('sp-monedas')); } } catch (e) {}
+  return MON;
+}
+window.spCargarMonedas = cargarMonedas;
+window.spGastarMonedas = async item => {
+  const r = await N.rpc('gastar_monedas', { p_item: item });
+  if (r.error) return { ok: false, error: trad(r.error) };
+  await cargarMonedas(); return r.data || { ok: false };
+};
 
 function trad(e) {
   const m = String((e && (e.message || e.code)) || e || '');
@@ -217,6 +229,7 @@ async function entrar(nombre, terminos) {
   A().className = ''; A().innerHTML = '';
   document.body.classList.toggle('es-plus', window.esPlus());
   pintarEstado();
+  cargarMonedas();
   try { window.menu && menu(); window.pintar && pintar(); } catch (e) {}
   revisarRegresoBold();
   // elegir perfil como en Netflix (si hay varios)
@@ -324,6 +337,21 @@ function verPlus(funcion) {
 }
 window.spVerPlus = verPlus;
 
+/* ================= MONEDAS (solo productos propios: SkyNet Originales) ================= */
+function verMonedas(motivo) {
+  let o = $('#plusModal'); if (!o) { o = document.createElement('div'); o.id = 'plusModal'; document.body.appendChild(o); }
+  const pago = APP_TIENDA ? `<p class="pmnota">Para comprar monedas, entre desde el navegador a <b>skynetplaytv.com</b> con esta misma cuenta.</p>`
+    : `<div class="pmplanes"><button class="pmplan" data-mon="50"><b>50 monedas</b><span>$4.900</span><small>1 Original</small></button><button class="pmplan dest" data-mon="120"><em>Más elegido</em><b>120 monedas</b><span>$9.900</span><small>4 Originales</small></button><button class="pmplan" data-mon="300"><b>300 monedas</b><span>$19.900</span><small>10 Originales</small></button></div><p class="pmnota">Pago seguro con Bold (PSE, tarjetas, Nequi). Las monedas no vencen.</p>`;
+  o.innerHTML = `<div class="pmcaja"><button class="pmx" aria-label="Cerrar">✕</button><div class="pmtop"><small>SKYNET PLAY</small><h2>Monedas 🪙</h2>${motivo ? `<p class="pmfun">${esc(motivo)}</p>` : ''}</div>
+   <p class="pmok">Su saldo: <b>${MON.saldo} monedas</b></p>
+   <ul class="pmlista"><li>⭐ Cada <b>SkyNet Original</b> se desbloquea para siempre con <b>30 monedas</b></li><li>📺 Con Plus ve todos los Originales sin gastar monedas</li></ul>${pago}</div>`;
+  o.classList.add('on');
+  o.querySelector('.pmx').onclick = () => o.classList.remove('on');
+  o.onclick = e => { if (e.target === o) o.classList.remove('on'); };
+  o.querySelectorAll('[data-mon]').forEach(b => b.onclick = () => pagar('skynet-play:monedas' + b.dataset.mon, b));
+}
+window.spVerMonedas = verMonedas;
+
 async function cargarBold() {
   if (window.BoldCheckout) return;
   await new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'https://checkout.bold.co/library/boldPaymentButton.js'; s.onload = ok; s.onerror = mal; document.head.appendChild(s); });
@@ -349,15 +377,16 @@ async function revisarRegresoBold() {
   try { orden = orden || localStorage.getItem('sp_bold_orden'); } catch (e) {}
   if (!orden) return;
   if (u.searchParams.has('bold-order-id')) history.replaceState(null, '', location.pathname);
-  const antes = CU && CU.pagado_hasta;
+  const antes = CU && CU.pagado_hasta; const saldoAntes = (await cargarMonedas()).saldo;
   aviso('Confirmando su pago…');
   try { await fetch('https://skynetgenesis.com/bold-verificar.php?ref=' + encodeURIComponent(orden) + '&app=skynet-play'); } catch (e) {}
   for (let i = 0; i < 24; i++) {
     await dormir(i < 6 ? 5000 : 15000);
+    try { const m = await cargarMonedas(); if (m.saldo > saldoAntes) { localStorage.removeItem('sp_bold_orden'); aviso('¡Pago recibido! Ahora tiene ' + m.saldo + ' monedas 🪙'); return; } } catch (e) {}
     try { const c = await miCuenta(); if (c.pagado_hasta !== antes) { CU = Object.assign(c, { uid: UID }); localStorage.removeItem('sp_bold_orden'); document.body.classList.add('es-plus'); pintarEstado(); aviso('¡Pago recibido! SkyNet Play Plus está activo hasta el ' + fecha(CU.pagado_hasta)); return; } } catch (e) {}
   }
   try { localStorage.removeItem('sp_bold_orden'); } catch (e) {}
-  aviso('Su pago está en revisión. Si en unos minutos no ve Plus activo, escríbanos por WhatsApp.');
+  aviso('Su pago está en revisión. Si en unos minutos no lo ve aplicado, escríbanos por WhatsApp.');
 }
 
 /* ================= MI CUENTA ================= */
@@ -365,13 +394,14 @@ function verCuenta() {
   let o = $('#miCuenta'); if (!o) { o = document.createElement('div'); o.id = 'miCuenta'; document.body.appendChild(o); }
   const est = { plus: '⭐ Plus activo', prueba: '⭐ Plus gratis (prueba)', interna: '⭐ Plus (cuenta interna)', gratis: 'Plan gratis' }[CU.estado] || CU.estado;
   o.innerHTML = `<div class="mccaja"><button class="pmx" aria-label="Cerrar">✕</button><h2>Mi cuenta</h2>
-   <dl><dt>Nombre</dt><dd>${esc(CU.nombre || '—')}</dd><dt>Correo</dt><dd>${esc(CU.correo || '—')}</dd><dt>Plan</dt><dd>${est}${CU.estado === 'plus' ? ` · hasta el ${fecha(CU.pagado_hasta)}` : CU.estado === 'prueba' ? ` · hasta el ${fecha(CU.prueba_hasta)}` : ''}</dd></dl>
-   <div class="mcbots"><button class="abtn" id="mcPlus">${CU.estado === 'plus' ? 'Renovar Plus' : 'Ver Plus'}</button>${CU.super ? '<button class="abtn sec" id="mcPanel">Panel del superadministrador</button>' : ''}<button class="abtn sec" id="mcClave">Cambiar contraseña</button><button class="abtn sec" id="mcSalir">Cerrar sesión</button></div>
+   <dl><dt>Nombre</dt><dd>${esc(CU.nombre || '—')}</dd><dt>Correo</dt><dd>${esc(CU.correo || '—')}</dd><dt>Plan</dt><dd>${est}${CU.estado === 'plus' ? ` · hasta el ${fecha(CU.pagado_hasta)}` : CU.estado === 'prueba' ? ` · hasta el ${fecha(CU.prueba_hasta)}` : ''}</dd><dt>Monedas</dt><dd>🪙 ${MON.saldo}</dd></dl>
+   <div class="mcbots"><button class="abtn" id="mcPlus">${CU.estado === 'plus' ? 'Renovar Plus' : 'Ver Plus'}</button><button class="abtn sec" id="mcMon">🪙 Comprar monedas</button>${CU.super ? '<button class="abtn sec" id="mcPanel">Panel del superadministrador</button>' : ''}<button class="abtn sec" id="mcClave">Cambiar contraseña</button><button class="abtn sec" id="mcSalir">Cerrar sesión</button></div>
    <p class="mcleg"><a href="#" data-doc="terminos">Términos</a> · <a href="#" data-doc="privacidad">Privacidad y datos</a> · Para borrar su cuenta y sus datos escriba a contacto@skynetgenesis.com</p></div>`;
   o.classList.add('on');
   o.querySelector('.pmx').onclick = () => o.classList.remove('on');
   o.querySelectorAll('[data-doc]').forEach(a => a.onclick = e => { e.preventDefault(); verDoc(a.dataset.doc); });
   $('#mcPlus').onclick = () => { o.classList.remove('on'); verPlus(); };
+  $('#mcMon').onclick = () => { o.classList.remove('on'); verMonedas(); };
   $('#mcSalir').onclick = salir;
   $('#mcClave').onclick = () => cambiarClave(o);
   const p = $('#mcPanel'); if (p) p.onclick = () => { o.classList.remove('on'); panel(); };
