@@ -517,7 +517,7 @@ function pintar(){
   html+=fila('Seguir viendo',[...(window.spDramasSeguir?spDramasSeguir():[]),...seguirSeries(),...seguirPelis(),...deNombres(LS.get('sp_hist')).filter(i=>CANALES[i].g!=='_drama').map(i=>tarjetaCanal(CANALES[i],i))]);
   html+=fila('Mi lista',deNombres(LS.get('sp_fav')).map(i=>tarjetaCanal(CANALES[i],i)));
   html+=fila('Top 10 en SkyNet Play hoy',deNombres(TOP10).map((i,k)=>`<div class="t10" data-tipo="tv" data-i="${i}"><span class="num">${k+1}</span><div class="img tarjeta-img${esFoto(CANALES[i])?' foto':' gen'}" style="background-image:url('${esc(esFoto(CANALES[i])?CANALES[i].l:fondoCanal(CANALES[i]))}')">${esFoto(CANALES[i])?'':genCanal(CANALES[i])}</div></div>`),'','top10');
-  html+=fila('🎮 Juegos',window.spJuegosTarjetas?spJuegosTarjetas():[],'Toque uno para jugar');html+=fila('🎬 Microdramas',window.spDramasTarjetas?spDramasTarjetas(30):[],`${(window.DRAMAS||[]).length} novelas cortas completas · <button class="dver" data-dcat="">Ver todas por categoría ›</button>`);
+  html+=window.spOriginalesFila?spOriginalesFila():'';html+=fila('🎮 Juegos',window.spJuegosTarjetas?spJuegosTarjetas():[],'Toque uno para jugar');html+=fila('🎬 Microdramas',window.spDramasTarjetas?spDramasTarjetas(30):[],`${(window.DRAMAS||[]).length} novelas cortas completas · <button class="dver" data-dcat="">Ver todas por categoría ›</button>`);
   html+=fila('Explorar por categoría',CATS.map(([n,e,a,b])=>`<div class="cat" data-ir="${n}" style="background:${CATIMG[n]?`linear-gradient(180deg,rgba(0,0,0,.05) 30%,${a}ee),url('img/cat-${CATIMG[n]}.jpg') center/cover,`:''}linear-gradient(135deg,${a},${b})"><span class="em">${e}</span>${n}<small>${n==='Radio'?RADIOS.length+' emisoras':n==='Cine clásico'?'Películas 1915-1960':n==='Conciertos'?SERIES.filter(s=>s.g==='Conciertos').length+' colecciones':n==='Dominio público'?'Clásicos y NASA':CANALES.filter(c=>c.g===n).length+' canales'}</small></div>`));
   html+=fila('Novelas colombianas completas',seriesDe('Novelas colombianas'));
   html+=fila('Para los niños',seriesDe('Infantiles'));
@@ -750,7 +750,7 @@ async function cargarPelis(){
  try{SERIES=await (await fetch('series.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}
  pintar();setTimeout(heroArrancar,document.getElementById('intro')?2400:0);cargarRadios();cargarPelis();})();
 </script>
-<script src="podcasts.js?v=3"></script><script src="biblioteca.js?v=2"></script><script src="juegos.js?v=4"></script><script src="dramas.js?v=5"></script><script src="extras.js?v=31"></script><script src="plan10.js?v=2"></script>
+<script src="podcasts.js?v=3"></script><script src="biblioteca.js?v=2"></script><script src="juegos.js?v=4"></script><script src="dramas.js?v=6"></script><script src="originales.js?v=1"></script><script src="extras.js?v=31"></script><script src="plan10.js?v=2"></script>
 <script type="module" src="cuenta.js?v=11"></script>
 <script>/* si no carga el sistema de cuentas, no dejar la pantalla en espera para siempre */setTimeout(()=>{const a=document.getElementById('acceso');if(a&&a.classList.contains('cargando')){let s=null;try{s=localStorage.getItem('sp_ses')}catch(e){}if(s==='1'){a.className='';a.innerHTML='';}else{a.className='on';a.innerHTML='<div class="acaja"><h1>Sin conexión</h1><p class="asub">No pudimos conectar con SkyNet Play. Revise su internet.</p><button class="abtn" onclick="location.reload()">Reintentar</button></div>';}}},20000);</script>
 </body>
