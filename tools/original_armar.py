@@ -51,6 +51,64 @@ def partir(x, n, min_sil=0.75):
     piezas.append(recortar(x[ini:voz_fin]))
     return piezas
 
+def partir_texto(x, textos):
+    """Parte usando los silencios Y la longitud de cada frase (programación dinámica)."""
+    n = len(textos)
+    if n == 1: return [recortar(x)]
+    win = int(0.02 * RATE)
+    e = np.sqrt(np.convolve(x ** 2, np.ones(win) / win, 'same'))
+    calla = e < 0.01
+    tramos, i = [], 0
+    while i < len(calla):
+        if calla[i]:
+            j = i
+            while j < len(calla) and calla[j]: j += 1
+            tramos.append((i, j)); i = j
+        else: i += 1
+    voz_ini = next((k for k in range(len(calla)) if not calla[k]), 0)
+    voz_fin = len(calla) - next((k for k in range(len(calla)) if not calla[::-1][k]), 0)
+    cand = [(a, b) for a, b in tramos if a > voz_ini and b < voz_fin and (b - a) > 0.3 * RATE]
+    import re
+    from scipy.signal import find_peaks
+    chars = [max(2, len(re.findall(r'[aeiouáéíóúü]+', t.lower()))) for t in textos]  # sílabas
+    hop = int(0.01 * RATE)
+    e2 = np.sqrt(np.convolve(x ** 2, np.ones(int(.03 * RATE)) / int(.03 * RATE), 'same'))[::hop]
+    pk, _ = find_peaks(e2, height=0.02, distance=8, prominence=0.01)
+    acum = np.concatenate([[0], np.cumsum(np.bincount(pk, minlength=len(e2)))])
+    def picos(a, b): return acum[min(len(acum) - 1, b // hop)] - acum[min(len(acum) - 1, a // hop)]
+    ritmo = max(1, picos(voz_ini, voz_fin)) / sum(chars)
+    m = len(cand)
+    INF = float('inf')
+    def costo_seg(ini, fin, c):
+        esp = c * ritmo
+        return ((picos(ini, fin) - esp) / (esp + 2)) ** 2 * 4
+    dp = [[INF] * m for _ in range(n - 1)]
+    pr = [[-1] * m for _ in range(n - 1)]
+    for j, (a, b) in enumerate(cand):
+        dp[0][j] = costo_seg(voz_ini, a, chars[0]) - 0.8 * (b - a) / RATE
+    for k in range(1, n - 1):
+        for j, (a, b) in enumerate(cand):
+            bono = - 0.8 * (b - a) / RATE
+            for i2 in range(j):
+                if dp[k - 1][i2] == INF: continue
+                c = dp[k - 1][i2] + costo_seg(cand[i2][1], a, chars[k]) + bono
+                if c < dp[k][j]: dp[k][j] = c; pr[k][j] = i2
+    mejor, jb = INF, -1
+    for j, (a, b) in enumerate(cand):
+        if dp[n - 2][j] == INF: continue
+        c = dp[n - 2][j] + costo_seg(b, voz_fin, chars[n - 1])
+        if c < mejor: mejor, jb = c, j
+    if jb < 0: raise SystemExit('No se pudo partir')
+    cortes = []
+    k, j = n - 2, jb
+    while k >= 0: cortes.append(cand[j]); j = pr[k][j]; k -= 1
+    cortes.reverse()
+    piezas, ini = [], voz_ini
+    for a, b in cortes:
+        piezas.append(recortar(x[ini:a + int(.1 * RATE)])); ini = b - int(.05 * RATE)
+    piezas.append(recortar(x[ini:voz_fin]))
+    return piezas
+
 def musica(seg, tono=0):
     """Fondo suave y original: acordes lentos con filtro, sin derechos de terceros."""
     t = np.arange(int(seg * RATE)) / RATE
@@ -77,15 +135,15 @@ def main():
     orden = {}
     for si, s in enumerate(g['escenas']):
         for li, (p, _) in enumerate(s['lineas']):
-            orden.setdefault(V[p], []).append((si, li))
+            orden.setdefault(V[p], []).append((si, li, _))
     clips = {}
     for voz, lst in orden.items():
         f = os.path.join(carpeta, f'{voz}.wav')
         if os.path.exists(f):
-            piezas = partir(leer_wav(f), len(lst))
-            for (si, li), x in zip(lst, piezas): clips[(si, li)] = x
+            piezas = partir_texto(leer_wav(f), [t for _, _, t in lst])
+            for (si, li, _), x in zip(lst, piezas): clips[(si, li)] = x
         else:
-            for si, li in lst:
+            for si, li, _ in lst:
                 clips[(si, li)] = recortar(leer_wav(os.path.join(carpeta, f'{oid}_{si:02d}_{li}.wav')))
     # montaje
     pos = 1.2
