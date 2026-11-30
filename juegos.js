@@ -22,8 +22,10 @@ const J=[
  {id:'cruci',t:'Crucigrama de números',d:'Llene la cuadrícula para que den las sumas'},
  {id:'secuencias',t:'Secuencias',d:'¿Qué número sigue?'},
  {id:'adivina',t:'Adivina el número',d:'Encuentre el número secreto del 1 al 100'},
- {id:'magico',t:'Cuadro mágico',d:'Todas las filas, columnas y diagonales suman igual'}];
-const IMG={triqui:'jg-triqui',memoria:'jg-memoria','2048':'jg-2048',culebra:'jg-culebra',sudoku:'jg-sudoku',minas:'jg-minas',ajedrez:'jg-ajedrez',sopa:'jg-sopa',ahorcado:'jg-ahorcado',cuatro:'jg-cuatro',ladrillos:'jg-ladrillos',bloques:'jg-bloques',simon:'jg-simon',puzzle:'jg-puzzle',calculo:'jg-calculo',tablas:'jg-tablas',cruci:'jg-cruci',secuencias:'jg-secuencias',adivina:'jg-adivina',magico:'jg-magico'};
+ {id:'magico',t:'Cuadro mágico',d:'Todas las filas, columnas y diagonales suman igual'},
+ {id:'palabra',t:'Palabra secreta',d:'Adivine la palabra de 5 letras en 6 intentos'},
+ {id:'acertijos',t:'Acertijos',d:'Adivinanzas de toda la vida'}];
+const IMG={triqui:'jg-triqui',memoria:'jg-memoria','2048':'jg-2048',culebra:'jg-culebra',sudoku:'jg-sudoku',minas:'jg-minas',ajedrez:'jg-ajedrez',sopa:'jg-sopa',ahorcado:'jg-ahorcado',cuatro:'jg-cuatro',ladrillos:'jg-ladrillos',bloques:'jg-bloques',simon:'jg-simon',puzzle:'jg-puzzle',calculo:'jg-calculo',tablas:'jg-tablas',cruci:'jg-cruci',secuencias:'jg-secuencias',adivina:'jg-adivina',magico:'jg-magico',palabra:'jg-palabra',acertijos:'jg-acertijos'};
 function tarjeta(j){const lock=!j.g&&!plus();return `<div class="tarjeta" data-juego="${j.id}" tabindex="0"><div class="img foto gen" style="background-image:url('img/fondo/${IMG[j.id]}.jpg')"><span class="tag">🎮 ${j.g?'GRATIS':'JUEGO'}</span>${lock?'<span class="plusMini">PLUS</span>':''}<div class="gt"><small>${esc(j.d)}</small><b>${esc(j.t)}</b></div></div><div class="nom">${esc(j.t)}</div><div class="det">${j.g?'Gratis para todos':'SkyNet Play Plus'}</div></div>`;}
 window.spJuegosTarjetas=()=>J.map(tarjeta);
 window.spJuegos=()=>`${!plus()?'<div class="plusAviso">🔒 <b>Plan gratis: Triqui.</b> Los otros ${J.length-1} juegos son parte de <b>SkyNet Play Plus</b>.</div>':''}<section class="fila"><h2>🎮 Juegos <small>${J.length} juegos · sin anuncios</small></h2><div class="rejilla">${J.map(tarjeta).join('')}</div></section>`;
@@ -47,10 +49,14 @@ const JUEGOS={
   A.onclick=e=>{const t=e.target.closest('[data-i]');if(!t||fin2)return;const i=+t.dataset.i;if(b[i])return;b[i]='X';pinta();if(fn())return;
    let bi=-1,bv=-99;for(let k=0;k<9;k++)if(!b[k]){b[k]='O';const v=mm(b,'X')+(Math.random()<.15?-1:0);b[k]='';if(v>bv){bv=v;bi=k;}}b[bi]='O';setTimeout(()=>{pinta();fn();},250);};
   pinta();fin('Usted juega con ✕');},
- memoria(){const E=['🍎','🐶','🚀','🌈','🐱','⚽','🎈','🦋'];let c=[...E,...E].sort(()=>Math.random()-.5),ab=[],ok=new Set(),mov=0;
-  const pinta=()=>{A.innerHTML=`<div class="mem">${c.map((v,i)=>`<button data-i="${i}" class="${ok.has(i)||ab.includes(i)?'v':''}">${ok.has(i)||ab.includes(i)?v:'❔'}</button>`).join('')}</div>`;fin('Movimientos: '+mov+(ok.size===16?' · ¡Ganó! 🎉':''));};
-  A.onclick=e=>{const t=e.target.closest('[data-i]');if(!t)return;const i=+t.dataset.i;if(ok.has(i)||ab.includes(i)||ab.length===2)return;ab.push(i);pinta();
-   if(ab.length===2){mov++;const[a,b2]=ab;if(c[a]===c[b2]){ok.add(a);ok.add(b2);ab=[];pinta();}else setTimeout(()=>{ab=[];pinta();},800);}};pinta();},
+ memoria(){const TODOS=['🍎','🐶','🚀','🌈','🐱','⚽','🎈','🦋','🍕','🐢','🎸','🌻','🦁','🍉','🚗','⭐','🐙','🎁','🦉','🍓','🐘','⛵','🔔','🌙'];
+  const NIV={'Fácil':[6,3],'Medio':[8,4],'Difícil':[12,6],'Experto':[18,6]};const niv=(()=>{try{return localStorage.getItem('sp_memniv')||'Medio'}catch(e){return 'Medio'}})();const [np,col]=NIV[niv]||NIV['Medio'];
+  const E=[...TODOS].sort(()=>Math.random()-.5).slice(0,np);let c=[...E,...E].sort(()=>Math.random()-.5),ab=[],ok=new Set(),mov=0,t0=0,tm=null;const seg=()=>t0?Math.floor((Date.now()-t0)/1000):0;
+  const pinta=()=>{A.innerHTML=`<div class="snum">${Object.keys(NIV).map(k=>`<button data-niv="${k}" class="${k===niv?'on':''}">${k}</button>`).join('')}</div><div class="mem" style="grid-template-columns:repeat(${col},1fr);width:min(94vw,${col*92}px)">${c.map((v,i)=>`<button data-i="${i}" class="${ok.has(i)||ab.includes(i)?'v':''}" style="font-size:${col>4?'26px':'34px'}">${ok.has(i)||ab.includes(i)?v:'❔'}</button>`).join('')}</div>`;info();};
+  const info=()=>fin(`${niv} · Movimientos: ${mov} · ⏱ ${seg()} s`+(ok.size===c.length?' · ¡Ganó! 🎉':''));
+  A.onclick=e=>{const nv=e.target.closest('[data-niv]');if(nv){clearInterval(tm);try{localStorage.setItem('sp_memniv',nv.dataset.niv)}catch(x){}JUEGOS.memoria();return;}
+   const t=e.target.closest('[data-i]');if(!t)return;const i=+t.dataset.i;if(ok.has(i)||ab.includes(i)||ab.length===2)return;if(!t0){t0=Date.now();tm=setInterval(()=>{if(!A.querySelector(".mem")||!document.getElementById("juegoV")?.classList.contains("on")||ok.size===c.length)return clearInterval(tm);info();},1000);}ab.push(i);pinta();
+   if(ab.length===2){mov++;const[a,b2]=ab;if(c[a]===c[b2]){ok.add(a);ok.add(b2);ab=[];if(ok.size===c.length)clearInterval(tm);pinta();}else setTimeout(()=>{ab=[];pinta();},niv==='Experto'?600:800);}};pinta();},
  '2048'(){let g=Array(16).fill(0),pts=0;const nuevo=()=>{const v=g.map((x,i)=>x?-1:i).filter(i=>i>=0);if(v.length)g[v[Math.floor(Math.random()*v.length)]]=Math.random()<.9?2:4;};nuevo();nuevo();
   const pinta=()=>{A.innerHTML=`<div class="g48">${g.map(v=>`<div class="c v${v}">${v||''}</div>`).join('')}</div><p class="jayuda">Use las flechas del teclado o deslice el dedo</p>`;fin('Puntos: '+pts);};
   const mover=d=>{let cambio=false;for(let k=0;k<4;k++){let idx=[0,1,2,3].map(j=>d==='l'?k*4+j:d==='r'?k*4+3-j:d==='u'?j*4+k:(3-j)*4+k);let fila=idx.map(i=>g[i]).filter(Boolean);for(let j=0;j<fila.length-1;j++)if(fila[j]===fila[j+1]){fila[j]*=2;pts+=fila[j];fila.splice(j+1,1);}while(fila.length<4)fila.push(0);idx.forEach((i,j)=>{if(g[i]!==fila[j])cambio=true;g[i]=fila[j];});}
@@ -194,6 +200,42 @@ const JUEGOS={
   const pinta=()=>{A.innerHTML=`<div class="mg">${v.map((x,i)=>`<button data-i="${i}" class="${fijos.includes(i)?'f':''}${sel===i?' s':''}">${x||''}</button>`).join('')}</div><p class="jayuda">Use del 1 al 9 una vez. Cada fila, columna y diagonal debe sumar <b>15</b>.</p><div class="snum">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}" class="${v.includes(n)?'no':''}">${n}</button>`).join('')}<button data-n="0">⌫</button></div>`;
    fin(ok()?'¡Cuadro mágico resuelto! 🎉':'Todas las líneas deben sumar 15');};
   A.onclick=e=>{const c=e.target.closest('[data-i]');if(c&&!fijos.includes(+c.dataset.i)){sel=+c.dataset.i;pinta();return;}const n=e.target.closest('[data-n]');if(n&&sel>=0){const x=+n.dataset.n;if(x){const j=v.indexOf(x);if(j>=0&&!fijos.includes(j))v[j]=0;}if(!(x&&v.includes(x)))v[sel]=x;pinta();}};pinta();},
+ palabra(){const P=['ARBOL','CIELO','PERRO','GATOS','PLAYA','LIBRO','MUNDO','FUEGO','NUBES','PIANO','RELOJ','SILLA','MANGO','LIMON','TIGRE','ZORRO','RATON','CABRA','BURRO','POLLO','QUESO','LECHE','HUEVO','PASTA','SALSA','CARNE','FRUTA','PERLA','PLATA','METAL','PAPEL','LAPIZ','CARTA','RADIO','DISCO','JUEGO','BAILE','CANTO','VERDE','NEGRO','BLUSA','FALDA','BOTAS','CAMPO','MONTE','VALLE','LLAVE','PATIO','HOTEL','BANCO','NOCHE','TARDE','LUNES','MARZO','ABRIL','JULIO','FELIZ','AMIGO','NOVIA','PADRE','MADRE','PRIMO','NIETO','SUELO','TECHO','COCHE','BARCO','AVION','RUEDA','MOTOR','PLUMA','HOJAS','ROSAS','PALMA','COCOS','BRISA','TRUCO','SUEÑO','NIÑOS','AÑEJO','DULCE','SALUD','LETRA','VERSO','DRAMA','PODER','RISAS','PUNTO','CALLE','ARENA','TORRE','SELVA','HOGAR','MANOS','DEDOS','BRAZO','LUNAR'].filter(w=>w.length===5);
+  const sec=P[Math.floor(Math.random()*P.length)];const N=s=>s.normalize('NFD').replace(/[̀-̂̄-ͯ]/g,'').toUpperCase();
+  let filas=[],act='',fin2=false,est={};const T=['QWERTYUIOP','ASDFGHJKLÑ','⏎ZXCVBNM⌫'];
+  const evalua=g=>{const r=Array(5).fill('x'),q=sec.split('');g.split('').forEach((c,i)=>{if(c===q[i]){r[i]='v';q[i]=null;}});g.split('').forEach((c,i)=>{if(r[i]==='x'){const j=q.indexOf(c);if(j>=0){r[i]='a';q[j]=null;}}});return r;};
+  const pinta=()=>{let h='<div class="wd">';for(let f=0;f<6;f++){const fl=filas[f];const w=fl?fl.g:(f===filas.length?act:'');for(let i=0;i<5;i++)h+=`<span class="${fl?fl.r[i]:(w[i]?'e':'')}">${w[i]||''}</span>`;}h+='</div><div class="wk">';
+   T.forEach(r=>{h+='<div>';[...r].forEach(c=>{h+=`<button data-k="${c}" class="${est[c]||''}${c==='⏎'||c==='⌫'?' w2':''}">${c}</button>`;});h+='</div>';});A.innerHTML=h+'</div>';};
+  const tecla=k=>{if(fin2)return;if(k==='⌫'){act=act.slice(0,-1);}else if(k==='⏎'){if(act.length<5){fin('Faltan letras');return;}const r=evalua(act);filas.push({g:act,r});act.split('').forEach((c,i)=>{const v=r[i];if(v==='v'||(v==='a'&&est[c]!=='v')||(!est[c]))est[c]=v==='x'&&est[c]?est[c]:v;});
+    if(filas[filas.length-1].g===sec){fin2=true;fin(`¡Adivinó en ${filas.length} intentos! 🎉`);}else if(filas.length===6){fin2=true;fin('La palabra era: '+sec);}else fin(`Intento ${filas.length+1} de 6`);act='';}
+   else if(act.length<5&&/^[A-ZÑ]$/.test(k))act+=k;pinta();};
+  A.onclick=e=>{const b=e.target.closest('[data-k]');if(b)tecla(b.dataset.k);};
+  window._wdk&&document.removeEventListener('keydown',window._wdk);window._wdk=e=>{if(!document.getElementById('juegoV')?.classList.contains('on')||!A.querySelector('.wd'))return;const k=e.key==='Enter'?'⏎':e.key==='Backspace'?'⌫':N(e.key);if(k.length===1||k==='⏎'||k==='⌫')tecla(k);};document.addEventListener('keydown',window._wdk);
+  fin('Adivine la palabra de 5 letras · 6 intentos');pinta();},
+ acertijos(){const Q=[['Blanca por dentro, verde por fuera; si quiere que se lo diga, espere.','La pera',['La pera','El limón','La sandía','El coco']],
+  ['Tiene dientes y no come, tiene cabeza y no es hombre.','El ajo',['El ajo','El peine','La cebolla','El serrucho']],
+  ['Vuela sin alas, silba sin boca, pega sin manos y no se toca.','El viento',['El viento','El pájaro','La nube','El avión']],
+  ['Cuanto más grande es, menos se ve.','La oscuridad',['La oscuridad','La niebla','El humo','El mar']],
+  ['Tengo agujas y no sé coser, tengo números y no sé leer.','El reloj',['El reloj','El calendario','El erizo','La brújula']],
+  ['Oro parece, plata no es; el que no lo adivine bien tonto es.','El plátano',['El plátano','El limón','La piña','El mango']],
+  ['Lana sube, lana baja.','La navaja',['La navaja','La oveja','El ascensor','La escalera']],
+  ['Si me nombras, desaparezco.','El silencio',['El silencio','El secreto','La sombra','El eco']],
+  ['Tiene ojos y no ve, tiene agua y no la bebe.','El coco',['El coco','La papa','La aguja','El pozo']],
+  ['Mientras más le quitas, más grande se hace.','El hueco',['El hueco','La deuda','El pan','La montaña']],
+  ['Se rompe sin tocarla.','La promesa',['La promesa','La burbuja','El vidrio','El huevo']],
+  ['Sube llena y baja vacía; si no se apura, la sopa se enfría.','La cuchara',['La cuchara','La olla','El ascensor','La taza']],
+  ['Tiene hojas y no es árbol, tiene lomo y no es caballo.','El libro',['El libro','El cuaderno','La palmera','La lechuga']],
+  ['Me llegan las cartas y no sé leer; las llevo en el pecho y no sé quién es.','El buzón',['El buzón','El cartero','El sobre','La mesa']],
+  ['Va por el agua sin mojarse, te sigue y no se cansa.','La sombra',['La sombra','El pato','El barco','El reflejo']],
+  ['En alto vive, en alto mora, en alto teje la tejedora.','La araña',['La araña','La abeja','El pájaro','La nube']],
+  ['Una caja pequeña, blanca como la cal; todos la saben abrir, nadie la sabe cerrar.','El huevo',['El huevo','La nuez','El regalo','El coco']],
+  ['Cien amigos tengo en una tabla de piedra; si no los toco, no hacen nada.','El teclado',['El teclado','El piano','La calculadora','El ajedrez']],
+  ['Tengo cabeza redonda, sin nariz, ojos ni frente, y mi cuerpo se compone tan solo de blancos dientes.','El ajo',['El ajo','La calavera','El maíz','La cebolla']],
+  ['Siempre llega pero nunca está aquí.','El mañana',['El mañana','El tren','El cartero','La noche']]];
+  const orden=[...Q].sort(()=>Math.random()-.5).slice(0,10);let n=0,pts=0;
+  const pinta=()=>{if(n>=10){A.innerHTML=`<div class="mq">${pts} de 10 ✔</div><p class="jayuda">${pts>=8?'¡Muy ingenioso! 🧠':'Toque ↻ Nuevo para jugar otra vez.'}</p>`;fin('Terminó');return;}
+   const q=orden[n],ops=[...q[2]].sort(()=>Math.random()-.5);A.innerHTML=`<div class="acq">🤔 ${esc(q[0])}</div><div class="mops">${ops.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;fin(`Acertijo ${n+1} de 10 · Puntos: ${pts}`);};
+  A.onclick=e=>{const b=e.target.closest('[data-o]');if(!b||b.disabled)return;const r=orden[n][1];A.querySelectorAll('[data-o]').forEach(x=>x.disabled=true);if(b.dataset.o===r){pts++;b.classList.add('ok');}else{b.classList.add('no');[...A.querySelectorAll('[data-o]')].find(x=>x.dataset.o===r).classList.add('ok');}n++;setTimeout(pinta,1300);};pinta();},
  puzzle(){let t=[...Array(15).keys()].map(i=>i+1).concat(0),mov=0;const vec=i=>[i-4,i+4,i%4?i-1:-1,i%4<3?i+1:-1].filter(k=>k>=0&&k<16);
   for(let k=0;k<300;k++){const z=t.indexOf(0);const v=vec(z);const o=v[Math.floor(Math.random()*v.length)];[t[z],t[o]]=[t[o],t[z]];}
   const pinta=()=>{A.innerHTML=`<div class="p15">${t.map((v,i)=>`<button data-i="${i}" class="${v?'':'z'}">${v||''}</button>`).join('')}</div>`;const ok=t.slice(0,15).every((v,i)=>v===i+1);fin(ok?'¡Lo logró en '+mov+' movimientos! 🎉':'Movimientos: '+mov+' · ordene del 1 al 15');};
@@ -221,5 +263,8 @@ const st=document.createElement('style');st.textContent=`#juegoV{position:fixed;
 .c4{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;background:#1e3a8a;padding:10px;border-radius:14px;width:min(94vw,460px)}.c4 button{aspect-ratio:1;border:0;background:none;padding:0;cursor:pointer}.c4 i{display:block;width:100%;height:100%;border-radius:50%;background:#0b1020}.c4 i.p1{background:#ef4444}.c4 i.p2{background:#facc15}
 .sim{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(80vw,340px)}.sim button{aspect-ratio:1;border:0;border-radius:24px;opacity:.45;cursor:pointer;transition:opacity .1s}.sim button.on{opacity:1;box-shadow:0 0 30px #fff}
 .p15{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(90vw,360px)}.p15 button{aspect-ratio:1;border:0;border-radius:12px;background:linear-gradient(160deg,#ff4d5e,#b3122a);color:#fff;font:800 28px 'Barlow Condensed';cursor:pointer}.p15 .z{background:transparent}
+.wd{display:grid;grid-template-columns:repeat(5,58px);gap:6px}.wd span{height:58px;border:2px solid #3b4670;border-radius:8px;background:#1d2640;color:#fff;font:800 30px 'Public Sans';display:flex;align-items:center;justify-content:center}.wd .e{border-color:#8ea0d6}.wd .v{background:#16a34a;border-color:#16a34a}.wd .a{background:#ca8a04;border-color:#ca8a04}.wd .x{background:#374151;border-color:#374151}
+.wk{display:flex;flex-direction:column;gap:6px;align-items:center;width:min(96vw,520px)}.wk div{display:flex;gap:4px;width:100%;justify-content:center}.wk button{flex:1;max-width:46px;height:52px;border:0;border-radius:8px;background:#4b5578;color:#fff;font:800 17px 'Public Sans';cursor:pointer;padding:0}.wk .w2{max-width:70px;flex:1.5}.wk .v{background:#16a34a}.wk .a{background:#ca8a04}.wk .x{background:#1f2433;color:#777}
+.acq{font:700 clamp(20px,5vw,28px) 'Public Sans';color:#fff;text-align:center;line-height:1.35;margin:6px 0 16px;max-width:520px}
 .jayuda{color:#9aa0ab;font-size:13px;text-align:center}`;document.head.appendChild(st);
 })();
