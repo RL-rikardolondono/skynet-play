@@ -365,6 +365,7 @@ async function pagar(plan, boton, empresa) {
     const j = await (await fetch('https://skynetgenesis.com/bold-firma.php?' + q)).json();
     if (!j || !j.ok) throw new Error(j && j.error || 'firma');
     try { localStorage.setItem('sp_bold_orden', j.orderId); } catch (e) {}
+    { const r = await N.rpc('registrar_pedido', { p_ref: j.orderId, p_plan: plan }); if (r.error) throw r.error; }
     await cargarBold();
     new window.BoldCheckout({ orderId: j.orderId, currency: j.currency || 'COP', amount: String(j.amount), apiKey: j.apiKey, integritySignature: j.signature || j.integritySignature, description: j.description, redirectionUrl: j.redirectionUrl || ORIGEN }).open();
   } catch (x) { aviso('No se pudo abrir el pago. Intente de nuevo o escríbanos por WhatsApp.'); }
