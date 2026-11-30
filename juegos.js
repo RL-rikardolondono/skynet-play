@@ -16,8 +16,14 @@ const J=[
  {id:'ladrillos',t:'Rompe ladrillos',d:'Rebote la pelota y rompa todo'},
  {id:'bloques',t:'Bloques',d:'Encaje las piezas y complete líneas'},
  {id:'simon',t:'Simón dice',d:'Repita la secuencia de colores'},
- {id:'puzzle',t:'Rompecabezas 15',d:'Ordene los números del 1 al 15'}];
-const IMG={triqui:'jg-triqui',memoria:'jg-memoria','2048':'jg-2048',culebra:'jg-culebra',sudoku:'jg-sudoku',minas:'jg-minas',ajedrez:'jg-ajedrez',sopa:'jg-sopa',ahorcado:'jg-ahorcado',cuatro:'jg-cuatro',ladrillos:'jg-ladrillos',bloques:'jg-bloques',simon:'jg-simon',puzzle:'jg-puzzle'};
+ {id:'puzzle',t:'Rompecabezas 15',d:'Ordene los números del 1 al 15'},
+ {id:'calculo',t:'Cálculo rápido',d:'Sume, reste y multiplique contra el reloj'},
+ {id:'tablas',t:'Tablas de multiplicar',d:'Practique las tablas del 1 al 12'},
+ {id:'cruci',t:'Crucigrama de números',d:'Llene la cuadrícula para que den las sumas'},
+ {id:'secuencias',t:'Secuencias',d:'¿Qué número sigue?'},
+ {id:'adivina',t:'Adivina el número',d:'Encuentre el número secreto del 1 al 100'},
+ {id:'magico',t:'Cuadro mágico',d:'Todas las filas, columnas y diagonales suman igual'}];
+const IMG={triqui:'jg-triqui',memoria:'jg-memoria','2048':'jg-2048',culebra:'jg-culebra',sudoku:'jg-sudoku',minas:'jg-minas',ajedrez:'jg-ajedrez',sopa:'jg-sopa',ahorcado:'jg-ahorcado',cuatro:'jg-cuatro',ladrillos:'jg-ladrillos',bloques:'jg-bloques',simon:'jg-simon',puzzle:'jg-puzzle',calculo:'jg-calculo',tablas:'jg-tablas',cruci:'jg-cruci',secuencias:'jg-secuencias',adivina:'jg-adivina',magico:'jg-magico'};
 function tarjeta(j){const lock=!j.g&&!plus();return `<div class="tarjeta" data-juego="${j.id}" tabindex="0"><div class="img foto gen" style="background-image:url('img/fondo/${IMG[j.id]}.jpg')"><span class="tag">🎮 ${j.g?'GRATIS':'JUEGO'}</span>${lock?'<span class="plusMini">PLUS</span>':''}<div class="gt"><small>${esc(j.d)}</small><b>${esc(j.t)}</b></div></div><div class="nom">${esc(j.t)}</div><div class="det">${j.g?'Gratis para todos':'SkyNet Play Plus'}</div></div>`;}
 window.spJuegosTarjetas=()=>J.map(tarjeta);
 window.spJuegos=()=>`${!plus()?'<div class="plusAviso">🔒 <b>Plan gratis: Triqui.</b> Los otros ${J.length-1} juegos son parte de <b>SkyNet Play Plus</b>.</div>':''}<section class="fila"><h2>🎮 Juegos <small>${J.length} juegos · sin anuncios</small></h2><div class="rejilla">${J.map(tarjeta).join('')}</div></section>`;
@@ -65,10 +71,10 @@ const JUEGOS={
   const it=setInterval(paso,130);limpiar=()=>{clearInterval(it);removeEventListener('keydown',k);};},
  sudoku(){const g=Array(81).fill(0);const okp=(g,i,v)=>{const r=Math.floor(i/9),c=i%9;for(let k=0;k<9;k++){if(g[r*9+k]===v||g[k*9+c]===v)return false;}const br=r-r%3,bc=c-c%3;for(let a=0;a<3;a++)for(let b=0;b<3;b++)if(g[(br+a)*9+bc+b]===v)return false;return true;};
   const llenar=i=>{if(i===81)return true;const vs=[1,2,3,4,5,6,7,8,9].sort(()=>Math.random()-.5);for(const v of vs)if(okp(g,i,v)){g[i]=v;if(llenar(i+1))return true;g[i]=0;}return false;};llenar(0);
-  const sol=[...g];const p=[...g];[...Array(81).keys()].sort(()=>Math.random()-.5).slice(0,46).forEach(i=>p[i]=0);const fijo=p.map(Boolean);let sel=-1;
-  const pinta=()=>{A.innerHTML=`<div class="sdk">${p.map((v,i)=>`<button data-i="${i}" class="${fijo[i]?'f':''}${sel===i?' s':''}${v&&!fijo[i]&&v!==sol[i]?' mal':''}">${v||''}</button>`).join('')}</div><div class="snum">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button data-n="0">⌫</button></div>`;
+  const sol=[...g];const p=[...g];const NIV={'Fácil':36,'Medio':46,'Difícil':54};const niv=(()=>{try{return localStorage.getItem('sp_sdkniv')||'Medio'}catch(e){return 'Medio'}})();[...Array(81).keys()].sort(()=>Math.random()-.5).slice(0,NIV[niv]||46).forEach(i=>p[i]=0);const fijo=p.map(Boolean);let sel=-1;
+  const pinta=()=>{A.innerHTML=`<div class="snum">${Object.keys(NIV).map(k=>`<button data-niv="${k}" class="${k===niv?'on':''}">${k}</button>`).join('')}</div><div class="sdk">${p.map((v,i)=>`<button data-i="${i}" class="${fijo[i]?'f':''}${sel===i?' s':''}${v&&!fijo[i]&&v!==sol[i]?' mal':''}">${v||''}</button>`).join('')}</div><div class="snum">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button data-n="0">⌫</button></div>`;
    const faltan=p.filter((v,i)=>v!==sol[i]).length;fin(faltan?'Faltan '+faltan:'¡Resuelto! 🎉');};
-  A.onclick=e=>{const c=e.target.closest('[data-i]');if(c&&!fijo[+c.dataset.i]){sel=+c.dataset.i;pinta();return;}const n=e.target.closest('[data-n]');if(n&&sel>=0){p[sel]=+n.dataset.n;pinta();}};pinta();},
+  A.onclick=e=>{const nv=e.target.closest('[data-niv]');if(nv){try{localStorage.setItem('sp_sdkniv',nv.dataset.niv)}catch(x){}JUEGOS.sudoku();return;}const c=e.target.closest('[data-i]');if(c&&!fijo[+c.dataset.i]){sel=+c.dataset.i;pinta();return;}const n=e.target.closest('[data-n]');if(n&&sel>=0){p[sel]=+n.dataset.n;pinta();}};pinta();},
  minas(){const W=9,M=10;let mina=new Set(),ver=new Set(),band=new Set(),modo='ver',fin2=false;while(mina.size<M)mina.add(Math.floor(Math.random()*W*W));
   const vec=i=>{const r=Math.floor(i/W),c=i%W,o=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(!a&&!b)continue;const rr=r+a,cc=c+b;if(rr>=0&&cc>=0&&rr<W&&cc<W)o.push(rr*W+cc);}return o;};
   const n=i=>vec(i).filter(v=>mina.has(v)).length;
@@ -143,6 +149,51 @@ const JUEGOS={
   const ronda=()=>{turno=false;sec.push(Math.floor(Math.random()*4));pos=0;fin('Ronda '+sec.length+' · observe');sec.forEach((v,k)=>tm.push(setTimeout(()=>luz(v),600+k*600)));tm.push(setTimeout(()=>{turno=true;fin('Ronda '+sec.length+' · su turno');},600+sec.length*600));};
   A.onclick=e=>{const b=e.target.closest('[data-s]');if(!b||!turno)return;const i=+b.dataset.s;luz(i);if(i!==sec[pos]){turno=false;fin('Perdió en la ronda '+sec.length+' · toque ↻ Nuevo');return;}pos++;if(pos===sec.length)tm.push(setTimeout(ronda,700));};
   ronda();limpiar=()=>tm.forEach(clearTimeout);},
+ calculo(){let pts=0,t=60,q=null,vivo=true;const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const gen=()=>{const op=['+','−','×'][R(0,pts<5?1:2)];let a,b,r;if(op==='+'){a=R(2,20+pts*3);b=R(2,20+pts*3);r=a+b;}else if(op==='−'){a=R(5,30+pts*3);b=R(1,a);r=a-b;}else{a=R(2,9+Math.floor(pts/3));b=R(2,9);r=a*b;}
+   const op4=new Set([r]);while(op4.size<4){const d=r+R(-10,10);if(d>=0&&d!==r)op4.add(d);}q={txt:`${a} ${op} ${b}`,r,ops:[...op4].sort(()=>Math.random()-.5)};};
+  const pinta=()=>{A.innerHTML=`<div class="mq">${q.txt} = ?</div><div class="mops">${q.ops.map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div>`;fin(`⏱ ${t} s · Puntos: ${pts}`);};
+  A.onclick=e=>{const b=e.target.closest('[data-o]');if(!b||!vivo)return;if(+b.dataset.o===q.r){pts++;b.classList.add('ok');}else{b.classList.add('no');t=Math.max(0,t-3);}setTimeout(()=>{gen();pinta();},250);};
+  const it=setInterval(()=>{if(!vivo)return;t--;if(t<=0){vivo=false;A.innerHTML=`<div class="mq">⏱ ¡Tiempo!</div><p class="jayuda">Hizo ${pts} puntos. Toque ↻ Nuevo para intentar otra vez.</p>`;fin('Puntos: '+pts);}else fin(`⏱ ${t} s · Puntos: ${pts}`);},1000);
+  limpiar=()=>clearInterval(it);gen();pinta();},
+ tablas(){let tb=0,n=0,bien=0,qs=[];
+  const elegir=()=>{A.innerHTML=`<p class="jayuda">¿Qué tabla quiere practicar?</p><div class="mops tb">${[...Array(12).keys()].map(i=>`<button data-t="${i+1}">${i+1}</button>`).join('')}<button data-t="0">Todas</button></div>`;fin('Escoja una tabla');};
+  const preg=()=>{if(n>=10){A.innerHTML=`<div class="mq">${bien} de 10 ✔</div><p class="jayuda">${bien>=9?'¡Excelente! 🌟':bien>=6?'¡Muy bien! Siga practicando.':'Siga practicando, ¡usted puede!'}</p><div class="mops"><button data-otra="1">Otra tabla</button></div>`;fin('Terminó');return;}
+   const a=tb||1+Math.floor(Math.random()*12),b=1+Math.floor(Math.random()*12),r=a*b;const o=new Set([r]);while(o.size<4){const d=r+(Math.floor(Math.random()*5)+1)*(Math.random()<.5?-1:1)*(Math.random()<.5?1:a);if(d>0&&d!==r)o.add(d);}
+   qs=[a,b,r];A.innerHTML=`<div class="mq">${a} × ${b} = ?</div><div class="mops">${[...o].sort(()=>Math.random()-.5).map(x=>`<button data-o="${x}">${x}</button>`).join('')}</div>`;fin(`Pregunta ${n+1} de 10 · Bien: ${bien}`);};
+  A.onclick=e=>{const t=e.target.closest('[data-t]');if(t){tb=+t.dataset.t;n=0;bien=0;preg();return;}if(e.target.closest('[data-otra]')){elegir();return;}
+   const b=e.target.closest('[data-o]');if(!b||b.disabled)return;A.querySelectorAll('[data-o]').forEach(x=>x.disabled=true);
+   if(+b.dataset.o===qs[2]){bien++;b.classList.add('ok');}else{b.classList.add('no');[...A.querySelectorAll('[data-o]')].find(x=>+x.dataset.o===qs[2]).classList.add('ok');}n++;setTimeout(preg,700);};elegir();},
+ cruci(){const sol=[1,2,3,4,5,6,7,8,9].sort(()=>Math.random()-.5);const fila=r=>sol[r*3]+sol[r*3+1]+sol[r*3+2],col=c=>sol[c]+sol[c+3]+sol[c+6];
+  const pista=Math.floor(Math.random()*9);const v=Array(9).fill(0);v[pista]=sol[pista];let sel=-1;
+  const ok=()=>v.every(Boolean)&&new Set(v).size===9&&[0,1,2].every(r=>v[r*3]+v[r*3+1]+v[r*3+2]===fila(r))&&[0,1,2].every(c=>v[c]+v[c+3]+v[c+6]===col(c));
+  const sumF=r=>v[r*3]+v[r*3+1]+v[r*3+2],sumC=c=>v[c]+v[c+3]+v[c+6];
+  const pinta=()=>{let h='<div class="cx">';for(let r=0;r<3;r++){for(let c=0;c<3;c++){const i=r*3+c;h+=`<button data-i="${i}" class="${i===pista?'f':''}${sel===i?' s':''}">${v[i]||''}</button>`;}const sf=sumF(r);h+=`<div class="sm ${v.slice(r*3,r*3+3).every(Boolean)?(sf===fila(r)?'bien':'malo'):''}">= ${fila(r)}</div>`;}
+   for(let c=0;c<3;c++){const sc=sumC(c);h+=`<div class="sm ${[v[c],v[c+3],v[c+6]].every(Boolean)?(sc===col(c)?'bien':'malo'):''}">${col(c)}</div>`;}h+='</div>';
+   A.innerHTML=h+`<p class="jayuda">Use los números del 1 al 9, cada uno una sola vez. Las filas y columnas deben sumar lo indicado.</p><div class="snum">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}" class="${v.includes(n)?'no':''}">${n}</button>`).join('')}<button data-n="0">⌫</button></div>`;
+   fin(ok()?'¡Resuelto! 🎉':'Toque una casilla y luego un número');};
+  A.onclick=e=>{const c=e.target.closest('[data-i]');if(c&&+c.dataset.i!==pista){sel=+c.dataset.i;pinta();return;}const n=e.target.closest('[data-n]');if(n&&sel>=0){const x=+n.dataset.n;if(x){const j=v.indexOf(x);if(j>=0&&j!==pista)v[j]=0;}if(!(x&&v.includes(x)))v[sel]=x;pinta();}};pinta();},
+ secuencias(){let n=0,pts=0,q;const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const gen=()=>{const t=R(0,pts<3?1:4);let a=[],r;
+   if(t===0){const s=R(1,20),d=R(2,9);a=[0,1,2,3,4].map(k=>s+d*k);r=s+d*5;}
+   else if(t===1){const s=R(40,90),d=R(2,8);a=[0,1,2,3,4].map(k=>s-d*k);r=s-d*5;}
+   else if(t===2){const s=R(1,4),m=R(2,3);a=[0,1,2,3,4].map(k=>s*m**k);r=s*m**5;}
+   else if(t===3){const x=R(1,5),y=R(1,5);a=[x,y];for(let k=2;k<5;k++)a.push(a[k-1]+a[k-2]);r=a[3]+a[4];}
+   else{const s=R(1,4);a=[0,1,2,3,4].map(k=>(s+k)**2);r=(s+5)**2;}
+   const o=new Set([r]);while(o.size<4){const d=r+R(-12,12);if(d>0&&d!==r)o.add(d);}q={a,r,o:[...o].sort(()=>Math.random()-.5)};};
+  const pinta=()=>{if(n>=10){A.innerHTML=`<div class="mq">${pts} de 10 ✔</div><p class="jayuda">${pts>=8?'¡Mente matemática! 🧠':'¡Bien! Toque ↻ Nuevo para jugar otra vez.'}</p>`;fin('Terminó');return;}
+   A.innerHTML=`<div class="mq sq">${q.a.join(', ')}, <b>?</b></div><div class="mops">${q.o.map(x=>`<button data-o="${x}">${x}</button>`).join('')}</div>`;fin(`Pregunta ${n+1} de 10 · Puntos: ${pts}`);};
+  A.onclick=e=>{const b=e.target.closest('[data-o]');if(!b||b.disabled)return;A.querySelectorAll('[data-o]').forEach(x=>x.disabled=true);if(+b.dataset.o===q.r){pts++;b.classList.add('ok');}else{b.classList.add('no');[...A.querySelectorAll('[data-o]')].find(x=>+x.dataset.o===q.r).classList.add('ok');}n++;setTimeout(()=>{gen();pinta();},800);};gen();pinta();},
+ adivina(){const sec=1+Math.floor(Math.random()*100);let int=0,txt='Escriba un número del 1 al 100',hist=[],gano=false;
+  const pinta=()=>{A.innerHTML=`<div class="mq">🔢 ${txt}</div><div class="adv"><input type="number" min="1" max="100" inputmode="numeric" placeholder="?"><button class="abtn">Probar</button></div><p class="jayuda">${hist.join(' · ')}</p>`;fin(`Intentos: ${int}`);const i=A.querySelector('input');if(!gano)i.focus();i.onkeydown=e=>{if(e.key==='Enter')prob();};A.querySelector('.abtn').onclick=prob;};
+  const prob=()=>{if(gano)return;const x=+A.querySelector('input').value;if(!x||x<1||x>100)return;int++;if(x===sec){gano=true;txt=`¡Correcto! Era ${sec} 🎉`;}else{txt=x<sec?`Más alto que ${x} ⬆`:`Más bajo que ${x} ⬇`;hist.push(x+(x<sec?'⬆':'⬇'));}pinta();if(gano)fin(`¡Lo logró en ${int} intentos!`);};pinta();},
+ magico(){const sol0=[2,7,6,9,5,1,4,3,8];const rot=g=>[g[6],g[3],g[0],g[7],g[4],g[1],g[8],g[5],g[2]],esp=g=>[g[2],g[1],g[0],g[5],g[4],g[3],g[8],g[7],g[6]];
+  let sol=sol0;for(let k=Math.floor(Math.random()*4);k>0;k--)sol=rot(sol);if(Math.random()<.5)sol=esp(sol);
+  const fijos=[4,[0,2,6,8][Math.floor(Math.random()*4)]];const v=sol.map((x,i)=>fijos.includes(i)?x:0);let sel=-1;
+  const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];const ok=()=>v.every(Boolean)&&new Set(v).size===9&&L.every(l=>l.reduce((a,i)=>a+v[i],0)===15);
+  const pinta=()=>{A.innerHTML=`<div class="mg">${v.map((x,i)=>`<button data-i="${i}" class="${fijos.includes(i)?'f':''}${sel===i?' s':''}">${x||''}</button>`).join('')}</div><p class="jayuda">Use del 1 al 9 una vez. Cada fila, columna y diagonal debe sumar <b>15</b>.</p><div class="snum">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}" class="${v.includes(n)?'no':''}">${n}</button>`).join('')}<button data-n="0">⌫</button></div>`;
+   fin(ok()?'¡Cuadro mágico resuelto! 🎉':'Todas las líneas deben sumar 15');};
+  A.onclick=e=>{const c=e.target.closest('[data-i]');if(c&&!fijos.includes(+c.dataset.i)){sel=+c.dataset.i;pinta();return;}const n=e.target.closest('[data-n]');if(n&&sel>=0){const x=+n.dataset.n;if(x){const j=v.indexOf(x);if(j>=0&&!fijos.includes(j))v[j]=0;}if(!(x&&v.includes(x)))v[sel]=x;pinta();}};pinta();},
  puzzle(){let t=[...Array(15).keys()].map(i=>i+1).concat(0),mov=0;const vec=i=>[i-4,i+4,i%4?i-1:-1,i%4<3?i+1:-1].filter(k=>k>=0&&k<16);
   for(let k=0;k<300;k++){const z=t.indexOf(0);const v=vec(z);const o=v[Math.floor(Math.random()*v.length)];[t[z],t[o]]=[t[o],t[z]];}
   const pinta=()=>{A.innerHTML=`<div class="p15">${t.map((v,i)=>`<button data-i="${i}" class="${v?'':'z'}">${v||''}</button>`).join('')}</div>`;const ok=t.slice(0,15).every((v,i)=>v===i+1);fin(ok?'¡Lo logró en '+mov+' movimientos! 🎉':'Movimientos: '+mov+' · ordene del 1 al 15');};
@@ -155,6 +206,12 @@ const st=document.createElement('style');st.textContent=`#juegoV{position:fixed;
 .g48{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#2a2f45;padding:8px;border-radius:12px;width:min(90vw,380px)}.g48 .c{aspect-ratio:1;border-radius:8px;background:#3a4060;display:flex;align-items:center;justify-content:center;font:800 28px 'Barlow Condensed';color:#fff}
 .g48 .v2{background:#64748b}.g48 .v4{background:#0ea5e9}.g48 .v8{background:#22c55e}.g48 .v16{background:#eab308}.g48 .v32{background:#f97316}.g48 .v64{background:#ef4444}.g48 .v128,.g48 .v256{background:#a855f7}.g48 .v512,.g48 .v1024{background:#ec4899}.g48 .v2048{background:#ffd166;color:#111}
 .cv{width:min(90vw,400px);border-radius:12px;border:2px solid #1f2a44}.dpad{display:flex;flex-direction:column;align-items:center;gap:6px}.dpad div{display:flex;gap:46px}.dpad button{width:56px;height:46px;border:0;border-radius:12px;background:#1c2235;color:#fff;font-size:20px}
+.mq{font:800 clamp(34px,9vw,60px) 'Barlow Condensed';color:#fff;text-align:center;margin:10px 0 18px}.mq.sq{font-size:clamp(26px,7vw,44px)}.mq b{color:#ffd166}
+.mops{display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:12px;width:min(92vw,420px)}.mops.tb{grid-template-columns:repeat(4,1fr)}.mops button{height:64px;border:0;border-radius:14px;background:#1c2235;color:#fff;font:800 26px 'Barlow Condensed';cursor:pointer}.mops button:hover{background:#2b3350}.mops button.ok{background:#16a34a}.mops button.no{background:#991b1b}
+.cx{display:grid;grid-template-columns:repeat(3,72px) 64px;gap:6px;align-items:center;margin-bottom:10px}.cx button,.mg button{height:72px;border:0;border-radius:10px;background:#141a2b;color:#7dd3fc;font:800 30px 'Public Sans';cursor:pointer}.cx .f,.mg .f{color:#fff;background:#232b45}.cx .s,.mg .s{outline:3px solid #ff4d5e}
+.cx .sm{color:#ffd166;font:800 22px 'Barlow Condensed';text-align:center}.cx .sm.bien{color:#4ade80}.cx .sm.malo{color:#f87171}
+.mg{display:grid;grid-template-columns:repeat(3,78px);gap:6px;margin-bottom:10px}.mg button{height:78px}
+.adv{display:flex;gap:10px;justify-content:center}.adv input{width:120px;height:56px;border-radius:12px;border:2px solid #334;background:#0f1320;color:#fff;font:800 28px 'Public Sans';text-align:center}.adv .abtn{width:auto}
 .sdk{display:grid;grid-template-columns:repeat(9,1fr);width:min(94vw,450px);background:#556;gap:1px;border:2px solid #889}.sdk button{aspect-ratio:1;border:0;background:#141a2b;color:#7dd3fc;font:700 20px 'Public Sans';cursor:pointer}.sdk .f{color:#fff}.sdk .s{background:#2b3a66}.sdk .mal{color:#ff4d5e}.sdk button:nth-child(9n+3),.sdk button:nth-child(9n+6){margin-right:2px}
 .snum{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.snum button{min-width:40px;height:42px;border:0;border-radius:10px;background:#1c2235;color:#fff;font-weight:800;font-size:17px;padding:0 10px;cursor:pointer}.snum .on{background:#ff4d5e}
 .bm{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;width:min(92vw,420px)}.bm button{aspect-ratio:1;border:0;border-radius:6px;background:#2b3553;color:#fff;font-weight:800;font-size:17px}.bm .v{background:#0f1422;color:#7dd3fc}.bm .b{background:#7f1d1d}
