@@ -32,7 +32,7 @@ create table if not exists perfil(
   id      uuid primary key default gen_random_uuid(),
   user_id text not null references cuenta(user_id) on delete cascade,
   nombre  text not null check (length(nombre) between 1 and 20),
-  avatar  int  not null default 6 check (avatar between 0 and 40),
+  avatar  int  not null default 6 check (avatar between 0 and 199),
   ninos   boolean not null default false,
   datos   jsonb not null default '{}'::jsonb,
   orden   int not null default 0,
