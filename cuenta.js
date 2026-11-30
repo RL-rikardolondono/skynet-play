@@ -5,7 +5,7 @@ const AUTH = 'https://ep-bitter-bonus-bd3gu0pl.neonauth.c-8.us-east-2.aws.neon.t
 const DATA = 'https://ep-bitter-bonus-bd3gu0pl.apirest.c-8.us-east-2.aws.neon.tech/neondb/rest/v1';
 const ORIGEN = (/skynetplaytv\.com$|skynetgenesis\.com$/.test(location.hostname) ? location.origin : 'https://skynetplaytv.com') + '/';
 const WA = 'https://wa.me/573044375758';
-const TERMINOS = 'v1-2026-11-28';
+const TERMINOS = 'v2-2026-11-30';
 const APP_TIENDA = /SkyNetPlayApp/.test(navigator.userAgent); // dentro de la app de tienda no van pagos Bold
 
 const N = createClient({ auth: { url: AUTH }, dataApi: { url: DATA } });
@@ -99,7 +99,7 @@ function pantallaConfirmar(correo, clave, desdeIngreso, yaTiene) {
   marco(`<h1>📩 Confirme su correo</h1><p class="asub">${yaTiene ? 'Escriba aquí el <b>código de 6 números</b> que le llegó a' : (desdeIngreso ? 'Su cuenta todavía no está confirmada. Le enviamos un <b>código de 6 números</b> a' : '¡Ya casi! Su cuenta fue creada. Le enviamos un <b>código de 6 números</b> a')} <b>${esc(correo)}</b>.</p>
   <form id="fCod"><label>Código<input id="aCod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="000000" style="letter-spacing:.4em;font-size:22px;text-align:center"></label>
   <p class="aerr" hidden></p><button class="abtn" type="submit">Confirmar y entrar</button></form>
-  <p class="anota">Si no lo ve, revise <b>Spam</b> o <b>Promociones</b>. El código llega de <b>auth@mail.myneon.app</b>.</p>
+  <p class="anota">Si no lo ve, revise <b>Spam</b> o <b>Promociones</b>. El código llega de <b>SkyNet Genesis</b>.</p>
   <div class="anuevo"><button class="alink fuerte" id="aReenv">Reenviar el código</button> · <button class="alink" id="aOtro">Usar otro correo</button></div>`);
   $('#aOtro').onclick = () => pantallaRegistro('');
   $('#aReenv').onclick = async e => {
@@ -232,6 +232,8 @@ async function entrar(nombre, terminos) {
   cargarMonedas();
   try { window.menu && menu(); window.pintar && pintar(); } catch (e) {}
   revisarRegresoBold();
+  // aviso único cuando cambian los Términos de uso
+  try { const tv = localStorage.getItem('sp_term'); if (tv !== TERMINOS) { localStorage.setItem('sp_term', TERMINOS); if (tv || !(nuevo || CU.nueva)) setTimeout(() => aviso('Actualizamos los Términos de uso (planes y monedas). Puede leerlos en Mi cuenta.'), 6000); } } catch (e) {}
   // elegir perfil como en Netflix (si hay varios)
   let elegido = false; try { elegido = !!sessionStorage.getItem('sp_perfil'); } catch (e) {}
   if (!elegido && PERFILES.length > 1 && window.spPantallaPerfiles) window.spPantallaPerfiles(false);
@@ -377,10 +379,15 @@ async function revisarRegresoBold() {
   const u = new URL(location.href); let orden = u.searchParams.get('bold-order-id');
   try { orden = orden || localStorage.getItem('sp_bold_orden'); } catch (e) {}
   if (!orden) return;
-  if (u.searchParams.has('bold-order-id')) history.replaceState(null, '', location.pathname);
+  const volvioDeBold = u.searchParams.has('bold-order-id'), estadoBold = (u.searchParams.get('bold-tx-status') || '').toLowerCase();
+  if (volvioDeBold) history.replaceState(null, '', location.pathname);
+  if (/rejected|failed|declined|cancel/.test(estadoBold)) { try { localStorage.removeItem('sp_bold_orden'); } catch (e) {} aviso('El pago no se completó. Puede intentarlo de nuevo cuando quiera.'); return; }
   const antes = CU && CU.pagado_hasta; const saldoAntes = (await cargarMonedas()).saldo;
+  let pagado = false;
+  try { const v = await fetch('https://skynetgenesis.com/bold-verificar.php?ref=' + encodeURIComponent(orden) + '&app=skynet-play'); pagado = v.ok; } catch (e) {}
+  // si no hay pago y no viene de Bold, la persona cerró la ventana de pago sin pagar: no se le dice nada
+  if (!pagado && !volvioDeBold) { try { localStorage.removeItem('sp_bold_orden'); } catch (e) {} return; }
   aviso('Confirmando su pago…');
-  try { await fetch('https://skynetgenesis.com/bold-verificar.php?ref=' + encodeURIComponent(orden) + '&app=skynet-play'); } catch (e) {}
   for (let i = 0; i < 24; i++) {
     await dormir(i < 6 ? 5000 : 15000);
     try { const m = await cargarMonedas(); if (m.saldo > saldoAntes) { localStorage.removeItem('sp_bold_orden'); aviso('¡Pago recibido! Ahora tiene ' + m.saldo + ' monedas 🪙'); return; } } catch (e) {}
