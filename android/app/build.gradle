@@ -4,9 +4,9 @@ android {
   compileSdk 35
   defaultConfig {
     applicationId 'com.skynetgenesis.play'
-    minSdk 23
+    minSdk 24
     targetSdk 35
-    versionCode 2
+    versionCode 3
     versionName '1.1'
   }
   buildFeatures { buildConfig true }
