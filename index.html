@@ -375,7 +375,7 @@ body:has(#visor.abierto:not(.mini)) #plusBanda{display:none}
 .pmplan b{font-size:15px}.pmplan span{font:800 30px 'Barlow Condensed'}.pmplan small{color:#9a9da8}
 .pmnota{color:#9a9da8;font-size:12.5px;line-height:1.5}
 .mccaja dl{display:grid;grid-template-columns:90px 1fr;gap:8px 12px;margin:14px 0 18px}.mccaja dt{color:#9a9da8}.mccaja dd{margin:0}
-.mcbots{display:grid;gap:8px}.mcleg{color:#6b6e78;font-size:12px;margin-top:16px}.mcleg a{color:#9a9da8}
+.mcbots{display:grid;gap:8px}.mcleg{color:#6b6e78;font-size:12px;margin-top:16px}.mcleg a{color:#9a9da8}.mcaviso{color:#ffb4b4;font-size:14px;line-height:1.5;background:rgba(229,9,20,.1);border:1px solid rgba(229,9,20,.35);padding:12px;border-radius:10px}.abtn.peligro{background:#b00610}
 .mcform{display:flex;flex-direction:column;gap:10px}.mcform label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#b3b6bf}.mcform input{padding:12px;border-radius:5px;border:1px solid #3a3d47;background:#1b1e26;color:#fff;font:inherit}.mccaja .aerr{background:#e87c03;border-radius:4px;padding:8px 10px;margin:0}
 #saPanel{position:fixed;inset:0;z-index:93;background:#07080B;display:none;flex-direction:column}#saPanel.on{display:flex}
 .sacab{display:flex;align-items:center;gap:18px;padding:12px 18px;background:#12141a;border-bottom:1px solid #23262f;position:relative}.sacab nav{display:flex;gap:6px;flex:1}.sacab nav button{background:#1b1e26;border:1px solid #2a2d36;color:#fff;border-radius:6px;padding:7px 14px}.sacab nav button.on{background:var(--rojo);border-color:var(--rojo)}.sacab .pmx{position:static}
@@ -757,7 +757,7 @@ async function cargarPelis(){
  pintar();setTimeout(heroArrancar,document.getElementById('intro')?2400:0);cargarRadios();cargarPelis();})();
 </script>
 <script src="podcasts.js?v=3"></script><script src="biblioteca.js?v=2"></script><script src="juegos.js?v=8"></script><script src="dramas.js?v=7"></script><script src="originales.js?v=4"></script><script src="extras.js?v=31"></script><script src="plan10.js?v=2"></script>
-<script type="module" src="cuenta.js?v=15"></script>
+<script type="module" src="cuenta.js?v=16"></script>
 <script>/* si no carga el sistema de cuentas, no dejar la pantalla en espera para siempre */setTimeout(()=>{const a=document.getElementById('acceso');if(a&&a.classList.contains('cargando')){let s=null;try{s=localStorage.getItem('sp_ses')}catch(e){}if(s==='1'){a.className='';a.innerHTML='';}else{a.className='on';a.innerHTML='<div class="acaja"><h1>Sin conexión</h1><p class="asub">No pudimos conectar con SkyNet Play. Revise su internet.</p><button class="abtn" onclick="location.reload()">Reintentar</button></div>';}}},20000);</script>
 </body>
 </html>

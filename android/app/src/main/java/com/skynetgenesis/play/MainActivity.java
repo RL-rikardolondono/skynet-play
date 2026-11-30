@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
     s.setMediaPlaybackRequiresUserGesture(false);
     s.setLoadWithOverviewMode(true);
     s.setUseWideViewPort(true);
-    s.setUserAgentString(s.getUserAgentString() + " SkyNetPlayApp/1.0");
+    s.setUserAgentString(s.getUserAgentString() + " SkyNetPlayApp/1.1" + (BuildConfig.PLAY ? " GooglePlay" : ""));
     CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
     web.setBackgroundColor(Color.BLACK);
     web.setFocusable(true);

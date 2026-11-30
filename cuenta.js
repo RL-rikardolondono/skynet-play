@@ -7,6 +7,7 @@ const ORIGEN = (/skynetplaytv\.com$|skynetgenesis\.com$/.test(location.hostname)
 const WA = 'https://wa.me/573044375758';
 const TERMINOS = 'v2-2026-11-30';
 const APP_TIENDA = /SkyNetPlayApp/.test(navigator.userAgent); // dentro de la app de tienda no van pagos Bold
+const APP_PLAY = /SkyNetPlayApp\/[\d.]+ GooglePlay/.test(navigator.userAgent); // versión de Google Play: sin compras ni enlaces de pago
 
 const N = createClient({ auth: { url: AUTH }, dataApi: { url: DATA } });
 window.SPN = N;
@@ -327,7 +328,7 @@ window.spRequierePlus = funcion => { if (window.esPlus()) return true; verPlus(f
 function verPlus(funcion) {
   let o = $('#plusModal'); if (!o) { o = document.createElement('div'); o.id = 'plusModal'; document.body.appendChild(o); }
   const est = !CU ? '' : CU.estado === 'plus' ? `<p class="pmok">✓ Su plan Plus está activo hasta el <b>${fecha(CU.pagado_hasta)}</b>.</p>` : CU.estado === 'interna' ? `<p class="pmok">✓ Cuenta interna de SkyNet Genesis: Plus sin costo.</p>` : CU.estado === 'prueba' ? `<p class="pmok">⭐ Tiene Plus gratis hasta el <b>${fecha(CU.prueba_hasta)}</b>.</p>` : '';
-  const pago = APP_TIENDA ? `<p class="pmnota">Para activar Plus, entre desde el navegador a <b>skynetplaytv.com</b> con esta misma cuenta.</p>`
+  const pago = APP_PLAY ? `<p class="pmnota">Las compras no están disponibles en esta versión de la app.</p>` : APP_TIENDA ? `<p class="pmnota">Para activar Plus, entre desde el navegador a <b>skynetplaytv.com</b> con esta misma cuenta.</p>`
     : `<div class="pmplanes"><button class="pmplan" data-plan="mensual"><b>Mensual</b><span>$9.900</span><small>al mes</small></button><button class="pmplan dest" data-plan="anual"><em>Ahorre 2 meses</em><b>Anual</b><span>$99.000</span><small>al año</small></button></div><p class="pmnota">Pago seguro con Bold (PSE, tarjetas, Nequi). No se renueva solo: usted decide cuándo pagar.</p>`;
   o.innerHTML = `<div class="pmcaja"><button class="pmx" aria-label="Cerrar">✕</button><div class="pmtop"><small>SKYNET PLAY</small><h2>Plus ⭐</h2>${funcion ? `<p class="pmfun">«${esc(funcion)}» es parte de Plus.</p>` : ''}</div>${est}
    <ul class="pmlista"><li>📺 <b>TODO el contenido</b>: canales, radios, series, capítulos, microdramas, cine y audiolibros (gratis: 10 %)</li><li>🚫 Sin avisos al abrir los canales</li><li>⏱ Sin límite de horas (gratis: 2 horas al día)</li><li>📺 2 pantallas a la vez (gratis: 1)</li><li>🔔 Alertas de partidos en vivo: inicio y goles</li><li>🎮 Todos los juegos (gratis: Triqui)</li><li>🎧 Audiolibros y Biblia completos (gratis: 10 %)</li><li>📱 Sigue sonando con la pantalla apagada</li><li>⏾ Temporizador para dormir</li><li>▦ Ver 4 canales a la vez</li><li>👥 Hasta 6 perfiles para la familia</li><li>🧸 Modo Niños con clave</li><li>⬇ Descargar películas para ver sin internet</li><li>⧉ Ventana flotante · CC subtítulos en español</li></ul>
@@ -342,7 +343,7 @@ window.spVerPlus = verPlus;
 /* ================= MONEDAS (solo productos propios: SkyNet Originales) ================= */
 function verMonedas(motivo) {
   let o = $('#plusModal'); if (!o) { o = document.createElement('div'); o.id = 'plusModal'; document.body.appendChild(o); }
-  const pago = APP_TIENDA ? `<p class="pmnota">Para comprar monedas, entre desde el navegador a <b>skynetplaytv.com</b> con esta misma cuenta.</p>`
+  const pago = APP_PLAY ? `<p class="pmnota">Las compras no están disponibles en esta versión de la app.</p>` : APP_TIENDA ? `<p class="pmnota">Para comprar monedas, entre desde el navegador a <b>skynetplaytv.com</b> con esta misma cuenta.</p>`
     : `<div class="pmplanes"><button class="pmplan" data-mon="50"><b>50 monedas</b><span>$4.900</span><small>1 Original</small></button><button class="pmplan dest" data-mon="120"><em>Más elegido</em><b>120 monedas</b><span>$9.900</span><small>4 Originales</small></button><button class="pmplan" data-mon="300"><b>300 monedas</b><span>$19.900</span><small>10 Originales</small></button></div><p class="pmnota">Pago seguro con Bold (PSE, tarjetas, Nequi). Las monedas no vencen.</p>`;
   o.innerHTML = `<div class="pmcaja"><button class="pmx" aria-label="Cerrar">✕</button><div class="pmtop"><small>SKYNET PLAY</small><h2>Monedas 🪙</h2>${motivo ? `<p class="pmfun">${esc(motivo)}</p>` : ''}</div>
    <p class="pmok">Su saldo: <b>${MON.saldo} monedas</b></p>
@@ -403,18 +404,38 @@ function verCuenta() {
   const est = { plus: '⭐ Plus activo', prueba: '⭐ Plus gratis (prueba)', interna: '⭐ Plus (cuenta interna)', gratis: 'Plan gratis' }[CU.estado] || CU.estado;
   o.innerHTML = `<div class="mccaja"><button class="pmx" aria-label="Cerrar">✕</button><h2>Mi cuenta</h2>
    <dl><dt>Nombre</dt><dd>${esc(CU.nombre || '—')}</dd><dt>Correo</dt><dd>${esc(CU.correo || '—')}</dd><dt>Plan</dt><dd>${est}${CU.estado === 'plus' ? ` · hasta el ${fecha(CU.pagado_hasta)}` : CU.estado === 'prueba' ? ` · hasta el ${fecha(CU.prueba_hasta)}` : ''}</dd><dt>Monedas</dt><dd>🪙 ${MON.saldo}</dd></dl>
-   <div class="mcbots"><button class="abtn" id="mcPlus">${CU.estado === 'plus' ? 'Renovar Plus' : 'Ver Plus'}</button><button class="abtn sec" id="mcMon">🪙 Comprar monedas</button>${CU.super ? '<button class="abtn sec" id="mcPanel">Panel del superadministrador</button>' : ''}<button class="abtn sec" id="mcClave">Cambiar contraseña</button><button class="abtn sec" id="mcSalir">Cerrar sesión</button></div>
-   <p class="mcleg"><a href="#" data-doc="terminos">Términos</a> · <a href="#" data-doc="privacidad">Privacidad y datos</a> · Para borrar su cuenta y sus datos escriba a contacto@skynetgenesis.com</p></div>`;
+   <div class="mcbots"><button class="abtn" id="mcPlus">${CU.estado === 'plus' ? 'Renovar Plus' : 'Ver Plus'}</button>${APP_PLAY ? '' : '<button class="abtn sec" id="mcMon">🪙 Comprar monedas</button>'}${CU.super ? '<button class="abtn sec" id="mcPanel">Panel del superadministrador</button>' : ''}<button class="abtn sec" id="mcClave">Cambiar contraseña</button><button class="abtn sec" id="mcSalir">Cerrar sesión</button></div>
+   <p class="mcleg"><a href="#" data-doc="terminos">Términos</a> · <a href="#" data-doc="privacidad">Privacidad y datos</a> · <a href="#" id="mcBorrar">Eliminar mi cuenta</a></p></div>`;
   o.classList.add('on');
   o.querySelector('.pmx').onclick = () => o.classList.remove('on');
   o.querySelectorAll('[data-doc]').forEach(a => a.onclick = e => { e.preventDefault(); verDoc(a.dataset.doc); });
   $('#mcPlus').onclick = () => { o.classList.remove('on'); verPlus(); };
-  $('#mcMon').onclick = () => { o.classList.remove('on'); verMonedas(); };
+  const mm = $('#mcMon'); if (mm) mm.onclick = () => { o.classList.remove('on'); verMonedas(); };
+  $('#mcBorrar').onclick = e => { e.preventDefault(); borrarCuenta(o); };
   $('#mcSalir').onclick = salir;
   $('#mcClave').onclick = () => cambiarClave(o);
   const p = $('#mcPanel'); if (p) p.onclick = () => { o.classList.remove('on'); panel(); };
 }
 window.spVerCuenta = () => CU && verCuenta();
+
+function borrarCuenta(o) {
+  o.querySelector('.mccaja').innerHTML = `<button class="pmx" aria-label="Cerrar">✕</button><h2>Eliminar mi cuenta</h2>
+   <p class="mcaviso">Se borran para siempre su cuenta, sus perfiles, su historial, Mi lista y sus monedas. Si tiene Plus, se pierde el tiempo que le quede. Esto no se puede deshacer.</p>
+   <form id="fBorrar" class="mcform"><label>Para confirmar escriba <b>ELIMINAR</b><input id="bcTxt" autocomplete="off" required></label><p class="aerr" hidden></p><button class="abtn peligro" type="submit">Eliminar mi cuenta para siempre</button></form>`;
+  o.querySelector('.pmx').onclick = () => o.classList.remove('on');
+  $('#fBorrar').onsubmit = async e => {
+    e.preventDefault(); const b = e.target.querySelector('button'); const p = o.querySelector('.aerr');
+    if ($('#bcTxt').value.trim().toUpperCase() !== 'ELIMINAR') { p.textContent = 'Escriba ELIMINAR para confirmar.'; p.hidden = false; return; }
+    ocupado(b, 'Eliminando…');
+    try {
+      const r = await N.rpc('eliminar_mi_cuenta');
+      if (r.error) { p.textContent = trad(r.error); p.hidden = false; ocupado(b); return; }
+      try { await N.auth.signOut(); } catch (x) {}
+      try { Object.keys(localStorage).filter(k => /^sp_/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (x) {}
+      o.classList.remove('on'); aviso('Su cuenta fue eliminada.'); setTimeout(() => location.reload(), 1500);
+    } catch (x) { p.textContent = trad(x); p.hidden = false; ocupado(b); }
+  };
+}
 
 function cambiarClave(o) {
   o.querySelector('.mccaja').innerHTML = `<button class="pmx" aria-label="Cerrar">✕</button><h2>Cambiar contraseña</h2><form id="fCc" class="mcform"><label>Contraseña actual<input type="password" id="ccA" required autocomplete="current-password"></label><label>Contraseña nueva (mínimo 8)<input type="password" id="ccN" required minlength="8" autocomplete="new-password"></label><p class="aerr" hidden></p><button class="abtn" type="submit">Guardar</button></form>`;
