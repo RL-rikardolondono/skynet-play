@@ -27,13 +27,14 @@ function abrir(i){o=O[i];if(!o)return;if(!libre(o)){desbloquear(o,i);return;}
  cerrar(true);const d=document.createElement('div');d.id='orig';d.innerHTML=`<div class="oimg a"></div><div class="oimg b"></div><div class="osomb"></div>
  <div class="otop"><button class="ox" aria-label="Cerrar">✕</button><b>${esc(o.t)}</b><span>⭐ SkyNet Original</span><button class="ocomp" aria-label="Compartir">↗</button></div>
  <div class="osub"><i></i><p></p></div>
- <div class="ocontrol"><button class="opp" aria-label="Reproducir">❚❚</button><input class="obar" type="range" min="0" max="1000" value="0"><span class="ot">0:00</span></div>
+ <div class="ocontrol"><button class="osalto" data-s="-10" aria-label="Regresar 10 segundos">↺10</button><button class="opp" aria-label="Reproducir">❚❚</button><button class="osalto" data-s="10" aria-label="Adelantar 10 segundos">10↻</button><input class="obar" type="range" min="0" max="1000" value="0"><span class="ot">0:00</span></div>
  <div class="oinicio"><h1>${esc(o.t)}</h1><p>${esc(o.sinopsis||'')}</p><div class="obots"><button class="oplay">▶ Ver ahora</button>${corazon(o,i,1)}</div></div>`;
  document.body.appendChild(d);document.body.classList.add('conorig');
  d.querySelector('.oimg.a').style.backgroundImage=`url('originales/${o.id}/portada.webp')`;
  au=new Audio(`originales/${o.id}/audio.mp3`);au.preload='auto';
  const vis=(window.spOrigPos||{})[o.id];
- d.querySelector('.ox').onclick=()=>cerrar();
+ d.querySelector('.ox').onclick=()=>{cerrar();if(history.state&&history.state.orig){try{history.back()}catch(e){}}};
+ d.querySelectorAll('.osalto').forEach(b=>b.onclick=()=>{if(au&&au.duration)au.currentTime=Math.max(0,Math.min(au.duration-0.5,au.currentTime+(+b.dataset.s)));});
  d.querySelector('.ocomp').onclick=()=>compartir(o);
  d.querySelector('.oplay').onclick=()=>{d.querySelector('.oinicio').remove();if(vis)au.currentTime=vis;au.play().catch(()=>{});bucle();};
  d.querySelector('.opp').onclick=()=>{au.paused?au.play():au.pause();};
@@ -83,7 +84,7 @@ const st=document.createElement('style');st.textContent=`
 #orig .osub p{margin:0;font:600 clamp(17px,2.6vw,26px)/1.35 'Public Sans';text-shadow:0 2px 8px #000,0 0 2px #000}
 #orig .ocontrol{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:16px;z-index:2}
 #orig .opp{background:#e50914;border:0;color:#fff;width:44px;height:44px;border-radius:50%;font-size:16px;cursor:pointer}
-#orig .obar{flex:1;accent-color:#e50914}#orig .ot{font-size:13px;color:#ddd;min-width:90px;text-align:right}
+#orig .osalto{background:rgba(255,255,255,.14);border:0;color:#fff;width:44px;height:44px;border-radius:50%;font:700 13px sans-serif;cursor:pointer}#orig .obar{flex:1;accent-color:#e50914}#orig .ot{font-size:13px;color:#ddd;min-width:90px;text-align:right}
 #orig .oinicio{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:flex-end;padding:8vh 6vw;background:linear-gradient(0deg,rgba(0,0,0,.92),rgba(0,0,0,.2) 70%)}
 #orig .oinicio h1{font:800 clamp(34px,6vw,64px) 'Barlow Condensed';margin:0 0 10px}#orig .oinicio p{max-width:640px;color:#ddd;font-size:17px;line-height:1.5}
 #orig .obots{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}#orig .ofavL{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:14px 22px;font:800 18px 'Barlow Condensed';cursor:pointer}#orig .ofavL.si{background:#14A38B;border-color:#14A38B}
