@@ -36,7 +36,7 @@ const A=O.querySelector('.jarea'),INFO=O.querySelector('.jinfo');let actual=null
 function cerrar(hist){const ab=O.classList.contains('on');O.classList.remove('on');if(ab&&!hist&&history.state&&history.state.sp==='juego'){try{history.back()}catch(e){}}if(limpiar)limpiar();limpiar=null;A.innerHTML='';document.body.style.overflow='';}
 O.querySelector('.jcerrar').onclick=()=>cerrar();O.querySelector('.jatras').onclick=()=>cerrar();O.querySelector('.jinic').onclick=()=>{cerrar();setTimeout(()=>{window.ir&&ir('Inicio');scrollTo(0,0);},150);};addEventListener('popstate',()=>{if(O.classList.contains('on'))cerrar(true);});O.querySelector('.jnuevo').onclick=()=>abrir(actual);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&O.classList.contains('on'))cerrar();});
-function abrir(id){const j=J.find(x=>x.id===id);if(!j)return;if(!j.g&&!plus()){window.spRequierePlus&&spRequierePlus('Juego: '+j.t);return;}
+function abrir(id){const j=J.find(x=>x.id===id);if(!j)return;try{window.contar&&contar('juego',id)}catch(e){}if(!j.g&&!plus()){window.spRequierePlus&&spRequierePlus('Juego: '+j.t);return;}
  if(limpiar)limpiar();limpiar=null;actual=id;if(!O.classList.contains('on')){try{history.pushState({sp:'juego'},'')}catch(e){}}O.querySelector('.jcab b').textContent='🎮 '+j.t;INFO.textContent='';A.innerHTML='';O.classList.add('on');document.body.style.overflow='hidden';
  try{window.toast&&0;}catch(e){}JUEGOS[id]();}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-juego]');if(!t)return;e.preventDefault();e.stopPropagation();abrir(t.dataset.juego);},true);

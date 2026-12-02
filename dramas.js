@@ -18,7 +18,9 @@ setInterval(()=>{try{if(typeof ytP==='undefined'||!ytP||!ytP.getVideoData||!ytP.
 fetch('dramas.json?v=2').then(r=>r.json()).then(j=>{D=j;window.DRAMAS=D;preparar();try{if(typeof pintar==='function')pintar();}catch(e){}deEnlace();}).catch(()=>{});
 const tarjeta=(i,pr)=>{const d=D[i],l=libre(i);return `<div class="tarjeta drama${l?'':' bloq'}" data-drama="${i}"><div class="img foto" style="background-image:url('https://i.ytimg.com/vi/${d.id}/hqdefault.jpg');position:relative"><span class="tag">${EMO[d.c]||'🎬'} ${esc(d.c)}</span>${d.m?`<span class="dmin">${d.m} min</span>`:''}${l?'':'<span class="plusMini">🔒 PLUS</span>'}<button class="dcomp" data-dshare="${i}" aria-label="Compartir" title="Compartir">↗</button><button class="dcomp dfav${FAV().includes(d.id)?' si':''}" data-dfav="${i}" aria-label="Mi lista" title="Mi lista">${FAV().includes(d.id)?'♥':'♡'}</button>${pr?`<span class="dprog"><i style="width:${pr}%"></i></span>`:''}</div><div class="nom">${esc(d.t)}</div><div class="det">${esc(d.o)}</div></div>`;};
 const idx=c=>D.map((d,i)=>(!c||d.c===c)?i:-1).filter(i=>i>=0);
-const ordenar=L=>[...L.filter(libre),...L.filter(i=>!libre(i))];
+const pv=i=>(window.vistas?vistas('drama-'+String(D[i].id).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)):0);
+const porPV=L=>L.map((i,k)=>[i,pv(i),k]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).map(x=>x[0]);
+const ordenar=L=>[...porPV(L.filter(libre)),...porPV(L.filter(i=>!libre(i)))];
 // mezcla del día: cambia cada día, igual para todos
 const delDia=n=>{const s=new Date().toISOString().slice(0,10);let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))|0;const L=D.map((_,i)=>i);for(let k=L.length-1;k>0;k--){h=(Math.imul(h,1103515245)+12345)|0;const j=Math.abs(h)%(k+1);[L[k],L[j]]=[L[j],L[k]];}return L.slice(0,n);};
 window.spDramasSeguir=()=>{if(!D.length)return [];return VIS.get().map(x=>{const i=D.findIndex(d=>d.id===x.id);return i<0?'':tarjeta(i,Math.max(3,Math.min(97,Math.round(x.pos/(x.dur||1)*100))));}).filter(Boolean).slice(0,10);};
@@ -37,7 +39,7 @@ document.addEventListener('click',e=>{
  const fv=e.target.closest('[data-dfav]');if(fv){e.preventDefault();e.stopPropagation();const d=D[+fv.dataset.dfav];if(!d)return;let L=FAV();const si=L.includes(d.id);L=si?L.filter(x=>x!==d.id):[d.id,...L];try{localStorage.setItem('sp_dfav',JSON.stringify(L.slice(0,200)))}catch(x){}document.querySelectorAll(`[data-dfav="${fv.dataset.dfav}"]`).forEach(b=>{b.classList.toggle('si',!si);b.textContent=si?'♡':'♥';});window.toast&&toast(si?'Quitado de Mi lista':'♥ Agregado a Mi lista');if(typeof menu==='function')menu();return;}
  const sh=e.target.closest('[data-dshare]');if(sh){e.preventDefault();e.stopPropagation();compartir(+sh.dataset.dshare);return;}
  const t=e.target.closest('[data-drama]');if(!t)return;e.stopPropagation();abrir(+t.dataset.drama);},true);
-function abrir(k){const d=D[k];if(!d)return;
+function abrir(k){const d=D[k];if(!d)return;try{window.contar&&contar('drama',d.id)}catch(e){}
  if(!libre(k)){window.spRequierePlus&&spRequierePlus('Todos los microdramas');return;}
  let i=CANALES.findIndex(c=>c.dramaId===d.id);
  if(i<0){CANALES.push({n:d.t,ytv:[d.id],ord:1,uno:1,g:'_drama',dramaId:d.id,l:'https://i.ytimg.com/vi/'+d.id+'/hqdefault.jpg'});i=CANALES.length-1;}

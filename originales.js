@@ -23,7 +23,7 @@ function desbloquear(x,i){let d=document.getElementById('odesb');if(!d){d=docume
  d.querySelector('.odsi').onclick=async e=>{if(!alc){c();window.spVerMonedas&&spVerMonedas('«'+x.t+'» cuesta 30 monedas.');return;}
   const b=e.target;b.disabled=true;b.textContent='Desbloqueando…';const r=window.spGastarMonedas?await spGastarMonedas('original:'+x.id):{ok:false};
   if(r&&r.ok){c();window.toast&&toast('⭐ ¡Desbloqueado! Ya es suyo.');abrir(i);}else{b.disabled=false;b.textContent='Desbloquear con 30 🪙';window.toast&&toast(r&&r.error==='saldo'?'No le alcanzan las monedas.':'No se pudo desbloquear. Intente de nuevo.');}};}
-function abrir(i){o=O[i];if(!o)return;if(!libre(o)){desbloquear(o,i);return;}
+function abrir(i){o=O[i];if(!o)return;try{window.contar&&contar('orig',o.id)}catch(e){}if(!libre(o)){desbloquear(o,i);return;}
  cerrar(true);const d=document.createElement('div');d.id='orig';d.innerHTML=`<div class="oimg a"></div><div class="oimg b"></div><div class="osomb"></div>
  <div class="otop"><button class="ox" aria-label="Regresar" title="Regresar">‹</button><button class="oinic" aria-label="Ir al Inicio" title="Inicio">⌂</button><b>${esc(o.t)}</b><span>⭐ SkyNet Original</span><button class="ocomp" aria-label="Compartir">↗</button></div>
  <div class="osub"><i></i><p></p></div>
