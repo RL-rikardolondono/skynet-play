@@ -21,5 +21,7 @@ jobs:
         with:
           tag_name: windows-1.4
           name: SkyNet Play para Windows 1.4
-          files: desktop/dist/SkyNetPlay-Windows.exe
+          files: |
+            desktop/dist/SkyNetPlay-Windows.exe
+            desktop/dist/SkyNetPlay-Store.appx
           make_latest: true

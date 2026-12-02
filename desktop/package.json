@@ -5,14 +5,53 @@
   "description": "SkyNet Play para Windows",
   "author": "SkyNet Genesis S.A.S.",
   "main": "main.js",
-  "scripts": { "dist": "electron-builder --win nsis --publish never" },
-  "devDependencies": { "electron": "^33.2.0", "electron-builder": "^25.1.8" },
+  "scripts": {
+    "dist": "electron-builder --win nsis appx --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
   "build": {
     "appId": "com.skynetgenesis.play",
     "productName": "SkyNet Play",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "preload.js", "package.json"],
-    "win": { "target": "nsis", "icon": "build/icon.png", "artifactName": "SkyNetPlay-Windows.exe" },
-    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "SkyNet Play" }
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "appx"
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "SkyNetPlay-Windows.exe"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "SkyNet Play"
+    },
+    "appx": {
+      "identityName": "SkyNetGenesis.SkyNetPlay",
+      "publisher": "CN=PENDIENTE-PARTNER-CENTER",
+      "publisherDisplayName": "SkyNet Genesis",
+      "displayName": "SkyNet Play",
+      "applicationId": "SkyNetPlay",
+      "backgroundColor": "#000000",
+      "languages": [
+        "es-CO",
+        "es-ES",
+        "en-US"
+      ],
+      "artifactName": "SkyNetPlay-Store.appx"
+    }
   }
 }
