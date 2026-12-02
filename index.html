@@ -647,6 +647,10 @@ function salto(s){despertar();if($('#visor').classList.contains('yt')&&ytP&&ytP.
 $('#ytm10').onclick=()=>salto(-10);$('#ytp10').onclick=()=>salto(10);$('#vm10').onclick=()=>salto(-10);$('#vp10').onclick=()=>salto(10);
 $('#yttapa').addEventListener('dblclick',e=>{const r=e.currentTarget.getBoundingClientRect();salto(e.clientX<r.left+r.width/2?-10:10);});
 /* instalar como app */
+/* pantalla encendida mientras el visor esta abierto (como Netflix) */
+(function(){let wl=null;const v=()=>document.getElementById('visor');const on=()=>{const x=v();return x&&x.classList.contains('abierto')&&document.visibilityState==='visible';};
+async function sync(){try{if(on()){if(!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}}else if(wl){await wl.release();wl=null;}}catch(e){}}
+addEventListener('load',()=>{const x=v();if(x)new MutationObserver(sync).observe(x,{attributes:true,attributeFilter:['class']});sync();});document.addEventListener('visibilitychange',sync);})();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 let instEv=null;$('#instalar').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;$('#instalar').style.display='none';};addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;const b=$('#instalar');if(b)b.style.display='';});
 /* modo niños */
