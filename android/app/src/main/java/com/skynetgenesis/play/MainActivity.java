@@ -6,7 +6,9 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.window.OnBackInvokedDispatcher;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -46,7 +48,7 @@ public class MainActivity extends Activity {
     s.setMediaPlaybackRequiresUserGesture(false);
     s.setLoadWithOverviewMode(true);
     s.setUseWideViewPort(true);
-    s.setUserAgentString(s.getUserAgentString() + " SkyNetPlayApp/1.2" + (BuildConfig.PLAY ? " GooglePlay" : ""));
+    s.setUserAgentString(s.getUserAgentString() + " SkyNetPlayApp/1.3" + (BuildConfig.PLAY ? " GooglePlay" : ""));
     web.addJavascriptInterface(new Puente(), "SkyNetApp");
     CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
     web.setBackgroundColor(Color.BLACK);
@@ -73,6 +75,9 @@ public class MainActivity extends Activity {
       @Override public void onPermissionRequest(PermissionRequest r) { r.deny(); }
     });
 
+    // Android 13+ (y obligatorio con targetSdk 36): el boton atras llega por aqui, no por onKeyDown
+    if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::atras);
+
     String url = "https://" + HOST + "/" + (esTV() ? "?tv=1" : "");
     if (b == null) web.loadUrl(url); else web.restoreState(b);
   }
@@ -97,14 +102,17 @@ public class MainActivity extends Activity {
 
   @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) esconderBarras(); }
 
+  private void atras() {
+    if (pantallaCompleta != null) { salirCompleta(); return; }
+    // la propia página decide (cierra el reproductor, pide confirmar para salir)
+    if (!web.canGoBack()) { finish(); return; }
+    web.goBack();
+  }
+
+  @Override public void onBackPressed() { atras(); }
+
   @Override public boolean onKeyDown(int k, KeyEvent e) {
-    if (k == KeyEvent.KEYCODE_BACK) {
-      if (pantallaCompleta != null) { salirCompleta(); return true; }
-      // la propia página decide (cierra el reproductor, pide confirmar para salir)
-      if (!web.canGoBack()) { finish(); return true; }
-      web.goBack();
-      return true;
-    }
+    if (k == KeyEvent.KEYCODE_BACK) { atras(); return true; }
     if (k == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || k == KeyEvent.KEYCODE_MEDIA_PLAY || k == KeyEvent.KEYCODE_MEDIA_PAUSE) {
       web.evaluateJavascript("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}))", null); return true;
     }
