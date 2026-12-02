@@ -12,6 +12,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -35,6 +36,7 @@ public class MainActivity extends Activity {
     web = new WebView(this);
     raiz.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     setContentView(raiz);
+    raiz.setKeepScreenOn(true); web.setKeepScreenOn(true);
     esconderBarras();
 
     WebSettings s = web.getSettings();
@@ -44,7 +46,8 @@ public class MainActivity extends Activity {
     s.setMediaPlaybackRequiresUserGesture(false);
     s.setLoadWithOverviewMode(true);
     s.setUseWideViewPort(true);
-    s.setUserAgentString(s.getUserAgentString() + " SkyNetPlayApp/1.1" + (BuildConfig.PLAY ? " GooglePlay" : ""));
+    s.setUserAgentString(s.getUserAgentString() + " SkyNetPlayApp/1.2" + (BuildConfig.PLAY ? " GooglePlay" : ""));
+    web.addJavascriptInterface(new Puente(), "SkyNetApp");
     CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
     web.setBackgroundColor(Color.BLACK);
     web.setFocusable(true);
@@ -62,7 +65,7 @@ public class MainActivity extends Activity {
     web.setWebChromeClient(new WebChromeClient() {
       @Override public void onShowCustomView(View v, CustomViewCallback cb) {
         if (pantallaCompleta != null) { cb.onCustomViewHidden(); return; }
-        pantallaCompleta = v; cbCompleta = cb;
+        pantallaCompleta = v; cbCompleta = cb; v.setKeepScreenOn(true);
         raiz.addView(v, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         web.setVisibility(View.GONE); esconderBarras();
       }
@@ -112,6 +115,17 @@ public class MainActivity extends Activity {
 
   @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); web.saveState(b); }
   @Override protected void onPause() { super.onPause(); web.onPause(); }
-  @Override protected void onResume() { super.onResume(); web.onResume(); }
+  @Override protected void onResume() { super.onResume(); web.onResume(); encender(true); }
+
+  private void encender(boolean on) {
+    if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    if (raiz != null) raiz.setKeepScreenOn(true);
+    if (web != null) web.setKeepScreenOn(true);
+  }
+
+  // la pagina avisa cuando hay un video abierto
+  public class Puente {
+    @JavascriptInterface public void pantalla(final boolean on) { runOnUiThread(() -> encender(true)); }
+  }
   @Override protected void onDestroy() { if (web != null) { web.destroy(); } super.onDestroy(); }
 }

@@ -6,14 +6,16 @@ android {
     applicationId 'com.skynetgenesis.play'
     minSdk 24
     targetSdk 36
-    versionCode 4
-    versionName '1.1'
+    versionCode 5
+    versionName '1.2'
   }
   buildFeatures { buildConfig true }
+  // llave fija para el APK de descarga directa: asi las actualizaciones se instalan encima
+  signingConfigs { debug { storeFile file('skynet-debug.keystore'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' } }
   buildTypes {
     // release = AAB de Google Play (sin compras); debug = APK de descarga directa
     release { minifyEnabled false; buildConfigField 'boolean', 'PLAY', 'true' }
-    debug { buildConfigField 'boolean', 'PLAY', 'false' }
+    debug { signingConfig signingConfigs.debug; buildConfigField 'boolean', 'PLAY', 'false' }
   }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
