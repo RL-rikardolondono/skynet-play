@@ -3,11 +3,11 @@
 // por medio de SkyNetApp.pedir; el video pasa por el intermediario con CORS de los canales.
 (function(){
 const PX='https://skynetplay-tv.vokkia.workers.dev/?u=';
-const APP=window.SkyNetApp&&typeof SkyNetApp.pedir==='function';
+const APP=!!(window.SkyNetApp&&(typeof SkyNetApp.pedir==='function'||typeof SkyNetApp.pedirP==='function'));
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let N=0;const ESP={};
 window.__spResp=(id,st,body)=>{const f=ESP[id];if(!f)return;delete ESP[id];f(st,body);};
-function pedir(url,auth){return new Promise((ok,mal)=>{const id=++N;ESP[id]=(st,b)=>{if(st>=200&&st<300){try{ok(JSON.parse(b))}catch(e){mal(e)}}else mal(new Error('HTTP '+st));};setTimeout(()=>{if(ESP[id]){delete ESP[id];mal(new Error('tiempo'))}},25000);SkyNetApp.pedir(id,url,auth||'');});}
+function pedir(url,auth){if(window.SkyNetApp&&typeof SkyNetApp.pedirP==='function')return SkyNetApp.pedirP(url,auth||'').then(([st,b])=>{if(st>=200&&st<300)return JSON.parse(b);throw new Error('HTTP '+st);});return new Promise((ok,mal)=>{const id=++N;ESP[id]=(st,b)=>{if(st>=200&&st<300){try{ok(JSON.parse(b))}catch(e){mal(e)}}else mal(new Error('HTTP '+st));};setTimeout(()=>{if(ESP[id]){delete ESP[id];mal(new Error('tiempo'))}},25000);SkyNetApp.pedir(id,url,auth||'');});}
 let S=null;
 function cid(){let c=localStorage.getItem('sp_pcid');if(!c){c=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));localStorage.setItem('sp_pcid',c);}return c;}
 async function sesion(){
