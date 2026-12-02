@@ -157,7 +157,7 @@ body.ninos .promo{display:none}
 #radioUI .vol{display:flex;gap:12px;align-items:center}
 #radioUI .vol button{background:#fff;color:#000;border:0;border-radius:50%;width:62px;height:62px;font-size:24px}
 /* ident de carga */
-#ident{position:absolute;inset:0;z-index:4;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;transition:opacity .5s}
+#ident .iboton{position:absolute;top:max(14px,env(safe-area-inset-top));left:14px;z-index:6;width:48px;height:48px;border-radius:50%;border:1px solid #444;background:rgba(30,30,30,.85);color:#fff;font:700 30px/1 sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer}#ident #iinicio{left:72px;font-size:24px}#ident{position:absolute;inset:0;z-index:4;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;transition:opacity .5s}
 #ident.fuera{opacity:0;pointer-events:none}
 #ident .aro{position:relative;width:170px;height:170px}
 #ident .aro:before{content:'';position:absolute;inset:-10px;border-radius:50%;border:4px solid transparent;border-top-color:var(--rojo2);border-right-color:var(--rojo);animation:gira 1s linear infinite;filter:drop-shadow(0 0 12px rgba(255,77,94,.7))}
@@ -446,7 +446,7 @@ body:has(#visor.abierto:not(.mini)) #plusBanda{display:none}
  <div id="yttapa"></div><div class="marcaSP">SKYNET <b>PLAY</b></div>
  <div id="ytctl"><button id="ytant" aria-label="Anterior">⏮</button><button id="ytm10" class="salto" aria-label="Atrasar 10 segundos">↺<small>10</small></button><button id="ytpp" aria-label="Pausa">❚❚</button><button id="ytp10" class="salto" aria-label="Adelantar 10 segundos">↻<small>10</small></button><button id="ytsig" aria-label="Siguiente">⏭</button><span id="ytt">0:00</span><input type="range" id="ytbar" min="0" max="1000" value="0" aria-label="Avance"><span id="ytd">0:00</span><button id="ytmute" aria-label="Sonido">🔊</button><button id="ytfs" aria-label="Pantalla completa">⛶</button></div>
  <div id="radioUI"></div>
- <div id="ident"><div class="aro"><div id="ilogo"></div></div><div class="nom" id="inom"></div>
+ <div id="ident"><button class="iboton" id="iatras" aria-label="Regresar">‹</button><button class="iboton" id="iinicio" aria-label="Inicio">⌂</button><div class="aro"><div id="ilogo"></div></div><div class="nom" id="inom"></div>
   <div class="err">Este canal no responde en este momento.<br><button class="btn rojo" id="ivolver">Ver otro canal</button></div>
   <div class="marca2">SKYNET <b>PLAY</b></div></div>
 </div>
@@ -754,7 +754,7 @@ async function abrirPeli(p){ultimo=()=>abrirPeli(p);contar('cine',p.id);epAct=nu
 function cerrar(sil){$('#visor').classList.remove('yt','vod');clearInterval(ytRT);if(hls){hls.destroy();hls=null;}if(ytP){try{ytP.destroy()}catch(e){}ytP=null;}const m=$('#med');if(m){m.pause();m.removeAttribute('src');m.load&&m.load();}
  $('#vmedio').innerHTML='';const ui=$('#radioUI');ui.innerHTML='';ui.style.display='none';
  if(!sil){$('#visor').classList.remove('abierto','mini');document.body.style.overflow='';actual=-1;epAct=null;if(seccion==='Inicio'){pintar();heroArrancar();}}}
-$('#cerrar').onclick=()=>cerrar();$('#minimizar').onclick=minimizar;$('#mexp').onclick=e=>{e.stopPropagation();agrandar();};$('#mcer').onclick=e=>{e.stopPropagation();cerrar();};$('#minictl').onclick=agrandar;$('#ivolver').onclick=()=>cerrar();
+$('#cerrar').onclick=()=>cerrar();$('#minimizar').onclick=minimizar;$('#mexp').onclick=e=>{e.stopPropagation();agrandar();};$('#mcer').onclick=e=>{e.stopPropagation();cerrar();};$('#minictl').onclick=agrandar;$('#ivolver').onclick=()=>cerrar();$('#iatras').onclick=e=>{e.stopPropagation();cerrar();};$('#iinicio').onclick=e=>{e.stopPropagation();cerrar();setTimeout(()=>{try{ir('Inicio');scrollTo(0,0)}catch(x){}},150);};
 document.addEventListener('keydown',e=>{const V=$('#visor');if(!V.classList.contains('abierto')||V.classList.contains('mini')){if(e.key==='Escape'&&$('#ficha').classList.contains('abierta'))cerrarFicha();return;}if(e.key==='Escape')minimizar();const SK=V.classList.contains('vod')||!!epAct;if(SK&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();salto(e.key==='ArrowLeft'?-10:10);return;}
  const z=d=>{e.preventDefault();epAct?zapEp(d):zap(d);};if((actual>=0||epAct)&&(e.key==='ArrowRight'||e.key==='ArrowUp'))z(1);if((actual>=0||epAct)&&(e.key==='ArrowLeft'||e.key==='ArrowDown'))z(-1);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)heroParar();else if(seccion==='Inicio'&&!$('#visor').classList.contains('abierto'))heroArrancar();});
