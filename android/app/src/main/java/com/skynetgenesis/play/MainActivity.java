@@ -48,7 +48,7 @@ public class MainActivity extends Activity {
     s.setMediaPlaybackRequiresUserGesture(false);
     s.setLoadWithOverviewMode(true);
     s.setUseWideViewPort(true);
-    s.setUserAgentString(s.getUserAgentString() + " SkyNetPlayApp/1.3" + (BuildConfig.PLAY ? " GooglePlay" : ""));
+    s.setUserAgentString(s.getUserAgentString() + " SkyNetPlayApp/1.4" + (BuildConfig.PLAY ? " GooglePlay" : ""));
     web.addJavascriptInterface(new Puente(), "SkyNetApp");
     CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
     web.setBackgroundColor(Color.BLACK);
@@ -134,6 +134,34 @@ public class MainActivity extends Activity {
   // la pagina avisa cuando hay un video abierto
   public class Puente {
     @JavascriptInterface public void pantalla(final boolean on) { runOnUiThread(() -> encender(true)); }
+    // Pide datos de Pluto TV desde el propio telefono (catalogo del pais del usuario).
+    @JavascriptInterface public void pedir(final int id, final String url, final String auth) {
+      new Thread(() -> {
+        int st = 0; String cuerpo = "";
+        java.net.HttpURLConnection c = null;
+        try {
+          java.net.URL u = new java.net.URL(url);
+          String h = u.getHost();
+          if (!"https".equals(u.getProtocol()) || !(h.equals("pluto.tv") || h.endsWith(".pluto.tv"))) throw new Exception("no permitido");
+          c = (java.net.HttpURLConnection) u.openConnection();
+          c.setConnectTimeout(15000); c.setReadTimeout(20000);
+          c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36");
+          c.setRequestProperty("Accept", "application/json");
+          if (auth != null && auth.length() > 0) c.setRequestProperty("Authorization", auth);
+          st = c.getResponseCode();
+          java.io.InputStream in = st >= 400 ? c.getErrorStream() : c.getInputStream();
+          if (in != null) {
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[16384]; int n;
+            while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+            cuerpo = bo.toString("UTF-8");
+          }
+        } catch (Exception e) { if (st == 0) st = 599; cuerpo = String.valueOf(e.getMessage()); }
+        finally { if (c != null) c.disconnect(); }
+        final String js = "window.__spResp&&__spResp(" + id + "," + st + "," + org.json.JSONObject.quote(cuerpo) + ")";
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });
+      }).start();
+    }
   }
   @Override protected void onDestroy() { if (web != null) { web.destroy(); } super.onDestroy(); }
 }
