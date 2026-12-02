@@ -25,7 +25,7 @@ function desbloquear(x,i){let d=document.getElementById('odesb');if(!d){d=docume
   if(r&&r.ok){c();window.toast&&toast('⭐ ¡Desbloqueado! Ya es suyo.');abrir(i);}else{b.disabled=false;b.textContent='Desbloquear con 30 🪙';window.toast&&toast(r&&r.error==='saldo'?'No le alcanzan las monedas.':'No se pudo desbloquear. Intente de nuevo.');}};}
 function abrir(i){o=O[i];if(!o)return;if(!libre(o)){desbloquear(o,i);return;}
  cerrar(true);const d=document.createElement('div');d.id='orig';d.innerHTML=`<div class="oimg a"></div><div class="oimg b"></div><div class="osomb"></div>
- <div class="otop"><button class="ox" aria-label="Cerrar">✕</button><b>${esc(o.t)}</b><span>⭐ SkyNet Original</span><button class="ocomp" aria-label="Compartir">↗</button></div>
+ <div class="otop"><button class="ox" aria-label="Regresar" title="Regresar">‹</button><button class="oinic" aria-label="Ir al Inicio" title="Inicio">⌂</button><b>${esc(o.t)}</b><span>⭐ SkyNet Original</span><button class="ocomp" aria-label="Compartir">↗</button></div>
  <div class="osub"><i></i><p></p></div>
  <div class="ocontrol"><button class="osalto" data-s="-10" aria-label="Regresar 10 segundos">↺10</button><button class="opp" aria-label="Reproducir">❚❚</button><button class="osalto" data-s="10" aria-label="Adelantar 10 segundos">10↻</button><input class="obar" type="range" min="0" max="1000" value="0"><span class="ot">0:00</span></div>
  <div class="oinicio"><h1>${esc(o.t)}</h1><p>${esc(o.sinopsis||'')}</p><div class="obots"><button class="oplay">▶ Ver ahora</button>${corazon(o,i,1)}</div></div>`;
@@ -35,6 +35,7 @@ function abrir(i){o=O[i];if(!o)return;if(!libre(o)){desbloquear(o,i);return;}
  const vis=(window.spOrigPos||{})[o.id];
  d.querySelector('.ox').onclick=()=>{cerrar();if(history.state&&history.state.orig){try{history.back()}catch(e){}}};
  d.querySelectorAll('.osalto').forEach(b=>b.onclick=()=>{if(au&&au.duration)au.currentTime=Math.max(0,Math.min(au.duration-0.5,au.currentTime+(+b.dataset.s)));});
+ d.querySelector('.oinic').onclick=()=>{d.querySelector('.ox').onclick();setTimeout(()=>{window.ir&&ir('Inicio');scrollTo(0,0);},150);};
  d.querySelector('.ocomp').onclick=()=>compartir(o);
  d.querySelector('.oplay').onclick=()=>{d.querySelector('.oinicio').remove();if(vis)au.currentTime=vis;au.play().catch(()=>{});bucle();};
  d.querySelector('.opp').onclick=()=>{au.paused?au.play():au.pause();};
@@ -78,7 +79,7 @@ const st=document.createElement('style');st.textContent=`
 #orig .osomb{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 22%,transparent 55%,rgba(0,0,0,.85))}
 #orig .otop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:14px 16px;z-index:2}
 #orig .otop b{font:800 22px 'Barlow Condensed';letter-spacing:.5px;flex:1}#orig .otop span{color:#ffd166;font-size:12px}
-#orig .otop button{background:rgba(0,0,0,.5);border:0;color:#fff;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer}
+#orig .otop button{background:rgba(0,0,0,.5);border:0;color:#fff;width:44px;height:44px;border-radius:50%;font-size:24px;line-height:1;cursor:pointer}
 #orig .osub{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);width:min(900px,92%);text-align:center;opacity:0;transition:opacity .3s;z-index:2}
 #orig .osub.on{opacity:1}#orig .osub i{display:block;font-style:normal;color:#ffd166;font:700 14px 'Public Sans';letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
 #orig .osub p{margin:0;font:600 clamp(17px,2.6vw,26px)/1.35 'Public Sans';text-shadow:0 2px 8px #000,0 0 2px #000}

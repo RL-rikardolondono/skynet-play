@@ -430,7 +430,7 @@ body:has(#visor.abierto:not(.mini)) #plusBanda{display:none}
 <div id="ficha"><div class="caja"><div class="ban" id="fban"><button class="x" id="fx" aria-label="Cerrar">✕</button><div class="info"><h2 id="ftit"></h2><div class="meta" id="fmeta"></div><button class="btn play" id="fver">▶&nbsp; Ver</button></div></div><div class="cuerpo"><div class="temps" id="ftemps"></div><div class="caps" id="fcaps"></div></div></div></div>
 
 <div id="visor" role="dialog" aria-modal="true">
- <div class="top"><button class="min" id="minimizar" aria-label="Minimizar">⌄</button><h3 id="vtitulo"></h3><span class="envivo" id="vvivo">EN VIVO</span><button class="rec" id="vcast" aria-label="Enviar a la TV" title="Enviar a la TV">📺</button><button class="rec" id="vrec" aria-label="Recargar" title="Recargar">⟳</button><button class="fav" id="vfav" aria-label="Mi lista">♡</button><button id="cerrar" aria-label="Cerrar">✕</button></div>
+ <div class="top"><button class="min" id="minimizar" aria-label="Minimizar">⌄</button><h3 id="vtitulo"></h3><span class="envivo" id="vvivo">EN VIVO</span><button class="rec" id="vcast" aria-label="Enviar a la TV" title="Enviar a la TV">📺</button><button class="rec" id="vrec" aria-label="Recargar" title="Recargar">⟳</button><button class="fav" id="vfav" aria-label="Mi lista">♡</button><button class="rec" id="vinicio" aria-label="Ir al Inicio" title="Inicio">⌂</button><button id="cerrar" aria-label="Cerrar">✕</button></div>
  <div id="minictl"><button id="mexp" aria-label="Agrandar">⤢</button><button id="mcer" aria-label="Cerrar">✕</button></div>
  <button class="zap izq" id="zant" aria-label="Canal anterior">‹</button><button class="zap der" id="zsig" aria-label="Canal siguiente">›</button>
  <div id="vmedio"></div>
@@ -656,6 +656,7 @@ async function sync(){try{window.SkyNetApp&&SkyNetApp.pantalla(on())}catch(e){}i
 const reint=()=>{if(on()&&(pend||!wl))sync();};
 addEventListener('load',()=>{const x=v();if(x)new MutationObserver(sync).observe(x,{attributes:true,attributeFilter:['class']});sync();});document.addEventListener('visibilitychange',sync);
 addEventListener('pointerdown',reint,true);addEventListener('keydown',reint,true);setInterval(()=>{if(on()&&!wl&&ns&&ns.paused)sync();},20000);})();
+document.addEventListener('click',e=>{if(e.target.closest('#vinicio')){const c=document.getElementById('cerrar');c&&c.click();setTimeout(()=>{try{ir('Inicio');scrollTo(0,0)}catch(x){}},150);}});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 let instEv=null;$('#instalar').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;$('#instalar').style.display='none';};addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;const b=$('#instalar');if(b)b.style.display='';});
 /* modo niños */
@@ -766,7 +767,7 @@ async function cargarPelis(){
  try{SERIES=await (await fetch('series.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}
  pintar();setTimeout(heroArrancar,document.getElementById('intro')?2400:0);cargarRadios();cargarPelis();})();
 </script>
-<script src="podcasts.js?v=3"></script><script src="biblioteca.js?v=2"></script><script src="juegos.js?v=9"></script><script src="dramas.js?v=7"></script><script src="originales.js?v=5"></script><script src="extras.js?v=31"></script><script src="plan10.js?v=2"></script>
+<script src="podcasts.js?v=3"></script><script src="biblioteca.js?v=2"></script><script src="juegos.js?v=10"></script><script src="dramas.js?v=7"></script><script src="originales.js?v=6"></script><script src="extras.js?v=31"></script><script src="plan10.js?v=2"></script>
 <script type="module" src="cuenta.js?v=16"></script>
 <script>/* si no carga el sistema de cuentas, no dejar la pantalla en espera para siempre */setTimeout(()=>{const a=document.getElementById('acceso');if(a&&a.classList.contains('cargando')){let s=null;try{s=localStorage.getItem('sp_ses')}catch(e){}if(s==='1'){a.className='';a.innerHTML='';}else{a.className='on';a.innerHTML='<div class="acaja"><h1>Sin conexión</h1><p class="asub">No pudimos conectar con SkyNet Play. Revise su internet.</p><button class="abtn" onclick="location.reload()">Reintentar</button></div>';}}},20000);</script>
 </body>
