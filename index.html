@@ -651,7 +651,7 @@ $('#yttapa').addEventListener('dblclick',e=>{const r=e.currentTarget.getBounding
 (function(){let wl=null,ns=null,pend=false;const v=()=>document.getElementById('visor');const on=()=>{const x=v();return x&&x.classList.contains('abierto')&&document.visibilityState==='visible';};
 function nsVid(){if(!ns){ns=document.createElement('video');ns.src='lib/despierto.mp4';ns.loop=true;ns.volume=0.01;ns.setAttribute('playsinline','');ns.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';document.body.appendChild(ns);}return ns;}
 async function sync(){try{window.SkyNetApp&&SkyNetApp.pantalla(on())}catch(e){}if(on()){let ok=false;try{if(navigator.wakeLock){if(!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}ok=true;}}catch(e){}
-  if(!ok){const n=nsVid();n.play().then(()=>{pend=false}).catch(()=>{n.muted=true;n.play().catch(()=>{});pend=true;});}else if(ns){ns.pause();}}
+  if(!ok&&!window.SkyNetApp){const n=nsVid();n.play().then(()=>{pend=false}).catch(()=>{n.muted=true;n.play().catch(()=>{});pend=true;});}else if(ns){ns.pause();}}
  else{if(wl){try{await wl.release()}catch(e){}wl=null;}if(ns)ns.pause();pend=false;}}
 const reint=()=>{if(on()&&(pend||!wl))sync();};
 addEventListener('load',()=>{const x=v();if(x)new MutationObserver(sync).observe(x,{attributes:true,attributeFilter:['class']});sync();});document.addEventListener('visibilitychange',sync);
