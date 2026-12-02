@@ -32,11 +32,11 @@ window.spJuegos=()=>`${!plus()?'<div class="plusAviso">🔒 <b>Plan gratis: Triq
 // ventana
 const O=document.createElement('div');O.id='juegoV';O.innerHTML='<div class="jcab"><b></b><span class="jinfo"></span><button class="jnuevo">↻ Nuevo</button><button class="jx" aria-label="Cerrar">✕</button></div><div class="jarea"></div>';document.body.appendChild(O);
 const A=O.querySelector('.jarea'),INFO=O.querySelector('.jinfo');let actual=null,limpiar=null;
-function cerrar(){O.classList.remove('on');if(limpiar)limpiar();limpiar=null;A.innerHTML='';document.body.style.overflow='';}
-O.querySelector('.jx').onclick=cerrar;O.querySelector('.jnuevo').onclick=()=>abrir(actual);
+function cerrar(hist){const ab=O.classList.contains('on');O.classList.remove('on');if(ab&&!hist&&history.state&&history.state.sp==='juego'){try{history.back()}catch(e){}}if(limpiar)limpiar();limpiar=null;A.innerHTML='';document.body.style.overflow='';}
+O.querySelector('.jx').onclick=()=>cerrar();addEventListener('popstate',()=>{if(O.classList.contains('on'))cerrar(true);});O.querySelector('.jnuevo').onclick=()=>abrir(actual);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&O.classList.contains('on'))cerrar();});
 function abrir(id){const j=J.find(x=>x.id===id);if(!j)return;if(!j.g&&!plus()){window.spRequierePlus&&spRequierePlus('Juego: '+j.t);return;}
- if(limpiar)limpiar();limpiar=null;actual=id;O.querySelector('.jcab b').textContent='🎮 '+j.t;INFO.textContent='';A.innerHTML='';O.classList.add('on');document.body.style.overflow='hidden';
+ if(limpiar)limpiar();limpiar=null;actual=id;if(!O.classList.contains('on')){try{history.pushState({sp:'juego'},'')}catch(e){}}O.querySelector('.jcab b').textContent='🎮 '+j.t;INFO.textContent='';A.innerHTML='';O.classList.add('on');document.body.style.overflow='hidden';
  try{window.toast&&0;}catch(e){}JUEGOS[id]();}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-juego]');if(!t)return;e.preventDefault();e.stopPropagation();abrir(t.dataset.juego);},true);
 const fin=(txt)=>{INFO.textContent=txt;};
