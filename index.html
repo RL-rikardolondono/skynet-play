@@ -446,7 +446,7 @@ body:has(#visor.abierto:not(.mini)) #plusBanda{display:none}
 <script>
 const GRUPOS=['Países','Noticias','Películas','Series','Niños','Documentales','Retro 70-80-90','Música','Cocina','Juegos y eSports','Cultura','Fe','Internacional','Deportes','Deportes extremos','Motor y taller'];
 const SECCIONES=['Inicio','Podcasts','Juegos','Microdramas','Audiolibros','Series y novelas',...GRUPOS,'Radio','Conciertos','Cine clásico','Dominio público','Mi lista'];
-const SGEN=['Conciertos','Novelas colombianas','Novelas latinas','Series de EE. UU. y Europa','Series turcas','Realities y programas','Infantiles','Documentales'];
+const SGEN=['Conciertos','Novelas colombianas','Novelas latinas','Series de EE. UU. y Europa','Series turcas','Realities y programas','Infantiles','Anime','Documentales'];
 const DESTACADOS=['Señal Colombia','Canal Capital','Telepacífico','DW Español','France 24 Español','Rai 3','Las Estrellas','Canal 13','TV Brasil','Love Nature','Cine Western','Clan'];
 const TOP10=['Señal Colombia','Canal Capital','Telepacífico','Canal Institucional','Las Estrellas','DW Español','El Chavo TV','Cine Western','Love Nature','France 24 Español'];
 const CATIMG={'Noticias':'noticias','Películas':'peliculas','Series':'series','Niños':'ninos','Documentales':'documentales','Retro 70-80-90':'retro','Música':'musica','Cocina':'cocina','Juegos y eSports':'juegos','Cultura':'cultura','Fe':'fe','Internacional':'mundo','Deportes':'deportes','Deportes extremos':'extremos','Radio':'radio','Cine clásico':'cineclasico','Dominio público':'dominio','Conciertos':'conciertos','Motor y taller':'motor'};
@@ -525,6 +525,7 @@ function pintar(){
   html+=fila('Explorar por categoría',CATS.map(([n,e,a,b])=>`<div class="cat" data-ir="${n}" style="background:${CATIMG[n]?`linear-gradient(180deg,rgba(0,0,0,.05) 30%,${a}ee),url('img/cat-${CATIMG[n]}.jpg') center/cover,`:''}linear-gradient(135deg,${a},${b})"><span class="em">${e}</span>${n}<small>${n==='Radio'?RADIOS.length+' emisoras':n==='Cine clásico'?'Películas 1915-1960':n==='Conciertos'?SERIES.filter(s=>s.g==='Conciertos').length+' colecciones':n==='Dominio público'?'Clásicos y NASA':CANALES.filter(c=>c.g===n).length+' canales'}</small></div>`));
   html+=fila('Novelas colombianas completas',seriesDe('Novelas colombianas'));
   html+=fila('Para los niños',seriesDe('Infantiles'));
+  html+=fila('🎌 Anime',seriesDe('Anime'));
   html+=fila('Radio en vivo',RADIOS.slice(0,24).map(tarjetaRadio));
   for(const g of ['Noticias','Películas','Niños','Retro 70-80-90']) html+=fila(g,canalesDe(g));
   if(PELIS.length) html+=fila('Cine clásico',PELIS.slice(0,30).map(tarjetaPeli),'Dominio público');
