@@ -22,6 +22,7 @@ const api=async p=>{const s=await sesion();return pedir(s.vod+p,'Bearer '+s.tok)
 // Orden: primero películas y series populares.
 const PRIO=[/Nuevo en Pluto/i,/Maratonear/i,/Cine Latino/i,/Acci[oó]n/i,/Series Latinas/i,/Telenovelas/i,/Comedia/i,/Dramas Coreanos/i,/Terror/i,/Romance/i,/Familia/i,/Animad/i,/Series Drama/i,/Suspenso/i,/Sci-Fi/i,/Crimen/i,/Anime/i,/Espa[nñ]ol/i,/Cl[aá]sico/i,/Documental/i];
 let CATS=null,ITEMS={},CARGANDO=false,LISTO=false;
+const anio=i=>{const m=String(i.slug||'').match(/-((?:19|20)\d\d)-/);return m?+m[1]:0;};const porAnio=L=>L.map((x,k)=>[x,k]).sort((a,b)=>(anio(b[0])-anio(a[0]))||(a[1]-b[1])).map(x=>x[0]);
 const prio=n=>{const k=PRIO.findIndex(r=>r.test(n));return k<0?99:k;};
 async function cargar(max){
  if(CARGANDO)return;CARGANDO=true;
@@ -29,21 +30,29 @@ async function cargar(max){
   if(!CATS){const c=await api('/v4/vod/categories?includeItems=false&offset=1000&page=1');CATS=(c.categories||[]).filter(x=>x.name&&!/Destacad/i.test(x.name)).sort((a,b)=>prio(a.name)-prio(b.name));}
   for(const c of CATS.slice(0,max)){
    if(ITEMS[c._id])continue;
-   try{const r=await api('/v4/vod/categories/'+c._id+'/items?offset=40&page=1');ITEMS[c._id]=(r.items||[]).filter(i=>i.type==='movie'||i.type==='series');}catch(e){ITEMS[c._id]=[];}
+   try{const r=await api('/v4/vod/categories/'+c._id+'/items?offset=40&page=1');ITEMS[c._id]=porAnio((r.items||[]).filter(i=>i.type==='movie'||i.type==='series'));}catch(e){ITEMS[c._id]=[];}
    repintar();
   }
   LISTO=true;
  }catch(e){console.log('[vod]',e.message);}
  CARGANDO=false;}
-let rp=0;function repintar(){clearTimeout(rp);rp=setTimeout(()=>{try{if(typeof seccion!=='undefined'&&(seccion==='Inicio'||seccion==='Películas y series')&&typeof pintar==='function'){const y=scrollY;pintar();scrollTo(0,y);}}catch(e){}},400);}
+let rp=0,heroPuesto=false;function repintar(){if(!heroPuesto&&accion().length){heroPuesto=true;try{if(typeof seccion!=='undefined'&&seccion==='Inicio')heroArrancar();}catch(e){}}clearTimeout(rp);rp=setTimeout(()=>{try{if(typeof seccion!=='undefined'&&(seccion==='Inicio'||seccion==='Películas y series')&&typeof pintar==='function'){const y=scrollY;pintar();scrollTo(0,y);}}catch(e){}},400);}
 const REG={};let RN=0;
 function poster(i){const c=(i.covers||[]).find(x=>x.aspectRatio==='347:500');return c?c.url.replace(/h=1000/,'h=420').replace(/w=694/,'w=292'):(i.featuredImage&&i.featuredImage.path)||'';}
 function tarjeta(i){const k=++RN;REG[k]=i;const ser=i.type==='series';
- return `<div class="tarjeta peli" data-vod="${k}"><div class="img poster2" style="background-image:url('${esc(poster(i))}')">${ser?'<span class="tag">SERIE</span>':''}</div><div class="nom">${esc(i.name)}</div><div class="det">${esc(i.genre||'')}</div></div>`;}
+ return `<div class="tarjeta peli" data-vod="${k}"><div class="img poster2" style="background-image:url('${esc(poster(i))}')">${ser?'<span class="tag">SERIE</span>':''}</div><div class="nom">${esc(i.name)}</div><div class="det">${esc([anio(i)||'',i.genre||''].filter(Boolean).join(' · '))}</div></div>`;}
 function filas(max){if(!CATS)return '';let h='';for(const c of CATS.slice(0,max)){const L=ITEMS[c._id];if(!L||!L.length)continue;h+=fila('🎬 '+esc(c.name),L.map(tarjeta),'Gratis · Pluto TV');}return h;}
 window.spVodFilas=function(){if(!APP)return '';if(!LISTO&&!CARGANDO)cargar(10);return filas(10);};
 window.spVodSeccion=function(){if(!APP)return `<div style="padding:40px 4vw;text-align:center;color:#bbb;font-size:18px">Las películas y series a la carta están en la app de SkyNet Play.<br><br><a class="btn rojo" href="/app/">Descargar la app</a></div>`;cargar(40);return filas(40)||'<div style="padding:40px;text-align:center;color:#bbb">Cargando películas y series…</div>';};
 window.spVodHay=()=>APP;
+function accion(){if(!CATS)return [];const c=CATS.filter(x=>/Acci[oó]n|Adrenalina/i.test(x.name));let L=[];for(const x of c)L=L.concat((ITEMS[x._id]||[]).filter(i=>i.type==='movie'));const vistos=new Set();return porAnio(L.filter(i=>!vistos.has(i._id)&&vistos.add(i._id))).slice(0,15);}
+window.spVodHero=function(n){if(!APP)return false;const L=accion();if(!L.length)return false;const i=L[n%L.length];
+ try{if(heroHls){heroHls.destroy();heroHls=null;}const v=$('#hv');v.pause();v.removeAttribute('src');}catch(e){}
+ const H=$('#hero');H.classList.remove('vivo');const fondo=(i.featuredImage&&i.featuredImage.path)||((i.covers||[]).find(c=>c.aspectRatio==='16:9')||{}).url||poster(i);
+ $('#hero .fondo').style.backgroundImage=`url('${fondo}')`;$('#hero .logo').style.backgroundImage='none';try{$('#hlogo').src=poster(i);}catch(e){}
+ $('#htit').textContent=i.name;$('#hsub').textContent=['Película de acción',anio(i)||'','Gratis'].filter(Boolean).join(' · ');
+ $('#hver').onclick=()=>ver(i.name,i._id,poster(i));try{$('#hfav').style.display='none';}catch(e){}
+ return true;};
 // Reproducción
 async function ver(nombre,idEp,img){
  try{ultimo=()=>ver(nombre,idEp,img);}catch(e){}
