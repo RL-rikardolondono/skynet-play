@@ -394,6 +394,7 @@ body:has(#visor.abierto:not(.mini)) #plusBanda{display:none}
 .stit{display:none}
 .cat{text-shadow:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .cat .em{opacity:.95}
+.cat.bandera{justify-content:space-between;text-shadow:none}.cat.bandera::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.72) 0,rgba(0,0,0,.15) 45%,rgba(0,0,0,.6) 100%)}.cat.bandera .bn,.cat.bandera small{position:relative;color:#fff;text-shadow:0 2px 6px #000,0 0 2px #000}.cat.bandera .bn{font:800 26px 'Barlow Condensed',sans-serif;line-height:1}.bimg{width:22px;height:auto;vertical-align:-3px;border-radius:2px}
 </style>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a0b0f"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><script src="https://skynetgenesis.com/pago-exterior.js" defer></script>
 </head>
@@ -507,6 +508,9 @@ function pintarNinos(){$('#hero').style.display='none';let html='<p class="aviso
  DOMINIO.forEach((d,gi)=>{if(/Popeye|Félix|Lulú|Superman/.test(d.g))html+=rejilla(d.g,d.items.map((x,k)=>tarjetaDP(gi,k)),'pelis');});
  const m=$('#contenido');m.className='pagina';m.innerHTML=html;}
 const BANDERA={'Colombia':'🇨🇴','Italia':'🇮🇹','Alemania':'🇩🇪','Argentina':'🇦🇷','Bolivia':'🇧🇴','Brasil':'🇧🇷','Chile':'🇨🇱','Corea del Sur':'🇰🇷','Ecuador':'🇪🇨','Francia':'🇫🇷','Guatemala':'🇬🇹','Honduras':'🇭🇳','México':'🇲🇽','Paraguay':'🇵🇾','Perú':'🇵🇪','Puerto Rico':'🇵🇷','República Dominicana':'🇩🇴','Venezuela':'🇻🇪','España':'🇪🇸','Uruguay':'🇺🇾','Costa Rica':'🇨🇷','Panamá':'🇵🇦','El Salvador':'🇸🇻','Nicaragua':'🇳🇮','Cuba':'🇨🇺','Portugal':'🇵🇹','Reino Unido':'🇬🇧','Irlanda':'🇮🇪','Países Bajos':'🇳🇱','Bélgica':'🇧🇪','Suiza':'🇨🇭','Austria':'🇦🇹','Polonia':'🇵🇱','Grecia':'🇬🇷','Suecia':'🇸🇪','Noruega':'🇳🇴','Dinamarca':'🇩🇰','Finlandia':'🇫🇮','Vaticano':'🇻🇦','Catar':'🇶🇦','Emiratos Árabes':'🇦🇪','Arabia Saudita':'🇸🇦','Egipto':'🇪🇬','Marruecos':'🇲🇦','Líbano':'🇱🇧','Jordania':'🇯🇴','Estados Unidos':'🇺🇸','Canadá':'🇨🇦'};
+function banderaIso(p){const e=BANDERA[p];return e?[...e].map(ch=>String.fromCharCode(ch.codePointAt(0)-127397)).join('').toLowerCase():''}
+function banderaUrl(p,w){const i=banderaIso(p);return i?'https://flagcdn.com/w'+w+'/'+i+'.png':''}
+function banderaImg(p){const u=banderaUrl(p,40);return u?'<img class="bimg" src="'+u+'" alt="">':'🌎'}
 const slugP=p=>String(p).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]+/g,'-');
 document.addEventListener('click',e=>{const a=e.target.closest('[data-acc]');if(a){ir(a.dataset.acc);scrollTo(0,0);}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-salta]');if(!b)return;const t=document.getElementById(b.dataset.salta);if(t){const y=t.closest('section').getBoundingClientRect().top+scrollY-90;scrollTo({top:y,behavior:'smooth'});}});
@@ -516,7 +520,7 @@ function pintar(){
  const hero=seccion==='Inicio'&&!q;$('#hero').style.display=hero?'':'none';
  let html='';
  const canalesDe=g=>porVistas(CANALES.map((c,i)=>c.g===g&&(f(c.n)||f(c.p||''))?i:-1).filter(i=>i>=0),i=>'tv-'+slug(CANALES[i].n),i=>CANALES[i]).map(i=>tarjetaCanal(CANALES[i],i));
- const filaPais=p=>fila(`<span id="p-${slugP(p)}"></span>${BANDERA[p]||''} ${esc(p)}`,CANALES.map((c,i)=>c.g==='Países'&&c.p===p?tarjetaCanal(c,i):'').filter(Boolean));
+ const filaPais=p=>fila(`<span id="p-${slugP(p)}"></span>${banderaImg(p)} ${esc(p)}`,CANALES.map((c,i)=>c.g==='Países'&&c.p===p?tarjetaCanal(c,i):'').filter(Boolean));
  const paises=[...new Set(CANALES.filter(c=>c.g==='Países').map(c=>c.p))].sort(ordP);
  if(q){
   html+=rejilla('Canales',CANALES.map((c,i)=>f(c.n)||f(c.p||'')||f(c.g)?tarjetaCanal(c,i):'').filter(Boolean));
@@ -540,12 +544,12 @@ function pintar(){
   for(const g of ['Noticias','Películas','Niños','Retro 70-80-90']) html+=fila(g,canalesDe(g));
   
   if(DOMINIO.length) html+=fila('Series y caricaturas clásicas',DOMINIO.flatMap((d,gi)=>d.items.slice(0,3).map((x,k)=>tarjetaDP(gi,k))),'Dominio público');html+=fila('🎙️ Podcasts',window.spPodTarjetas?spPodTarjetas():[]);html+=fila('🎧 Audiolibros',window.spAudioTarjetas?spAudioTarjetas():[],'Clásicos en español');html+=fila('Ciencia y espacio',seriesDe('Ciencia y espacio'),'NASA');
-  html+=fila('Canales del mundo',paises.map(p=>{const c=CANALES.find(x=>x.p===p);return `<div class="cat" data-ir="Países" data-p="${esc(p)}" style="background:linear-gradient(135deg,#232733,#151821)"><span class="em">${BANDERA[p]||'🌎'}</span>${esc(p)}<small>${CANALES.filter(x=>x.p===p).length} canales</small></div>`;}));
+  html+=fila('Canales del mundo',paises.map(p=>{const c=CANALES.find(x=>x.p===p);return `<div class="cat bandera" data-ir="Países" data-p="${esc(p)}" style="background:#151821 url('${banderaUrl(p,320)}') center/cover no-repeat"><b class="bn">${esc(p)}</b><small>${CANALES.filter(x=>x.p===p).length} canales</small></div>`;}));
   html+=fila('Conciertos completos',seriesDe('Conciertos'));html+=fila('Música en vivo 24 horas',canalesDe('Música'));html+=fila('Documentales DW',seriesDe('Documentales'));
   html+=fila('Juegos y streamers',canalesDe('Juegos y eSports'),'Algunos transmiten solo en vivo');html+=fila('Cocina',[...seriesDe('Cocina'),...canalesDe('Cocina')]);html+=fila('🔧 Motor y taller',[...seriesDe('Carros').slice(0,4),...seriesDe('Motos').slice(0,3),...seriesDe('Bricolaje y herramientas').slice(0,3),...seriesDe('Maquinaria').slice(0,2),...canalesDe('Motor y taller')],'<button class="dver" data-ir2="Motor y taller">Ver todo ›</button>');
   for(const g of ['Deportes','Deportes extremos','Series','Documentales','Cultura','Fe','Internacional']) html+=fila(g==='Series'?'Series en vivo':g,canalesDe(g));
   for(const p of paises) html+=filaPais(p);
- } else if(seccion==='Países'){const gs=porCont(paises);html+=gs.map(([c,e,l])=>`<div class="chips"><b class="contc">${e} ${c}</b>${l.map(p=>`<button data-salta="p-${slugP(p)}">${(BANDERA[p]||'🌎')+' '+esc(p)}</button>`).join('')}</div>`).join('');for(const [c,e,l] of gs){html+=`<h2 class="contT">${e} ${c}</h2>`;for(const p of l) html+=filaPais(p);}}
+ } else if(seccion==='Países'){const gs=porCont(paises);html+=gs.map(([c,e,l])=>`<div class="chips"><b class="contc">${e} ${c}</b>${l.map(p=>`<button data-salta="p-${slugP(p)}">${banderaImg(p)+' '+esc(p)}</button>`).join('')}</div>`).join('');for(const [c,e,l] of gs){html+=`<h2 class="contT">${e} ${c}</h2>`;for(const p of l) html+=filaPais(p);}}
  else if(seccion==='Conciertos'){html+=rejilla('Conciertos completos',seriesDe('Conciertos'));html+=rejilla('Música en vivo 24 horas',canalesDe('Música'));}
  else if(seccion==='Series y novelas'){const gs=['🆕 Recién agregadas',...SGEN.filter(g=>g!=='Conciertos'),'Conciertos'];const sl=g=>'sg-'+slugP(g);html+=`<h2 class="contT" style="margin:8px 4vw 10px">📺 Series por categoría</h2><div class="chips gser">${gs.map(g=>`<button data-salta="${sl(g)}">${esc(g)}</button>`).join('')}</div>`;html+=fila('🎬 Microdramas',window.spDramasTarjetas?spDramasTarjetas(30):[],`${(window.DRAMAS||[]).length} novelas cortas completas · <button class="dver" data-dcat="">Ver todas por categoría ›</button>`);html+=fila(`<span id="${sl(gs[0])}"></span>${gs[0]}`,SERIES.map((s,i)=>s.nuevo?tarjetaSerie(s,i):'').filter(Boolean));for(const g of gs.slice(1)) html+=fila(`<span id="${sl(g)}"></span>${esc(g)}`,seriesDe(g));}
  else if(seccion==='Podcasts'){html+=window.spPodcasts?spPodcasts():'';}
