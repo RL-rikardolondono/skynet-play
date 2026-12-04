@@ -26,7 +26,7 @@
   }
 
   /* ---- tiempo y pausa ---- */
-  const esYT = () => $('#visor') && $('#visor').classList.contains('yt') && window.ytP && ytP.getCurrentTime;
+  const esYT = () => { try { return !!($('#visor') && $('#visor').classList.contains('yt') && ytP && ytP.getCurrentTime); } catch (e) { return false; } };
   function estado() {
     try {
       if (esYT()) return { t: ytP.getCurrentTime(), p: ytP.getPlayerState() === 1 };
