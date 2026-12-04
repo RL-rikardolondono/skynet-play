@@ -3,7 +3,7 @@
   const $ = s => document.querySelector(s);
   const PRE = 'skynetplay-sala-';
   let peer = null, host = false, conns = [], hostConn = null, sala = '', aplicando = false, latido = null, act = null;
-  const yo = () => { try { return (window.perfilActual && perfilActual().n) || 'Invitado'; } catch (e) { return 'Invitado'; } };
+  const yo = () => { try { const p = SP_PERFILES().find(x => x.id === window.SP_PERFIL); return (p && p.n && p.n !== 'Principal' ? p.n : '') || (window.spUsuario && spUsuario.nombre) || 'Invitado'; } catch (e) { return 'Invitado'; } };
   const avisar = t => { try { toast(t); } catch (e) {} };
 
   /* ---- qué se está viendo ---- */
@@ -43,10 +43,16 @@
     setTimeout(() => aplicando = false, 800);
   }
   let ult = null;
+  let enganchado = null;
+  function enganchar() {
+    const ahora = () => { if (aplicando) return; const e = estado(); if (!e) return; ult = e; if (host) difundir({ k: 'est', e }); else if (hostConn) hostConn.send({ k: 'pide', e }); };
+    try { if (esYT() && enganchado !== ytP) { enganchado = ytP; ytP.addEventListener('onStateChange', ev => { if (ev.data === 1 || ev.data === 2) setTimeout(ahora, 300); }); } } catch (e) {}
+    const m = $('#med'); if (m && enganchado !== m) { enganchado = m; ['play', 'pause', 'seeked'].forEach(t => m.addEventListener(t, () => setTimeout(ahora, 200))); }
+  }
   function vigilar() {
     clearInterval(latido);
     latido = setInterval(() => {
-      const e = estado(); if (!e) return;
+      enganchar(); const e = estado(); if (!e) return;
       const cambio = !ult || ult.p !== e.p || Math.abs(e.t - ult.t) > 6;
       if (host) { if (cambio || Date.now() % 9000 < 3000) difundir({ k: 'est', e }); }
       else if (cambio && !aplicando && ult && hostConn) hostConn.send({ k: 'pide', e });
@@ -128,5 +134,5 @@
     if (cod) { history.replaceState(null, '', location.pathname); const go = () => { let ok = false; try { ok = CANALES.length > 0 && SERIES.length > 0; } catch (e) {} if (ok) unirse(cod); else setTimeout(go, 800); }; setTimeout(go, 3500); }
   }
   if (document.readyState === 'complete') iniciar(); else addEventListener('load', iniciar);
-  window.spJuntos = { crear, unirse, salir };
+  window.spJuntos = { crear, unirse, salir, dbg: () => ({ host, sala, conns: conns.length, ult }) };
 })();
