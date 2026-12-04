@@ -785,7 +785,7 @@ async function cargarPelis(){
  if(PELIS.length||pelisCargando)return;pelisCargando=true;
  let ok=[];try{ok=await (await fetch('peliculas.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}
  const q='collection:(feature_films) AND mediatype:(movies) AND year:[1915 TO 1960] AND (language:(spa OR Spanish OR español) OR title:(español OR "spanish subtitles" OR doblada))';
- const url='https://archive.org/advancedsearch.php?q='+encodeURIComponent(q)+'&fl[]=identifier&fl[]=title&fl[]=year&sort[]=downloads+desc&rows=250&output=json';
+ const url=AR('https://archive.org/advancedsearch.php?q='+encodeURIComponent(q)+'&fl[]=identifier&fl[]=title&fl[]=year&sort[]=downloads+desc&rows=250&output=json');
  try{const j=await (await fetch(url)).json();const s=new Set(ok);PELIS=j.response.docs.filter(d=>s.has(d.identifier)).map(d=>({id:d.identifier,t:Array.isArray(d.title)?d.title[0]:d.title,y:d.year})).sort((a,b)=>(+b.y||0)-(+a.y||0));}catch(e){}
  pelisCargando=false;pintar();
 }
