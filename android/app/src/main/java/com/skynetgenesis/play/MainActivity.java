@@ -32,6 +32,7 @@ public class MainActivity extends Activity {
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
+    try { Avisos.programar(this); if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 77); } catch (Exception e) {}
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     raiz = new FrameLayout(this);
     raiz.setBackgroundColor(Color.BLACK);
@@ -48,7 +49,7 @@ public class MainActivity extends Activity {
     s.setMediaPlaybackRequiresUserGesture(false);
     s.setLoadWithOverviewMode(true);
     s.setUseWideViewPort(true);
-    s.setUserAgentString(s.getUserAgentString() + " SkyNetPlayApp/1.4" + (BuildConfig.PLAY ? " GooglePlay" : ""));
+    s.setUserAgentString(s.getUserAgentString() + " SkyNetPlayApp/1.5" + (BuildConfig.PLAY ? " GooglePlay" : ""));
     web.addJavascriptInterface(new Puente(), "SkyNetApp");
     CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
     web.setBackgroundColor(Color.BLACK);

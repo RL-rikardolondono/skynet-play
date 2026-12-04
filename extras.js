@@ -74,6 +74,22 @@ function porqueVio(){const out=[],P=PROG.get(),r=semilla(new Date().toDateString
   if(L.length>=3)out.push(fila('Porque vio «'+esc(c.n)+'»',L,c.p?'Más canales de '+esc(c.p):'Más de '+esc(c.g)));}
  return out;}
 
+
+/* ================= AVISOS DE NOVEDADES ================= */
+(function(){let NOV=[];const visto=()=>{try{return localStorage.getItem('sp_nov_visto')||''}catch(e){return ''}};
+ const b=document.createElement('button');b.id='bnov';b.title='Novedades';b.innerHTML='🔔<i></i>';b.style.cssText='position:relative;background:none;border:0;color:#fff;font-size:20px;cursor:pointer;padding:4px 6px';
+ const st=document.createElement('style');st.textContent='#bnov i{position:absolute;top:0;right:0;min-width:16px;height:16px;border-radius:8px;background:#d7263d;color:#fff;font:700 11px/16px sans-serif;font-style:normal;display:none}#bnov.hay i{display:block}#novP{position:fixed;top:64px;right:12px;width:min(92vw,360px);max-height:70vh;overflow:auto;background:#15171e;border:1px solid #2a2d36;border-radius:12px;box-shadow:0 12px 40px #000a;z-index:60;padding:12px;display:none}#novP.on{display:block}#novP h3{margin:0 0 8px;font:800 20px "Barlow Condensed",sans-serif}#novP .nv{padding:10px;border-radius:8px;background:#1d2029;margin:8px 0;cursor:pointer}#novP .nv small{opacity:.6}#novP .nact{width:100%;padding:10px;border-radius:8px;border:0;background:#d7263d;color:#fff;font-weight:700;cursor:pointer;margin-top:6px}';document.head.appendChild(st);
+ const P=document.createElement('div');P.id='novP';document.body.appendChild(P);
+ const pintaP=()=>{const perm='Notification' in window?Notification.permission:'x';P.innerHTML='<h3>🔔 Novedades</h3>'+(NOV.length?NOV.map(n=>`<div class="nv" data-nir="${esc(n.ir||'')}"><b>${esc(n.t)}</b><br>${esc(n.m)}<br><small>${esc(n.f||'')}</small></div>`).join(''):'<p>Todavía no hay novedades.</p>')+(perm==='default'?'<button class="nact">Activar avisos en este equipo</button>':'')+(/SkyNetPlayApp/.test(navigator.userAgent)?'':'<p style="opacity:.6;font-size:13px;margin:8px 0 0">Con la app instalada en el celular le llegan los avisos aunque no la tenga abierta.</p>');};
+ b.onclick=e=>{e.stopPropagation();pintaP();P.classList.toggle('on');if(NOV[0]){try{localStorage.setItem('sp_nov_visto',NOV[0].id)}catch(e){}b.classList.remove('hay');}};
+ P.onclick=e=>{e.stopPropagation();const a=e.target.closest('.nact');if(a){Notification.requestPermission().then(pintaP);return;}const n=e.target.closest('[data-nir]');if(n&&n.dataset.nir&&window.ir){P.classList.remove('on');ir(n.dataset.nir);scrollTo(0,0);}};
+ document.addEventListener('click',()=>P.classList.remove('on'));
+ const ref=document.getElementById('bperfil')||document.getElementById('bninos');if(ref)ref.before(b);
+ fetch('novedades.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{NOV=d.items||[];if(!NOV.length)return;const v=visto();
+  if(NOV[0].id!==v){const k=v?NOV.findIndex(x=>x.id===v):1;b.querySelector('i').textContent=k<0?NOV.length:Math.max(k,1);b.classList.add('hay');
+   if(v){toast('🔔 '+NOV[0].m);try{if('Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(NOV[0].t,{body:NOV[0].m,icon:'icon-192.png',tag:'sp-nov'}));}catch(e){}}}}).catch(()=>{});
+})();
+
 /* ================= DESCARGAS (dominio público, para ver sin internet) ================= */
 const DESC={get(){return lsg('sp_desc',[])},set(v){lss('sp_desc',v)}};
 const DC='sp-descargas';const dkey=id=>new URL('descarga/'+encodeURIComponent(id),location.href.split('?')[0].replace(/[^/]*$/,'')).href;
