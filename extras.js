@@ -61,6 +61,19 @@ function paraUsted(){const g=lsg('sp_gusto',{});const top=Object.entries(g).sort
   out.push(...c.filter(Boolean));}
  return mezcla(out).slice(0,18);}
 
+
+/* ================= "PORQUE VIO..." ================= */
+const _abrirEp2=abrirEpisodio;window.abrirEpisodio=abrirEpisodio=function(si){const s=SERIES[si];if(s){const l=lsg('sp_ultser',[]);lss('sp_ultser',[s.t,...l.filter(x=>x!==s.t)].slice(0,5));}return _abrirEp2.apply(this,arguments);};
+function porqueVio(){const out=[],P=PROG.get(),r=semilla(new Date().toDateString()+window.SP_PERFIL+'pv');const mezcla=a=>a.map(x=>[r(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+ for(const t of lsg('sp_ultser',[]).slice(0,2)){const s=SERIES.find(x=>x.t===t);if(!s)continue;const own=(s.o||'').replace(/\s*\(.*$/,'');
+  const L=SERIES.map((x,i)=>x.t!==t&&!P[x.t]&&(x.g===s.g||(own&&(x.o||'').startsWith(own)))?i:-1).filter(i=>i>=0);
+  const pri=L.filter(i=>SERIES[i].g===s.g),res=L.filter(i=>SERIES[i].g!==s.g);
+  const c=[...mezcla(pri),...mezcla(res)].slice(0,12).map(i=>tarjetaSerie(SERIES[i],i));if(c.length>=3)out.push(fila('Porque vio «'+esc(s.t)+'»',c,'Le pueden gustar'));}
+ const hn=(LS.get('sp_hist')||[])[0];const ci=CANALES.findIndex(x=>x.n===hn);if(ci>=0){const c=CANALES[ci];
+  const L=mezcla(CANALES.map((x,i)=>i!==ci&&(c.p?x.p===c.p:x.g===c.g)&&!CAIDOS.es(x)?i:-1).filter(i=>i>=0)).slice(0,12).map(i=>tarjetaCanal(CANALES[i],i));
+  if(L.length>=3)out.push(fila('Porque vio «'+esc(c.n)+'»',L,c.p?'Más canales de '+esc(c.p):'Más de '+esc(c.g)));}
+ return out;}
+
 /* ================= DESCARGAS (dominio público, para ver sin internet) ================= */
 const DESC={get(){return lsg('sp_desc',[])},set(v){lss('sp_desc',v)}};
 const DC='sp-descargas';const dkey=id=>new URL('descarga/'+encodeURIComponent(id),location.href.split('?')[0].replace(/[^/]*$/,'')).href;
@@ -99,6 +112,7 @@ const _pintar=pintar;window.pintar=pintar=function(){_pintar.apply(this,argument
  if(!NINOS&&!q&&seccion==='Inicio'){
   insertar(fila('Descargadas para ver sin internet',DESC.get().map(tarjetaDesc)),'Seguir viendo');
   if(!window.esPlus||esPlus())insertar(fila('Para usted',paraUsted(),'Según lo que ve '+esc(perfilActual().n)),'Seguir viendo');
+   for(const h of porqueVio().reverse())insertar(h,$('#contenido .fila h2')&&[...document.querySelectorAll('#contenido .fila h2')].some(x=>x.textContent.startsWith('Para usted'))?'Para usted':'Seguir viendo');
   insertar(`<section class="fila"><div class="mosbanner" data-mos="1" tabindex="0"><div><small>NUEVO</small><h3>▦ Vea 4 canales a la vez</h3><p>Noticias, deportes o lo que quiera, en una sola pantalla. Toque un recuadro para oír su sonido.</p></div><span class="btn rojo">Abrir mosaico</span></div></section>`,'Top 10');
  }
  if(seccion==='Mi lista'&&DESC.get().length){const m=$('#contenido');const t=document.createElement('div');t.innerHTML=rejilla('Descargadas',DESC.get().map(tarjetaDesc),'pelis');m.append(t.firstElementChild);}
