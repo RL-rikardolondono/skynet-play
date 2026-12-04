@@ -19,7 +19,7 @@
     try {
       if (a.f === 'canal') { const i = CANALES.findIndex(c => c.n === a.n); if (i >= 0) abrirCanal(i); }
       else if (a.f === 'ep') { const si = SERIES.findIndex(s => s.t === a.t); if (si >= 0) abrirEpisodio(si, a.ti, a.k); }
-      else if (a.f === 'peli') { const p = (window.PELIS || []).find(x => x.id === a.p.id) || a.p; abrirPeli(p); }
+      else if (a.f === 'peli') { let L = []; try { L = PELIS; } catch (e) {} const p = L.find(x => x.id === a.p.id) || a.p; abrirPeli(p); }
       act = a;
     } catch (e) {}
     setTimeout(() => aplicando = false, 1500);
@@ -125,7 +125,7 @@
   function iniciar() {
     envolver(); boton();
     const cod = new URLSearchParams(location.search).get('sala');
-    if (cod) { history.replaceState(null, '', location.pathname); const go = () => { if (window.CANALES && CANALES.length && window.SERIES && SERIES.length) unirse(cod); else setTimeout(go, 800); }; setTimeout(go, 3500); }
+    if (cod) { history.replaceState(null, '', location.pathname); const go = () => { let ok = false; try { ok = CANALES.length > 0 && SERIES.length > 0; } catch (e) {} if (ok) unirse(cod); else setTimeout(go, 800); }; setTimeout(go, 3500); }
   }
   if (document.readyState === 'complete') iniciar(); else addEventListener('load', iniciar);
   window.spJuntos = { crear, unirse, salir };
