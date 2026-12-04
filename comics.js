@@ -3,7 +3,7 @@
 let C=[];const GEN=['En español','Terror y misterio','Ciencia ficción','Romance','Guerra y acción','Crimen','Vaqueros'];const EMO={'En español':'🧙‍♀️','Terror y misterio':'👻','Ciencia ficción':'🚀','Romance':'💕','Guerra y acción':'🪖','Crimen':'🕵️','Vaqueros':'🤠'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plus=()=>!window.esPlus||esPlus();
-const pag=(c,n,w)=>c.pc?`https://www.peppercarrot.com/0_sources/${c.pc}/low-res/es_Pepper-and-Carrot_by-David-Revoy_E${c.pc.slice(2,4)}P${String(n).padStart(2,'0')}.jpg`:`https://archive.org/download/${encodeURIComponent(c.id)}/page/n${n}_w${w}.jpg`;
+const pag=(c,n,w)=>c.pc?`https://www.peppercarrot.com/0_sources/${c.pc}/low-res/es_Pepper-and-Carrot_by-David-Revoy_E${c.pc.slice(2,4)}P${String(n).padStart(2,'0')}.jpg`:`https://wsrv.nl/?url=${encodeURIComponent('archive.org/download/'+c.id+'/page/n'+n+'_w'+w+'.jpg')}`;
 const portada=c=>c.pc?pag(c,1,300):pag(c,0,300);
 const sl=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
 const vis=c=>window.vistas?vistas('comic-'+sl(c.id)):0;

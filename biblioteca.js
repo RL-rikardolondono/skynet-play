@@ -25,10 +25,10 @@ async function cargar(){
  listo=true;
 }
 async function capitulos(id){
- const j=await (await fetch('https://archive.org/metadata/'+id)).json();
+ const j=await (await fetch(AR('https://archive.org/metadata/'+id))).json();
  let F=j.files.filter(f=>f.format==='VBR MP3');if(!F.length)F=j.files.filter(f=>/mp3$/i.test(f.name));
  F.sort((a,b)=>a.name.localeCompare(b.name,'es',{numeric:true}));
- return F.map((f,k)=>({t:(f.title||f.name.replace(/\.mp3$/i,'').replace(/_/g,' ')).replace(/^\d+\s*-\s*/,''),u:'https://archive.org/download/'+id+'/'+encodeURIComponent(f.name),du:f.length||'',tipo:'audio/mpeg',f:''}));
+ return F.map((f,k)=>({t:(f.title||f.name.replace(/\.mp3$/i,'').replace(/_/g,' ')).replace(/^\d+\s*-\s*/,''),u:AR('https://archive.org/download/'+id+'/'+encodeURIComponent(f.name)),du:f.length||'',tipo:'audio/mpeg',f:''}));
 }
 const fondoL=t=>'img/fondo/lib'+(1+hashN(t)%4)+'.jpg';
 const fondoB=t=>['img/fondo/bib1.jpg','img/fondo/bib2.jpg','img/fondo/fe1.jpg'][hashN(t)%3];

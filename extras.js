@@ -101,7 +101,7 @@ function porqueVio(){const out=[],P=PROG.get(),r=semilla(new Date().toDateString
 const DESC={get(){return lsg('sp_desc',[])},set(v){lss('sp_desc',v)}};
 const DC='sp-descargas';const dkey=id=>new URL('descarga/'+encodeURIComponent(id),location.href.split('?')[0].replace(/[^/]*$/,'')).href;
 let bajando=null;
-function tarjetaDesc(d){return `<div class="tarjeta peli" data-tipo="desc" data-id="${esc(d.id)}"><div class="img" style="background-image:url('https://archive.org/services/img/${esc(d.id)}')"><span class="tag">⬇ SIN INTERNET</span><button class="dborrar" data-borrar="${esc(d.id)}" aria-label="Borrar descarga">✕</button></div><div class="nom">${esc(d.t)}</div><div class="det">Descargada</div></div>`;}
+function tarjetaDesc(d){return `<div class="tarjeta peli" data-tipo="desc" data-id="${esc(d.id)}"><div class="img" style="background-image:url('https://wsrv.nl/?w=400&url=archive.org/services/img/${esc(d.id)}')"><span class="tag">⬇ SIN INTERNET</span><button class="dborrar" data-borrar="${esc(d.id)}" aria-label="Borrar descarga">✕</button></div><div class="nom">${esc(d.t)}</div><div class="det">Descargada</div></div>`;}
 async function descargar(){if(window.spRequierePlus&&!spRequierePlus('Descargar para ver sin internet'))return;const t=$('#vtitulo').textContent;const u=ultSrc;const m=u.match(/archive\.org\/download\/([^/]+)\//);if(!m){toast('Solo se pueden descargar películas de dominio público');return;}
  const id=decodeURIComponent(m[1]);if(DESC.get().some(d=>d.id===id)){toast('Esta película ya está descargada');return;}
  if(bajando){toast('Espere a que termine la descarga en curso');return;}
@@ -119,7 +119,7 @@ async function descargar(){if(window.spRequierePlus&&!spRequierePlus('Descargar 
  }catch(e){try{(await caches.open(DC)).delete(dkey(id));}catch(x){}toast(ac.signal.aborted?'Descarga cancelada':'No se pudo descargar. Revise el espacio o la conexión.');}
  clearInterval(tic);bajando=null;barra.remove();}
 async function borrarDesc(id){const d=DESC.get().find(x=>x.id===id);if(!d||!confirm('¿Borrar «'+d.t+'» de este equipo?'))return;try{(await caches.open(DC)).delete(dkey(id));}catch(e){}DESC.set(DESC.get().filter(x=>x.id!==id));pintar();}
-function abrirDescarga(id){const d=DESC.get().find(x=>x.id===id);if(!d)return;actual=-1;epAct=null;abrirVisor(d.t,false,false);$('#visor').classList.add('vod');identMostrar(d.t,'https://archive.org/services/img/'+d.id);
+function abrirDescarga(id){const d=DESC.get().find(x=>x.id===id);if(!d)return;actual=-1;epAct=null;abrirVisor(d.t,false,false);$('#visor').classList.add('vod');identMostrar(d.t,'https://wsrv.nl/?w=400&url=archive.org/services/img/'+d.id);
  $('#vmedio').innerHTML='<video id="med" controls autoplay playsinline></video>';const el=$('#med');el.onplaying=identOcultar;el.onerror=identError;
  el.src=dkey(id);ultSrc='';el.play().catch(()=>{});}
 window.extraAbrir=t=>{if(t.dataset.tipo==='desc')abrirDescarga(t.dataset.id);};

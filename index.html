@@ -397,7 +397,7 @@ body:has(#visor.abierto:not(.mini)) #plusBanda{display:none}
 .cat.bandera{justify-content:space-between;text-shadow:none}.cat.bandera::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.72) 0,rgba(0,0,0,.15) 45%,rgba(0,0,0,.6) 100%)}.cat.bandera .bn,.cat.bandera small{position:relative;color:#fff;text-shadow:0 2px 6px #000,0 0 2px #000}.cat.bandera .bn{font:800 26px 'Barlow Condensed',sans-serif;line-height:1}.bimg{width:22px;height:auto;vertical-align:-3px;border-radius:2px}
 </style>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a0b0f"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><script src="https://skynetgenesis.com/pago-exterior.js" defer></script>
-</head>
+<script>window.AR=u=>{try{if(localStorage.getItem('sp_arbloq')==='1')return 'https://skynetplay-tv.vokkia.workers.dev/?u='+encodeURIComponent(u)}catch(e){}return u};(function(){const i=new Image(),t=setTimeout(()=>m('1'),7000),m=v=>{clearTimeout(t);try{localStorage.setItem('sp_arbloq',v)}catch(e){}};i.onload=()=>m('0');i.onerror=()=>m('1');i.src='https://archive.org/services/img/nasa?'+Date.now();})();</script></head>
 <body>
 <div id="acceso" class="cargando"><div class="aspin"></div></div>
 <div id="intro" aria-hidden="true">
@@ -497,8 +497,8 @@ const FDP={'Superman':'dp-superman','Popeye':'dp-popeye','Chiflados':'dp-chiflad
 function fondoDP(g){for(const k in FDP)if(g.includes(k))return 'img/fondo/'+FDP[k]+'.jpg';return 'img/fondo/cine8.jpg';}
 function limpiaT(t){let x=String(t||'');x=x.replace(/\s*[\(\[].*?[\)\]]\s*/g,' ').replace(/^\s*(19|20)\d\d\s*[-–:.]\s*/,'').replace(/\b(with spanish subtitles|subtitulad[oa]s?|full movie|pel[ií]cula completa|completa|doblad[oa] al espa[ñn]ol|en espa[ñn]ol|espa[ñn]ol|latino|castellano|hd|1080p|720p|vose?)\b/ig,' ').replace(/[.,]\s*(19|20)\d\d\b/g,' ').replace(/\b(19|20)\d\d\b\s*$/,'').replace(/[\s.\-–|,:]+$/,'').replace(/\s+/g,' ').trim();return x||t;}
 function posterGen(bg,et,tit,ano){return `<div class="img gen poster" style="background-image:url('${bg}'),url('img/fondo/cine8.jpg')"><div class="gt"><small>${esc(et)}</small><b>${esc(tit)}</b>${ano?`<i>${esc(ano)}</i>`:''}</div></div>`;}
-function tarjetaDP(gi,k){const p=DOMINIO[gi].items[k];const g=DOMINIO[gi].g;return `<div class="tarjeta peli" data-tipo="dp" data-i="${gi}" data-k="${k}"><div class="img poster2" style="background-image:url('https://archive.org/services/img/${esc(p.id)}')"></div><div class="nom">${esc(limpiaT(p.t))}</div><div class="det">${esc(g)}${p.y?' · '+esc(p.y):''}</div></div>`;}
-function tarjetaPeli(p,i){return `<div class="tarjeta peli" data-tipo="peli" data-i="${i}"><div class="img poster2" style="background-image:url('https://archive.org/services/img/${esc(p.id)}')"></div><div class="nom">${esc(limpiaT(p.t))}</div><div class="det">${esc(p.y||'')}</div></div>`;}
+function tarjetaDP(gi,k){const p=DOMINIO[gi].items[k];const g=DOMINIO[gi].g;return `<div class="tarjeta peli" data-tipo="dp" data-i="${gi}" data-k="${k}"><div class="img poster2" style="background-image:url('https://wsrv.nl/?w=400&url=archive.org/services/img/${esc(p.id)}')"></div><div class="nom">${esc(limpiaT(p.t))}</div><div class="det">${esc(g)}${p.y?' · '+esc(p.y):''}</div></div>`;}
+function tarjetaPeli(p,i){return `<div class="tarjeta peli" data-tipo="peli" data-i="${i}"><div class="img poster2" style="background-image:url('https://wsrv.nl/?w=400&url=archive.org/services/img/${esc(p.id)}')"></div><div class="nom">${esc(limpiaT(p.t))}</div><div class="det">${esc(p.y||'')}</div></div>`;}
 function hechoCol(todo){const n=todo?99:14;const SER=porVistas(SERIES.map((s,i)=>/RCN|Caracol|Señal Colombia|Canal Institucional|RTVC|Mi Señal/.test(s.o||'')?i:-1).filter(i=>i>=0),i=>'serie-'+slug(SERIES[i].t),i=>SERIES[i]).map(i=>tarjetaSerie(SERIES[i],i));const ci=fn=>CANALES.map((c,i)=>fn(c)?i:-1).filter(i=>i>=0).map(i=>tarjetaCanal(CANALES[i],i));const MUS=ci(c=>/^WNDS (Joe Arroyo|Salsa|Vallenato|Cumbia|Champeta|Andina)/.test(c.n));const TV=ci(c=>c.p==='Colombia');const MAS=ci(c=>/^(Fútbol colombiano|Cartagena)/.test(c.n));const RAD=RADIOS.map((r,i)=>r.c==='CO'?[/Radio Nacional de Colombia|Radi[oó]nica/i.test(r.n||r.name||'')?0:1,tarjetaRadio(r,i)]:null).filter(Boolean).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 if(!todo)return fila(banderaImg('Colombia')+' Hecho en Colombia',[...SER.slice(0,6),...MUS.slice(0,3),...MAS,...TV.slice(0,3)],'<button class="dver" data-ir2="Hecho en Colombia">Ver todo ›</button>');
 return fila('📺 Novelas y series colombianas',SER)+fila('🎶 Música colombiana',MUS)+fila('⚽ Fútbol y cámaras de Colombia',MAS)+fila('📡 Canales de Colombia en vivo',TV)+fila('📻 Emisoras colombianas',RAD);}
@@ -609,7 +609,7 @@ document.addEventListener('click',e=>{const b2=e.target.closest('[data-ir2]');if
 
 /* ---------- SERIES ---------- */
 const VPOS={get(){try{return JSON.parse(localStorage.getItem('sp_vpos')||'{}')}catch(e){return {}}},set(o){try{localStorage.setItem('sp_vpos',JSON.stringify(o))}catch(e){}}};
-function seguirPelis(){return Object.values(VPOS.get()).sort((a,b)=>b.ts-a.ts).slice(0,10).map(v=>`<div class="tarjeta peli" data-tipo="vpos" data-id="${esc(v.p.id)}"><div class="img" style="background-image:url('https://archive.org/services/img/${esc(v.p.id)}')"><div class="barra-prog"><i style="width:${Math.round(v.t/v.d*100)}%"></i></div></div><div class="nom">${esc(v.p.t)}</div><div class="det">Quedó en ${fmt(v.t)}</div></div>`);}
+function seguirPelis(){return Object.values(VPOS.get()).sort((a,b)=>b.ts-a.ts).slice(0,10).map(v=>`<div class="tarjeta peli" data-tipo="vpos" data-id="${esc(v.p.id)}"><div class="img" style="background-image:url('https://wsrv.nl/?w=400&url=archive.org/services/img/${esc(v.p.id)}')"><div class="barra-prog"><i style="width:${Math.round(v.t/v.d*100)}%"></i></div></div><div class="nom">${esc(v.p.t)}</div><div class="det">Quedó en ${fmt(v.t)}</div></div>`);}
 const PROG={get(){try{return JSON.parse(localStorage.getItem('sp_ep')||'{}')}catch(e){return {}}},set(o){try{localStorage.setItem('sp_ep',JSON.stringify(o))}catch(e){}}};
 function prog(i){return PROG.get()[SERIES[i].t]||{t:0,k:0,vis:[]};}
 const caps=tp=>tp.p||Array.from({length:tp.c},(_,k)=>k);
@@ -752,12 +752,12 @@ function abrirRadio(i){ultimo=()=>abrirRadio(i);contar('radio',RADIOS[i].n);epAc
  ui.innerHTML=`${r.f?`<img src="${esc(r.f)}" alt="">`:'<div class="ico">📻</div>'}<div style="font:700 30px 'Barlow Condensed'">${esc(r.n)}</div><div class="ondas"><i></i><i></i><i></i><i></i><i></i></div><div class="vol"><button id="rpausa" aria-label="Pausa">❚❚</button></div><audio id="med" autoplay></audio>`;
  const el=$('#med');el.onplaying=()=>{identOcultar();$('.ondas').style.visibility='visible';};el.onerror=identError;if(/\.m3u8/i.test(r.u)&&window.Hls&&Hls.isSupported()){hls=new Hls();hls.loadSource(r.u);hls.attachMedia(el);}else el.src=r.u;el.play().catch(()=>{});
  $('#rpausa').onclick=()=>{if(el.paused){el.play();$('#rpausa').textContent='❚❚';$('.ondas').style.visibility='visible';}else{el.pause();$('#rpausa').textContent='▶';$('.ondas').style.visibility='hidden';}};}
-async function abrirPeli(p){ultimo=()=>abrirPeli(p);contar('cine',p.id);epAct=null;epAct=null;actual=-1;abrirVisor(p.t,false,false);$('#visor').classList.add('vod');identMostrar(p.t,'https://archive.org/services/img/'+p.id);
+async function abrirPeli(p){ultimo=()=>abrirPeli(p);contar('cine',p.id);epAct=null;epAct=null;actual=-1;abrirVisor(p.t,false,false);$('#visor').classList.add('vod');identMostrar(p.t,'https://wsrv.nl/?w=400&url=archive.org/services/img/'+p.id);
  $('#vmedio').innerHTML='<video id="med" controls autoplay playsinline></video>';const el=$('#med');el.onplaying=identOcultar;el.onerror=identError;
- try{const md=await (await fetch('https://archive.org/metadata/'+encodeURIComponent(p.id))).json();
+ try{const md=await (await fetch(AR('https://archive.org/metadata/'+encodeURIComponent(p.id)))).json();
   const fs=md.files.filter(x=>/\.mp4$/i.test(x.name)).sort((a,b)=>(+b.size||0)-(+a.size||0));
   const pref=fs.find(x=>/512kb|h\.264/i.test(x.name+x.format))||fs[0];if(!pref)return identError();
-  el.src='https://archive.org/download/'+p.id+'/'+encodeURIComponent(pref.name).replace(/%2F/g,'/');ultSrc=el.src;
+  el.src=AR('https://archive.org/download/'+p.id+'/'+encodeURIComponent(pref.name).replace(/%2F/g,'/'));ultSrc=el.src;
   const V=VPOS.get(),pv=V[p.id];el.onloadedmetadata=()=>{if(pv&&pv.t>30&&pv.t<el.duration-60){el.currentTime=pv.t;toast('Seguimos donde quedó');}};
   el.ontimeupdate=()=>{const n=Date.now();if(n-(el._g||0)<5000)return;el._g=n;const W=VPOS.get();if(el.currentTime>30&&el.currentTime<el.duration-60)W[p.id]={t:el.currentTime,d:el.duration,ts:n,p};else delete W[p.id];VPOS.set(W);};
   el.play().catch(()=>{});
@@ -795,7 +795,7 @@ async function cargarPelis(){
  try{SERIES=await (await fetch('series.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}try{window.POP=((await (await fetch('populares.json?v='+Date.now(),{cache:'no-store'})).json()).v)||{};}catch(e){}
  pintar();setTimeout(heroArrancar,document.getElementById('intro')?2400:0);cargarRadios();cargarPelis();})();
 </script>
-<script src="podcasts.js?v=3"></script><script src="biblioteca.js?v=2"></script><script src="juegos.js?v=12"></script><script src="dramas.js?v=7"></script><script src="originales.js?v=6"></script><script src="extras.js?v=34"></script><script src="juntos.js?v=4" defer></script><script src="plan10.js?v=2"></script><script src="comics.js?v=4"></script><script src="vod.js?v=5"></script>
+<script src="podcasts.js?v=3"></script><script src="biblioteca.js?v=3"></script><script src="juegos.js?v=12"></script><script src="dramas.js?v=7"></script><script src="originales.js?v=6"></script><script src="extras.js?v=35"></script><script src="juntos.js?v=4" defer></script><script src="plan10.js?v=2"></script><script src="comics.js?v=5"></script><script src="vod.js?v=5"></script>
 <script type="module" src="cuenta.js?v=16"></script>
 <script>/* si no carga el sistema de cuentas, no dejar la pantalla en espera para siempre */setTimeout(()=>{const a=document.getElementById('acceso');if(a&&a.classList.contains('cargando')){let s=null;try{s=localStorage.getItem('sp_ses')}catch(e){}if(s==='1'){a.className='';a.innerHTML='';}else{a.className='on';a.innerHTML='<div class="acaja"><h1>Sin conexión</h1><p class="asub">No pudimos conectar con SkyNet Play. Revise su internet.</p><button class="abtn" onclick="location.reload()">Reintentar</button></div>';}}},20000);</script>
 </body>
