@@ -1,6 +1,8 @@
 package com.skynetgenesis.play;
 
 import android.app.Activity;
+import android.app.PictureInPictureParams;
+import android.util.Rational;
 import android.app.UiModeManager;
 import android.content.Intent;
 import android.content.res.Configuration;
@@ -28,6 +30,7 @@ public class MainActivity extends Activity {
   private FrameLayout raiz;
   private View pantallaCompleta;
   private WebChromeClient.CustomViewCallback cbCompleta;
+  private volatile boolean viendo = false;
   private static final String HOST = "skynetplaytv.com";
 
   @Override protected void onCreate(Bundle b) {
@@ -49,7 +52,7 @@ public class MainActivity extends Activity {
     s.setMediaPlaybackRequiresUserGesture(false);
     s.setLoadWithOverviewMode(true);
     s.setUseWideViewPort(true);
-    s.setUserAgentString(s.getUserAgentString() + " SkyNetPlayApp/1.5" + (BuildConfig.PLAY ? " GooglePlay" : ""));
+    s.setUserAgentString(s.getUserAgentString() + " SkyNetPlayApp/1.6" + (BuildConfig.PLAY ? " GooglePlay" : ""));
     web.addJavascriptInterface(new Puente(), "SkyNetApp");
     CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
     web.setBackgroundColor(Color.BLACK);
@@ -123,7 +126,28 @@ public class MainActivity extends Activity {
   }
 
   @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); web.saveState(b); }
-  @Override protected void onPause() { super.onPause(); web.onPause(); }
+  @Override protected void onPause() { super.onPause(); if (!enPip()) web.onPause(); }
+  private boolean enPip() { return Build.VERSION.SDK_INT >= 24 && isInPictureInPictureMode(); }
+  private void ajustarPip() {
+    if (Build.VERSION.SDK_INT < 26) return;
+    try {
+      PictureInPictureParams.Builder pb = new PictureInPictureParams.Builder().setAspectRatio(new Rational(16, 9));
+      if (Build.VERSION.SDK_INT >= 31) pb.setAutoEnterEnabled(viendo).setSeamlessResizeEnabled(true);
+      setPictureInPictureParams(pb.build());
+    } catch (Exception e) {}
+  }
+  // boton de inicio (centro): si hay un video abierto, pasa a ventana pequena como Netflix
+  @Override protected void onUserLeaveHint() {
+    super.onUserLeaveHint();
+    if (viendo && Build.VERSION.SDK_INT >= 26 && !enPip()) {
+      try { enterPictureInPictureMode(new PictureInPictureParams.Builder().setAspectRatio(new Rational(16, 9)).build()); } catch (Exception e) {}
+    }
+  }
+  @Override public void onPictureInPictureModeChanged(boolean pip, Configuration c) {
+    super.onPictureInPictureModeChanged(pip, c);
+    if (web != null) web.evaluateJavascript("document.documentElement.classList.toggle('enpip'," + pip + ")", null);
+  }
+  @Override protected void onStop() { super.onStop(); if (web != null && !enPip()) web.onPause(); }
   @Override protected void onResume() { super.onResume(); web.onResume(); encender(true); }
 
   private void encender(boolean on) {
@@ -135,6 +159,7 @@ public class MainActivity extends Activity {
   // la pagina avisa cuando hay un video abierto
   public class Puente {
     @JavascriptInterface public void pantalla(final boolean on) { runOnUiThread(() -> encender(true)); }
+    @JavascriptInterface public void viendo(final boolean v) { viendo = v; runOnUiThread(() -> ajustarPip()); }
     // Pide datos de Pluto TV desde el propio telefono (catalogo del pais del usuario).
     @JavascriptInterface public void pedir(final int id, final String url, final String auth) {
       new Thread(() -> {

@@ -90,6 +90,13 @@ function porqueVio(){const out=[],P=PROG.get(),r=semilla(new Date().toDateString
    if(v){toast('🔔 '+NOV[0].m);try{if('Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(NOV[0].t,{body:NOV[0].m,icon:'icon-192.png',tag:'sp-nov'}));}catch(e){}}}}).catch(()=>{});
 })();
 
+
+/* ================= VENTANA PEQUEÑA (PiP) EN LA APP ANDROID ================= */
+(function(){const v=document.getElementById('visor');if(!v||!window.SkyNetApp||!SkyNetApp.viendo)return;let ult=null;
+ const av=()=>{const o=v.classList.contains('abierto');if(o!==ult){ult=o;try{SkyNetApp.viendo(o)}catch(e){}}};new MutationObserver(av).observe(v,{attributes:true,attributeFilter:['class']});av();
+ const st=document.createElement('style');st.textContent='html.enpip body>*:not(#visor){display:none!important}html.enpip #visor{display:block!important;inset:0!important;width:100vw!important;height:100vh!important;border-radius:0!important}html.enpip #visor>*:not(#vmedio){display:none!important}html.enpip #vmedio,html.enpip #vmedio>*{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}html.enpip #juntosP{display:none!important}';document.head.appendChild(st);
+})();
+
 /* ================= DESCARGAS (dominio público, para ver sin internet) ================= */
 const DESC={get(){return lsg('sp_desc',[])},set(v){lss('sp_desc',v)}};
 const DC='sp-descargas';const dkey=id=>new URL('descarga/'+encodeURIComponent(id),location.href.split('?')[0].replace(/[^/]*$/,'')).href;

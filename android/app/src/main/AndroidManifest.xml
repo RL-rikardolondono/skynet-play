@@ -14,8 +14,10 @@
     android:hardwareAccelerated="true">
     <activity android:name=".MainActivity"
       android:exported="true"
-      android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|navigation|uiMode"
+      android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|navigation|uiMode|smallestScreenSize"
       android:launchMode="singleTask"
+      android:supportsPictureInPicture="true"
+      android:resizeableActivity="true"
       android:screenOrientation="unspecified">
       <intent-filter>
         <action android:name="android.intent.action.MAIN"/>
