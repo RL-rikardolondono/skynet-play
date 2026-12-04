@@ -4,6 +4,7 @@ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const plus=()=>!window.esPlus||esPlus();
 const J=[
  {id:'triqui',t:'Triqui',d:'Tres en raya contra la máquina',g:1},
+ {id:'trivia',t:'Trivia de cultura y cine',d:'Preguntas con reloj, récords y reto del día',g:1},
  {id:'memoria',t:'Memoria',d:'Encuentre las parejas'},
  {id:'2048',t:'2048',d:'Una los números hasta llegar a 2048'},
  {id:'culebra',t:'Culebrita',d:'Coma y crezca sin chocar'},
@@ -26,10 +27,10 @@ const J=[
  {id:'palabra',t:'Palabra secreta',d:'Adivine la palabra de 5 letras en 6 intentos'},
  {id:'acertijos',t:'Acertijos',d:'Adivinanzas de toda la vida'}];
 const IMG={triqui:'jg-triqui',memoria:'jg-memoria','2048':'jg-2048',culebra:'jg-culebra',sudoku:'jg-sudoku',minas:'jg-minas',ajedrez:'jg-ajedrez',sopa:'jg-sopa',ahorcado:'jg-ahorcado',cuatro:'jg-cuatro',ladrillos:'jg-ladrillos',bloques:'jg-bloques',simon:'jg-simon',puzzle:'jg-puzzle',calculo:'jg-calculo',tablas:'jg-tablas',cruci:'jg-cruci',secuencias:'jg-secuencias',adivina:'jg-adivina',magico:'jg-magico',palabra:'jg-palabra',acertijos:'jg-acertijos'};
-const EMJ={triqui:'⭕',memoria:'🃏','2048':'🔢',culebra:'🐍',sudoku:'9️⃣',minas:'💣',ajedrez:'♟️',sopa:'🔤',ahorcado:'🪢',cuatro:'🔴',ladrillos:'🧱',bloques:'🟦',simon:'🎵',puzzle:'🧩',calculo:'➕',tablas:'✖️',cruci:'🧮',secuencias:'🔁',adivina:'❓',magico:'✨',palabra:'📝',acertijos:'💡'};
+const EMJ={trivia:'🧠',triqui:'⭕',memoria:'🃏','2048':'🔢',culebra:'🐍',sudoku:'9️⃣',minas:'💣',ajedrez:'♟️',sopa:'🔤',ahorcado:'🪢',cuatro:'🔴',ladrillos:'🧱',bloques:'🟦',simon:'🎵',puzzle:'🧩',calculo:'➕',tablas:'✖️',cruci:'🧮',secuencias:'🔁',adivina:'❓',magico:'✨',palabra:'📝',acertijos:'💡'};
 function tarjeta(j){const lock=!j.g&&!plus();return `<div class="tarjeta" data-juego="${j.id}" tabindex="0"><div class="img jlimpio"><span class="tag">🎮 ${j.g?'GRATIS':'JUEGO'}</span>${lock?'<span class="plusMini">PLUS</span>':''}<span class="jem">${EMJ[j.id]||'🎮'}</span></div><div class="nom">${esc(j.t)}</div><div class="det">${j.g?'Gratis para todos':'SkyNet Play Plus'}</div></div>`;}
 window.spJuegosTarjetas=()=>J.map(tarjeta);
-window.spJuegos=()=>`${!plus()?'<div class="plusAviso">🔒 <b>Plan gratis: Triqui.</b> Los otros '+(J.length-1)+' juegos son parte de <b>SkyNet Play Plus</b>.</div>':''}<section class="fila"><h2>🎮 Juegos <small>${J.length} juegos · sin anuncios</small></h2><div class="rejilla">${J.map(tarjeta).join('')}</div></section>`;
+window.spJuegos=()=>`${!plus()?'<div class="plusAviso">🔒 <b>Plan gratis: Triqui y Trivia.</b> Los otros '+(J.length-2)+' juegos son parte de <b>SkyNet Play Plus</b>.</div>':''}<section class="fila"><h2>🎮 Juegos <small>${J.length} juegos · sin anuncios</small></h2><div class="rejilla">${J.map(tarjeta).join('')}</div></section>`;
 // ventana
 const O=document.createElement('div');O.id='juegoV';O.innerHTML='<div class="jcab"><button class="jx jatras" aria-label="Regresar" title="Regresar">‹</button><button class="jx jinic" aria-label="Ir al Inicio" title="Inicio">⌂</button><b></b><span class="jinfo"></span><button class="jnuevo">↻ Nuevo</button><button class="jx jcerrar" aria-label="Cerrar">✕</button></div><div class="jarea"></div>';document.body.appendChild(O);
 const A=O.querySelector('.jarea'),INFO=O.querySelector('.jinfo');let actual=null,limpiar=null;
@@ -42,6 +43,147 @@ function abrir(id){const j=J.find(x=>x.id===id);if(!j)return;try{window.contar&&
 document.addEventListener('click',e=>{const t=e.target.closest('[data-juego]');if(!t)return;e.preventDefault();e.stopPropagation();abrir(t.dataset.juego);},true);
 const fin=(txt)=>{INFO.textContent=txt;};
 const JUEGOS={
+ trivia(){const CINE=[
+ ['¿Quién dirigió «Titanic» (1997)?','James Cameron',['James Cameron','Steven Spielberg','Ridley Scott','Christopher Nolan']],
+ ['¿Qué película ganó el Óscar a mejor película en 1973 con Marlon Brando como protagonista?','El padrino',['El padrino','Cabaret','Tiburón','Rocky']],
+ ['¿En qué película aparece el personaje Forrest Gump?','Forrest Gump',['Forrest Gump','Náufrago','Big','Philadelphia']],
+ ['¿Quién interpretó a Jack Sparrow en «Piratas del Caribe»?','Johnny Depp',['Johnny Depp','Orlando Bloom','Brad Pitt','Keanu Reeves']],
+ ['¿Qué director mexicano ganó el Óscar a mejor director por «Gravity»?','Alfonso Cuarón',['Alfonso Cuarón','Guillermo del Toro','Alejandro G. Iñárritu','Luis Buñuel']],
+ ['¿Cuál fue la primera película animada de largometraje de Disney (1937)?','Blancanieves y los siete enanitos',['Blancanieves y los siete enanitos','Pinocho','Bambi','Cenicienta']],
+ ['¿Qué actor protagonizó «Tiempos modernos» (1936)?','Charles Chaplin',['Charles Chaplin','Buster Keaton','Harold Lloyd','Cantinflas']],
+ ['¿Cómo se llamaba el famoso cómico mexicano Mario Moreno?','Cantinflas',['Cantinflas','Tin Tan','Chespirito','Clavillazo']],
+ ['¿En qué ciudad se entregan los premios Óscar?','Los Ángeles',['Los Ángeles','Nueva York','Las Vegas','Chicago']],
+ ['¿En qué país se celebra el Festival de Cannes?','Francia',['Francia','Italia','España','Bélgica']],
+ ['¿Qué festival de cine entrega el «León de Oro»?','Festival de Venecia',['Festival de Venecia','Festival de Cannes','Festival de Berlín','Festival de San Sebastián']],
+ ['¿Qué película colombiana fue nominada al Óscar a mejor película extranjera en 2016?','El abrazo de la serpiente',['El abrazo de la serpiente','La vendedora de rosas','Pájaros de verano','María llena eres de gracia']],
+ ['¿Quién dirigió «El laberinto del fauno»?','Guillermo del Toro',['Guillermo del Toro','Pedro Almodóvar','Alfonso Cuarón','Juan José Campanella']],
+ ['¿Qué película argentina ganó el Óscar a mejor película extranjera en 2010?','El secreto de sus ojos',['El secreto de sus ojos','Relatos salvajes','Nueve reinas','La historia oficial']],
+ ['¿Qué director español hizo «Todo sobre mi madre»?','Pedro Almodóvar',['Pedro Almodóvar','Alejandro Amenábar','Luis Buñuel','Carlos Saura']],
+ ['¿En qué saga aparece Darth Vader?','La guerra de las galaxias',['La guerra de las galaxias','Star Trek','Alien','Dune']],
+ ['¿Qué película de 1993 trata de dinosaurios clonados en un parque?','Parque Jurásico',['Parque Jurásico','King Kong','Godzilla','Mundo perdido']],
+ ['¿Quién interpretó a Rocky Balboa?','Sylvester Stallone',['Sylvester Stallone','Arnold Schwarzenegger','Bruce Willis','Mel Gibson']],
+ ['¿Qué actor dijo «Volveré» en «Terminator»?','Arnold Schwarzenegger',['Arnold Schwarzenegger','Sylvester Stallone','Jean-Claude Van Damme','Chuck Norris']],
+ ['¿Cuántas películas tiene la trilogía original de «El señor de los anillos» de Peter Jackson?','3',['3','2','4','6']],
+ ['¿En qué país se filmó «El señor de los anillos»?','Nueva Zelanda',['Nueva Zelanda','Australia','Irlanda','Canadá']],
+ ['¿Quién dirigió «Psicosis» (1960)?','Alfred Hitchcock',['Alfred Hitchcock','Orson Welles','Billy Wilder','Stanley Kubrick']],
+ ['¿Qué película de Orson Welles empieza con la palabra «Rosebud»?','El ciudadano Kane',['El ciudadano Kane','Casablanca','Lo que el viento se llevó','El tercer hombre']],
+ ['¿En qué ciudad transcurre «Casablanca»?','Casablanca',['Casablanca','París','Lisboa','El Cairo']],
+ ['¿Cuál fue la primera película sonora larga, estrenada en 1927?','El cantante de jazz',['El cantante de jazz','Metrópolis','Amanecer','El maquinista de la General']],
+ ['¿Qué película muda alemana de 1927 mostraba una ciudad del futuro?','Metrópolis',['Metrópolis','Nosferatu','El gabinete del doctor Caligari','M, el vampiro de Düsseldorf']],
+ ['¿Qué actriz protagonizó «Desayuno con diamantes»?','Audrey Hepburn',['Audrey Hepburn','Marilyn Monroe','Grace Kelly','Elizabeth Taylor']],
+ ['¿Qué película de Pixar fue la primera hecha totalmente por computadora (1995)?','Toy Story',['Toy Story','Bichos','Monsters, Inc.','Buscando a Nemo']],
+ ['¿Cómo se llama el pez payaso de «Buscando a Nemo» que busca a su hijo?','Marlin',['Marlin','Dory','Gill','Bruce']],
+ ['¿Qué película de Pixar está ambientada en el Día de Muertos de México?','Coco',['Coco','Encanto','El libro de la vida','Ferdinand']],
+ ['¿En qué país está inspirada la película de Disney «Encanto»?','Colombia',['Colombia','México','Perú','Venezuela']],
+ ['¿Quién compuso la música de «Tiburón» y «La guerra de las galaxias»?','John Williams',['John Williams','Hans Zimmer','Ennio Morricone','Howard Shore']],
+ ['¿Qué compositor italiano hizo la música de «El bueno, el malo y el feo»?','Ennio Morricone',['Ennio Morricone','Nino Rota','John Williams','Vangelis']],
+ ['¿Qué actor interpretó al Joker en «El caballero de la noche» (2008)?','Heath Ledger',['Heath Ledger','Jack Nicholson','Joaquin Phoenix','Jared Leto']],
+ ['¿Qué película de 1999 tiene a Neo como protagonista?','Matrix',['Matrix','El club de la pelea','Inception','Blade Runner']],
+ ['¿Quién dirigió «Origen» (Inception) y «Interestelar»?','Christopher Nolan',['Christopher Nolan','Denis Villeneuve','James Cameron','Ridley Scott']],
+ ['¿Qué barco se hunde en la película de 1997 de James Cameron?','Titanic',['Titanic','Lusitania','Britannic','Poseidón']],
+ ['¿Qué película surcoreana ganó el Óscar a mejor película en 2020?','Parásitos',['Parásitos','Oldboy','Minari','Burning']],
+ ['¿Cómo se llama el mago protagonista de la saga escrita por J. K. Rowling?','Harry Potter',['Harry Potter','Merlín','Gandalf','Percy Jackson']],
+ ['¿Qué arqueólogo de cine usa sombrero y látigo?','Indiana Jones',['Indiana Jones','Allan Quatermain','Lara Croft','Rick O\'Connell']],
+ ['¿Qué actor colombiano-estadounidense interpretó a Bruno en la voz original de «Encanto»?','John Leguizamo',['John Leguizamo','Manolo Cardona','Juan Pablo Raba','Diego Luna']],
+ ['¿Qué actriz colombiana protagonizó la serie «Modern Family» como Gloria?','Sofía Vergara',['Sofía Vergara','Catalina Sandino','Paola Turbay','Carolina Gómez']],
+ ['¿Qué actriz colombiana fue nominada al Óscar por «María llena eres de gracia»?','Catalina Sandino Moreno',['Catalina Sandino Moreno','Sofía Vergara','Angie Cepeda','Margarita Rosa de Francisco']],
+ ['¿Qué director colombiano hizo «La vendedora de rosas»?','Víctor Gaviria',['Víctor Gaviria','Ciro Guerra','Sergio Cabrera','Dago García']],
+ ['¿Qué película de Sergio Cabrera trata de vecinos que defienden su casa en Bogotá?','La estrategia del caracol',['La estrategia del caracol','Golpe de estadio','Águilas no cazan moscas','Técnicas de duelo']],
+ ['¿Qué actor protagonizó «El Chavo del 8»?','Roberto Gómez Bolaños',['Roberto Gómez Bolaños','Carlos Villagrán','Ramón Valdés','Edgar Vivar']],
+ ['¿Qué novela colombiana de 1999 tuvo como protagonista a Beatriz Pinzón?','Yo soy Betty, la fea',['Yo soy Betty, la fea','Café con aroma de mujer','Pedro el escamoso','Las aguas mansas']],
+ ['¿Quién interpretó a Betty en «Yo soy Betty, la fea»?','Ana María Orozco',['Ana María Orozco','Margarita Rosa de Francisco','Sofía Vergara','Danna García']],
+ ['¿Qué actriz protagonizó «Café con aroma de mujer» (1994) como Gaviota?','Margarita Rosa de Francisco',['Margarita Rosa de Francisco','Ana María Orozco','Amparo Grisales','Carolina Gómez']],
+ ['¿Qué novela colombiana tenía como protagonista a Pedro Coral Tavera?','Pedro el escamoso',['Pedro el escamoso','Betty la fea','Pasión de gavilanes','Los Reyes']],
+ ['¿En qué película de 1939 aparece Escarlata O\'Hara?','Lo que el viento se llevó',['Lo que el viento se llevó','El mago de Oz','Rebeca','Cumbres borrascosas']],
+ ['¿Qué niña viaja al mundo de Oz en «El mago de Oz»?','Dorothy',['Dorothy','Alicia','Wendy','Heidi']],
+ ['¿Qué superhéroe es Bruce Wayne?','Batman',['Batman','Superman','Iron Man','Flash']],
+ ['¿Qué superhéroe es Clark Kent?','Superman',['Superman','Batman','Spider-Man','Linterna Verde']],
+ ['¿Qué estudio japonés hizo «El viaje de Chihiro»?','Studio Ghibli',['Studio Ghibli','Toei Animation','Pixar','Madhouse']],
+ ['¿Qué película de animación ganó el Óscar en 2003, del director Hayao Miyazaki?','El viaje de Chihiro',['El viaje de Chihiro','Mi vecino Totoro','La princesa Mononoke','El castillo ambulante']],
+ ['¿Qué película de 1975 hizo que mucha gente temiera meterse al mar?','Tiburón',['Tiburón','Orca','Piraña','Abismo']],
+ ['¿Qué actor interpretó a Vito Corleone joven en «El padrino II»?','Robert De Niro',['Robert De Niro','Al Pacino','Marlon Brando','Joe Pesci']],
+ ['¿Qué película de 1994 dirigió Quentin Tarantino y ganó la Palma de Oro?','Tiempos violentos (Pulp Fiction)',['Tiempos violentos (Pulp Fiction)','Perros de reserva','Kill Bill','Jackie Brown']],
+ ['¿Qué actor ganó el Óscar por «El renacido» (2016)?','Leonardo DiCaprio',['Leonardo DiCaprio','Tom Hardy','Matt Damon','Michael Fassbender']]];
+ const CULT=[
+ ['¿Quién escribió «Cien años de soledad»?','Gabriel García Márquez',['Gabriel García Márquez','Mario Vargas Llosa','Julio Cortázar','Jorge Luis Borges']],
+ ['¿En qué año recibió García Márquez el Premio Nobel de Literatura?','1982',['1982','1972','1990','1967']],
+ ['¿Cómo se llama el pueblo ficticio de «Cien años de soledad»?','Macondo',['Macondo','Comala','Santa María','Yoknapatawpha']],
+ ['¿Quién escribió «Don Quijote de la Mancha»?','Miguel de Cervantes',['Miguel de Cervantes','Lope de Vega','Francisco de Quevedo','Calderón de la Barca']],
+ ['¿Quién escribió «María», novela romántica colombiana de 1867?','Jorge Isaacs',['Jorge Isaacs','José Asunción Silva','Tomás Carrasquilla','Eustasio Rivera']],
+ ['¿Qué novela de José Eustasio Rivera trata de la selva y las caucherías?','La vorágine',['La vorágine','María','Doña Bárbara','La casa grande']],
+ ['¿Qué pintor y escultor colombiano es famoso por sus figuras voluminosas?','Fernando Botero',['Fernando Botero','Alejandro Obregón','Omar Rayo','Débora Arango']],
+ ['¿Quién pintó «La Gioconda» o «Mona Lisa»?','Leonardo da Vinci',['Leonardo da Vinci','Miguel Ángel','Rafael','Botticelli']],
+ ['¿Quién pintó la bóveda de la Capilla Sixtina?','Miguel Ángel',['Miguel Ángel','Leonardo da Vinci','Rafael','Tiziano']],
+ ['¿Qué pintor español hizo el «Guernica»?','Pablo Picasso',['Pablo Picasso','Salvador Dalí','Joan Miró','Francisco de Goya']],
+ ['¿En qué museo está «La Gioconda»?','Museo del Louvre',['Museo del Louvre','Museo del Prado','Museos Vaticanos','Galería Uffizi']],
+ ['¿Qué pintor holandés hizo «La noche estrellada»?','Vincent van Gogh',['Vincent van Gogh','Rembrandt','Johannes Vermeer','Piet Mondrian']],
+ ['¿Qué pintora mexicana es famosa por sus autorretratos?','Frida Kahlo',['Frida Kahlo','Remedios Varo','Leonora Carrington','María Izquierdo']],
+ ['¿Quién compuso la «Novena Sinfonía» con el «Himno a la alegría»?','Ludwig van Beethoven',['Ludwig van Beethoven','Wolfgang Amadeus Mozart','Johann Sebastian Bach','Franz Schubert']],
+ ['¿Quién compuso «Las cuatro estaciones»?','Antonio Vivaldi',['Antonio Vivaldi','Johann Sebastian Bach','Georg Friedrich Händel','Joseph Haydn']],
+ ['¿De qué país es originario el tango?','Argentina y Uruguay',['Argentina y Uruguay','España','Cuba','Brasil']],
+ ['¿Qué ritmo es típico de Valledupar, con acordeón, caja y guacharaca?','Vallenato',['Vallenato','Cumbia','Bambuco','Joropo']],
+ ['¿Qué cantante colombiano es conocido como «El Joe»?','Joe Arroyo',['Joe Arroyo','Diomedes Díaz','Carlos Vives','Fruko']],
+ ['¿Cuál es la capital de Colombia?','Bogotá',['Bogotá','Medellín','Cali','Cartagena']],
+ ['¿Cuál es la ciudad más antigua de Colombia, fundada en 1525?','Santa Marta',['Santa Marta','Cartagena','Bogotá','Popayán']],
+ ['¿Cuál es el río más largo de Colombia?','Río Magdalena',['Río Magdalena','Río Cauca','Río Atrato','Río Meta']],
+ ['¿Cuál es la montaña más alta de Colombia?','Pico Cristóbal Colón',['Pico Cristóbal Colón','Nevado del Ruiz','Nevado del Huila','Nevado del Tolima']],
+ ['¿Cuál es la flor nacional de Colombia?','La orquídea',['La orquídea','La rosa','El girasol','El clavel']],
+ ['¿Cuál es el ave nacional de Colombia?','El cóndor de los Andes',['El cóndor de los Andes','El colibrí','El águila arpía','El tucán']],
+ ['¿En qué año se firmó la independencia de Colombia el 20 de julio?','1810',['1810','1819','1821','1830']],
+ ['¿Qué batalla de 1819 selló la independencia de la Nueva Granada?','Batalla de Boyacá',['Batalla de Boyacá','Batalla de Ayacucho','Batalla de Carabobo','Batalla de Pichincha']],
+ ['¿Quién es conocido como «El Libertador»?','Simón Bolívar',['Simón Bolívar','Francisco de Paula Santander','José de San Martín','Antonio Nariño']],
+ ['¿Cuál es el planeta más grande del sistema solar?','Júpiter',['Júpiter','Saturno','Neptuno','La Tierra']],
+ ['¿Cuál es el planeta más cercano al Sol?','Mercurio',['Mercurio','Venus','Marte','La Tierra']],
+ ['¿Cuántos continentes se cuentan tradicionalmente en el modelo de cinco continentes?','5',['5','6','7','4']],
+ ['¿Cuál es el océano más grande del mundo?','Océano Pacífico',['Océano Pacífico','Océano Atlántico','Océano Índico','Océano Ártico']],
+ ['¿Cuál es el río más caudaloso del mundo?','Río Amazonas',['Río Amazonas','Río Nilo','Río Misisipi','Río Yangtsé']],
+ ['¿Cuál es la capital de Italia?','Roma',['Roma','Milán','Venecia','Florencia']],
+ ['¿Cuál es la capital de Japón?','Tokio',['Tokio','Osaka','Kioto','Hiroshima']],
+ ['¿En qué país están las pirámides de Guiza?','Egipto',['Egipto','México','Perú','Sudán']],
+ ['¿En qué país está Machu Picchu?','Perú',['Perú','Bolivia','Ecuador','Chile']],
+ ['¿Qué civilización construyó Chichén Itzá?','Los mayas',['Los mayas','Los aztecas','Los incas','Los olmecas']],
+ ['¿En qué año llegó Cristóbal Colón a América?','1492',['1492','1500','1453','1519']],
+ ['¿Cuántos lados tiene un hexágono?','6',['6','5','7','8']],
+ ['¿Cuál es el símbolo químico del oro?','Au',['Au','Ag','Or','Go']],
+ ['¿Cuál es el símbolo químico del agua?','H₂O',['H₂O','CO₂','O₂','NaCl']],
+ ['¿Qué gas necesitan las plantas para hacer la fotosíntesis?','Dióxido de carbono',['Dióxido de carbono','Oxígeno','Nitrógeno','Helio']],
+ ['¿Cuántos huesos tiene el cuerpo humano adulto?','206',['206','186','226','250']],
+ ['¿Cuál es el órgano más grande del cuerpo humano?','La piel',['La piel','El hígado','El cerebro','Los pulmones']],
+ ['¿Qué científico formuló la teoría de la relatividad?','Albert Einstein',['Albert Einstein','Isaac Newton','Galileo Galilei','Nikola Tesla']],
+ ['¿Quién fue el primer ser humano en pisar la Luna?','Neil Armstrong',['Neil Armstrong','Buzz Aldrin','Yuri Gagarin','John Glenn']],
+ ['¿En qué año llegó el ser humano a la Luna?','1969',['1969','1961','1972','1975']],
+ ['¿Quién escribió «Romeo y Julieta»?','William Shakespeare',['William Shakespeare','Charles Dickens','Oscar Wilde','Lope de Vega']],
+ ['¿Quién escribió «El principito»?','Antoine de Saint-Exupéry',['Antoine de Saint-Exupéry','Julio Verne','Victor Hugo','Alejandro Dumas']],
+ ['¿Quién escribió «Veinte mil leguas de viaje submarino»?','Julio Verne',['Julio Verne','H. G. Wells','Arthur Conan Doyle','Emilio Salgari']],
+ ['¿Qué poeta chileno ganó el Nobel en 1971 y escribió «Veinte poemas de amor»?','Pablo Neruda',['Pablo Neruda','Gabriela Mistral','Vicente Huidobro','Nicanor Parra']],
+ ['¿Qué poeta chilena fue la primera latinoamericana en ganar el Nobel de Literatura?','Gabriela Mistral',['Gabriela Mistral','Alfonsina Storni','Juana de Ibarbourou','Sor Juana Inés de la Cruz']],
+ ['¿Cada cuántos años se celebra el Mundial de fútbol masculino?','4',['4','2','3','5']],
+ ['¿Qué país ha ganado más Copas del Mundo de fútbol?','Brasil',['Brasil','Alemania','Italia','Argentina']],
+ ['¿Qué futbolista colombiano ganó la Bota de Oro del Mundial 2014?','James Rodríguez',['James Rodríguez','Radamel Falcao','Carlos Valderrama','Juan Cuadrado']],
+ ['¿Qué ciclista colombiano ganó el Tour de Francia en 2019?','Egan Bernal',['Egan Bernal','Nairo Quintana','Rigoberto Urán','Lucho Herrera']],
+ ['¿Qué pesista colombiana ganó la primera medalla de oro olímpica de Colombia (Sídney 2000)?','María Isabel Urrutia',['María Isabel Urrutia','Mariana Pajón','Caterine Ibargüen','Ximena Restrepo']],
+ ['¿En qué ciudad se realiza el Carnaval más famoso de Colombia, patrimonio de la UNESCO?','Barranquilla',['Barranquilla','Cartagena','Pasto','Santa Marta']],
+ ['¿Cuál es el idioma con más hablantes nativos en el mundo?','Chino mandarín',['Chino mandarín','Inglés','Español','Hindi']],
+ ['¿Cuántas cuerdas tiene una guitarra clásica normal?','6',['6','4','5','12']]];
+ const LS2={get(){try{return JSON.parse(localStorage.getItem('sp_trivia')||'{}')}catch(e){return {}}},set(v){try{localStorage.setItem('sp_trivia',JSON.stringify(v))}catch(e){}}};
+ let lim=null;limpiar=()=>{clearInterval(lim)};
+ const hoy=new Date().toISOString().slice(0,10);
+ const rnd=seed=>{let h=2166136261;for(const c of seed){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return ()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return (h>>>0)/4294967296;};};
+ const menu=()=>{clearInterval(lim);const d=LS2.get();const r=d.reto&&d.reto.f===hoy?d.reto.p:null;
+  A.innerHTML=`<div class="trv"><div class="acq">🧠 Trivia de cultura y cine</div><p class="jayuda">10 preguntas · 15 segundos cada una · más rápido, más puntos</p>
+  <div class="mops trvm"><button data-m="reto">📅 Reto del día${r!=null?' · hecho: '+r+' pts':''}</button><button data-m="cine">🎬 Cine y televisión</button><button data-m="cultura">📚 Cultura general</button><button data-m="mixta">🔀 Mezcla de todo</button></div>
+  <p class="jayuda">🏆 Récords: Cine ${d.cine||0} · Cultura ${d.cultura||0} · Mezcla ${d.mixta||0}${d.racha?' · Racha de retos: '+d.racha+' días':''}</p></div>`;fin('Escoja un modo');};
+ const jugar=m=>{let base=m==='cine'?CINE:m==='cultura'?CULT:[...CINE,...CULT];const r=m==='reto'?rnd('trv'+hoy):Math.random;
+  const orden=[...base].map(x=>[r(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,10);let n=0,pts=0,ok=0,t=15;
+  const pinta=()=>{clearInterval(lim);if(n>=10){const d=LS2.get();let rec=false;if(m==='reto'){if(!(d.reto&&d.reto.f===hoy)){const ay=new Date(Date.now()-864e5).toISOString().slice(0,10);d.racha=d.reto&&d.reto.f===ay?(d.racha||0)+1:1;d.reto={f:hoy,p:pts};}}else if(pts>(d[m]||0)){d[m]=pts;rec=true;}LS2.set(d);
+    A.innerHTML=`<div class="mq">${pts} puntos</div><p class="jayuda">${ok} de 10 correctas${rec?' · ¡Nuevo récord! 🏆':''}${m==='reto'?' · Vuelva mañana por otro reto 📅':''}</p><div class="mops trvm"><button data-m="${m==='reto'?'mixta':m}">↻ Jugar otra vez</button><button data-m="menu">☰ Menú de la trivia</button></div>`;fin('Terminó: '+pts+' puntos');return;}
+   const q=orden[n],ops=[...q[2]].sort(()=>Math.random()-.5);t=15;
+   A.innerHTML=`<div class="trvbar"><i style="width:100%"></i></div><div class="acq">${esc(q[0])}</div><div class="mops">${ops.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+   const bar=A.querySelector('.trvbar i');fin(`Pregunta ${n+1} de 10 · ${pts} pts · ⏱ ${t}`);
+   lim=setInterval(()=>{t--;bar.style.width=(t/15*100)+'%';fin(`Pregunta ${n+1} de 10 · ${pts} pts · ⏱ ${Math.max(t,0)}`);if(t<=0){clearInterval(lim);responder(null);}},1000);};
+  const responder=b=>{const r=orden[n][1];A.querySelectorAll('[data-o]').forEach(x=>x.disabled=true);if(b&&b.dataset.o===r){ok++;pts+=100+t*10;b.classList.add('ok');}else{if(b)b.classList.add('no');const c=[...A.querySelectorAll('[data-o]')].find(x=>x.dataset.o===r);c&&c.classList.add('ok');}n++;setTimeout(pinta,1400);};
+  A.onclick=e=>{const mb=e.target.closest('[data-m]');if(mb){mb.dataset.m==='menu'?menu():jugar(mb.dataset.m);return;}const b=e.target.closest('[data-o]');if(!b||b.disabled)return;clearInterval(lim);responder(b);};pinta();};
+ A.onclick=e=>{const mb=e.target.closest('[data-m]');if(mb&&mb.dataset.m!=='menu')jugar(mb.dataset.m);};menu();},
  triqui(){let b=Array(9).fill(''),fin2=false;const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
   const gana=(x)=>{for(const[a,c,d]of L)if(x[a]&&x[a]===x[c]&&x[a]===x[d])return x[a];return x.every(Boolean)?'E':'';};
   const mm=(x,t)=>{const w=gana(x);if(w==='O')return 10;if(w==='X')return -10;if(w==='E')return 0;let best=t==='O'?-99:99;for(let i=0;i<9;i++)if(!x[i]){x[i]=t;const v=mm(x,t==='O'?'X':'O');x[i]='';best=t==='O'?Math.max(best,v):Math.min(best,v);}return best;};
@@ -250,7 +392,7 @@ const st=document.createElement('style');st.textContent=`#juegoV{position:fixed;
 .g48 .v2{background:#64748b}.g48 .v4{background:#0ea5e9}.g48 .v8{background:#22c55e}.g48 .v16{background:#eab308}.g48 .v32{background:#f97316}.g48 .v64{background:#ef4444}.g48 .v128,.g48 .v256{background:#a855f7}.g48 .v512,.g48 .v1024{background:#ec4899}.g48 .v2048{background:#ffd166;color:#111}
 .cv{width:min(90vw,400px);border-radius:12px;border:2px solid #1f2a44}.dpad{display:flex;flex-direction:column;align-items:center;gap:6px}.dpad div{display:flex;gap:46px}.dpad button{width:56px;height:46px;border:0;border-radius:12px;background:#1c2235;color:#fff;font-size:20px}
 .mq{font:800 clamp(34px,9vw,60px) 'Barlow Condensed';color:#fff;text-align:center;margin:10px 0 18px}.mq.sq{font-size:clamp(26px,7vw,44px)}.mq b{color:#ffd166}
-.mops{display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:12px;width:min(92vw,420px)}.mops.tb{grid-template-columns:repeat(4,1fr)}.mops button{height:64px;border:0;border-radius:14px;background:#1c2235;color:#fff;font:800 26px 'Barlow Condensed';cursor:pointer}.mops button:hover{background:#2b3350}.mops button.ok{background:#16a34a}.mops button.no{background:#991b1b}
+.trvbar{width:min(92vw,520px);height:8px;border-radius:6px;background:#2a2d36;overflow:hidden;margin:4px auto 10px}.trvbar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#facc15,#d7263d);transition:width 1s linear}.trvm{grid-template-columns:1fr!important}.trv{display:flex;flex-direction:column;align-items:center}.mops{display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:12px;width:min(92vw,420px)}.mops.tb{grid-template-columns:repeat(4,1fr)}.mops button{height:64px;border:0;border-radius:14px;background:#1c2235;color:#fff;font:800 26px 'Barlow Condensed';cursor:pointer}.mops button:hover{background:#2b3350}.mops button.ok{background:#16a34a}.mops button.no{background:#991b1b}
 .cx{display:grid;grid-template-columns:repeat(3,72px) 64px;gap:6px;align-items:center;margin-bottom:10px}.cx button,.mg button{height:72px;border:2px solid #3b4670;border-radius:10px;background:#1d2640;color:#7dd3fc;font:800 30px 'Public Sans';cursor:pointer}.cx .f,.mg .f{color:#fff;background:#232b45}.cx .s,.mg .s{outline:3px solid #ff4d5e}
 .cx .sm{color:#ffd166;font:800 22px 'Barlow Condensed';text-align:center}.cx .sm.bien{color:#4ade80}.cx .sm.malo{color:#f87171}
 .mg{display:grid;grid-template-columns:repeat(3,78px);gap:6px;margin-bottom:10px}.mg button{height:78px}
