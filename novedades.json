@@ -1,3 +1,18 @@
-{"items":[
- {"id":"2026-12-03","f":"2026-12-03","t":"Nuevo en SkyNet Play","m":"28 cámaras en vivo del mundo, la sección Hecho en Colombia, la Trivia de cultura y cine y recomendaciones «Porque vio…».","ir":"Hecho en Colombia"}
-]}
+{
+ "items": [
+  {
+   "id": "2026-12-04",
+   "f": "2026-12-04",
+   "t": "Nuevo: lo mejor de RTVC",
+   "m": "13 series de Señal Colombia, Canal Institucional, RTVC Play y Mi Señal: Vuela Colombia, Heroínas del pueblo, Mujeres Pioneras, Relatos amarillos, Territorio Mágico y más.",
+   "ir": "Hecho en Colombia"
+  },
+  {
+   "id": "2026-12-03",
+   "f": "2026-12-03",
+   "t": "Nuevo en SkyNet Play",
+   "m": "28 cámaras en vivo del mundo, la sección Hecho en Colombia, la Trivia de cultura y cine y recomendaciones «Porque vio…».",
+   "ir": "Hecho en Colombia"
+  }
+ ]
+}
