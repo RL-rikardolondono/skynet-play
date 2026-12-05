@@ -52,7 +52,7 @@ public class MainActivity extends Activity {
     s.setMediaPlaybackRequiresUserGesture(false);
     s.setLoadWithOverviewMode(true);
     s.setUseWideViewPort(true);
-    s.setUserAgentString(s.getUserAgentString() + " SkyNetPlayApp/1.7" + (BuildConfig.PLAY ? " GooglePlay" : ""));
+    s.setUserAgentString(s.getUserAgentString() + " SkyNetPlayApp/1.8" + (BuildConfig.PLAY ? " GooglePlay" : ""));
     web.addJavascriptInterface(new Puente(), "SkyNetApp");
     CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
     web.setBackgroundColor(Color.BLACK);
