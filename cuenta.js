@@ -52,7 +52,7 @@ function trad(e) {
 const A = () => $('#acceso');
 function marco(html) {
   A().className = 'on';
-  A().innerHTML = `<div class="acaja"><div class="amarca"><svg width="40" height="40" viewBox="0 0 64 64"><defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF4D5E"/><stop offset="1" stop-color="#A3122A"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#ga)"/><path d="M25 19 L47 32 L25 45 Z" fill="#fff"/></svg>SKYNET <b>PLAY</b></div>${html}<p class="apie">Un servicio de <b>SkyNet Genesis</b> · <a href="#" data-doc="terminos">Términos</a> · <a href="#" data-doc="privacidad">Privacidad</a> · <a href="${WA}" target="_blank" rel="noopener">Ayuda por WhatsApp</a></p></div>`;
+  A().innerHTML = `<div class="acaja"><div class="amarca"><svg width="40" height="40" viewBox="0 0 64 64"><defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A9BE8"/><stop offset="1" stop-color="#0B508B"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#ga)"/><path d="M25 19 L47 32 L25 45 Z" fill="#fff"/></svg>SKYNET <b>PLAY</b></div>${html}<p class="apie">Un servicio de <b>SkyNet Genesis</b> · <a href="#" data-doc="terminos">Términos</a> · <a href="#" data-doc="privacidad">Privacidad</a> · <a href="${WA}" target="_blank" rel="noopener">Ayuda por WhatsApp</a></p></div>`;
   A().querySelectorAll('[data-doc]').forEach(a => a.onclick = e => { e.preventDefault(); verDoc(a.dataset.doc); });
   A().querySelectorAll('.ojo').forEach(b => b.onclick = () => { const i = b.previousElementSibling; i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? '👁' : '🙈'; });
 }
