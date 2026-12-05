@@ -38,7 +38,7 @@ const st=document.createElement('style');st.textContent=`
 #podFicha ul{list-style:none;margin:22px auto 0;padding:0;max-width:1100px}
 #podFicha li{display:flex;gap:14px;align-items:center;padding:12px 10px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer;border-radius:8px}
 #podFicha li:hover,#podFicha li:focus{background:rgba(255,255,255,.06);outline:none}
-#podFicha li .pl{width:40px;height:40px;border-radius:50%;background:#D7263D;display:flex;align-items:center;justify-content:center;flex:none;font-size:15px}
+#podFicha li .pl{width:40px;height:40px;border-radius:50%;background:#1866B0;display:flex;align-items:center;justify-content:center;flex:none;font-size:15px}
 #podFicha li b{display:block;font-weight:600}
 #podFicha li small{color:#8e929c}
 #podFicha .pmas{display:block;margin:18px auto;padding:10px 22px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;cursor:pointer}
@@ -82,7 +82,7 @@ async function abrir(id,obj){
  let r;try{r=p.eps?{img:p.img,eps:p.eps}:(p.cargar?await p.cargar():await leer(p));}catch(e){F.innerHTML=`<button class="pcer">✕</button><p style="text-align:center;margin-top:30vh">No se pudo cargar el podcast. Intente de nuevo.</p>`;F.querySelector('.pcer').onclick=cerrar;return;}
  let n=40,q='';
  const lista=()=>{const L=r.eps.filter(e=>!q||e.t.toLowerCase().includes(q));return L.slice(0,n).map(e=>{const k=r.eps.indexOf(e);return `<li tabindex="0" data-ep="${k}"><span class="pl">${p.bloq&&p.bloq(k,r.eps.length)?'🔒':/video/i.test(e.tipo)?'▶':'🎧'}</span><div><b>${esc(e.t)}</b><small>${fecha(e.f)}${durTxt(e.du)?' · '+durTxt(e.du):''}${/video/i.test(e.tipo)?' · Video':''}</small></div></li>`;}).join('')+(L.length>n?'<button class="pmas">Ver más episodios</button>':'');};
- F.innerHTML=`<button class="pcer" aria-label="Cerrar">✕</button><div class="pcab"><div class="pcov" style="background-image:url('${esc(r.img)}')"></div><div><small style="color:#FF4D5E;font-weight:800;letter-spacing:3px">${esc(p.lab||'PODCAST')}</small><h3>${esc(p.t)}</h3><p class="pdes">${esc(p.d)} · ${r.eps.length} ${esc(p.uni||'episodios')}</p>${p.aviso?`<p class="pdes" style="color:#ffd166">${p.aviso}</p>`:''}<input class="pbus" placeholder="Buscar episodio…"></div></div><ul></ul>`;
+ F.innerHTML=`<button class="pcer" aria-label="Cerrar">✕</button><div class="pcab"><div class="pcov" style="background-image:url('${esc(r.img)}')"></div><div><small style="color:#4A9BE8;font-weight:800;letter-spacing:3px">${esc(p.lab||'PODCAST')}</small><h3>${esc(p.t)}</h3><p class="pdes">${esc(p.d)} · ${r.eps.length} ${esc(p.uni||'episodios')}</p>${p.aviso?`<p class="pdes" style="color:#ffd166">${p.aviso}</p>`:''}<input class="pbus" placeholder="Buscar episodio…"></div></div><ul></ul>`;
  const ul=F.querySelector('ul');const pinta=()=>{ul.innerHTML=lista();const m=ul.querySelector('.pmas');if(m)m.onclick=()=>{n+=40;pinta();};};pinta();
  F.querySelector('.pcer').onclick=cerrar;
  F.querySelector('.pbus').oninput=e=>{q=e.target.value.toLowerCase().trim();n=40;pinta();};
