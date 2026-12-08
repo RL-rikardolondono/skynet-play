@@ -156,20 +156,38 @@ function pantallaRegistro(correo) {
 }
 
 function pantallaOlvido(correo) {
-  marco(`<h1>Recuperar contraseña</h1><p class="asub">Le enviaremos un enlace a su correo para crear una contraseña nueva.</p>
-  <form id="fOl"><label>Correo<input id="aCorreo" type="email" required value="${esc(correo || '')}"></label><p class="aerr" hidden></p><button class="abtn" type="submit">Enviar enlace</button></form>
+  marco(`<h1>Recuperar contraseña</h1><p class="asub">Le enviaremos un código de 6 números a su correo para crear una contraseña nueva.</p>
+  <form id="fOl"><label>Correo<input id="aCorreo" type="email" required value="${esc(correo || '')}"></label><p class="aerr" hidden></p><button class="abtn" type="submit">Enviar código</button></form>
   <div class="anuevo"><button class="alink fuerte" id="aIrIn">Volver a ingresar</button></div>`);
   $('#aIrIn').onclick = () => pantallaIngreso($('#aCorreo').value);
   $('#fOl').onsubmit = async e => {
     e.preventDefault(); err(''); const b = e.target.querySelector('button'); ocupado(b, 'Enviando…');
+    const em = $('#aCorreo').value.trim().toLowerCase();
     try {
-      const f = N.auth.requestPasswordReset || N.auth.forgetPassword;
-      const r = await f.call(N.auth, { email: $('#aCorreo').value.trim().toLowerCase(), redirectTo: ORIGEN + '?nueva-clave=1' });
+      const r = await N.auth.emailOtp.sendVerificationOtp({ email: em, type: 'forget-password' });
       if (r && r.error) { err(trad(r.error)); ocupado(b); return; }
-      marco(`<h1>Revise su correo</h1><p class="asub">Si el correo tiene una cuenta en SkyNet Play, le llegará un enlace para crear una contraseña nueva. Revise también la carpeta de spam.</p><button class="abtn" id="aIrIn">Volver a ingresar</button>`);
-      $('#aIrIn').onclick = () => pantallaIngreso();
+      pantallaCodigoClave(em);
     } catch (x) { err(trad(x)); ocupado(b); }
   };
+}
+
+function pantallaCodigoClave(em) {
+  marco(`<h1>Contraseña nueva</h1><p class="asub">Si ${esc(em)} tiene cuenta en SkyNet Play, le llegó un código de 6 números. Revise también spam.</p>
+  <form id="fCc"><label>Código<input id="aCod" inputmode="numeric" autocomplete="one-time-code" required maxlength="8"></label>
+  <label>Contraseña nueva (mínimo 8 caracteres)<span class="aclave"><input id="aClave" type="password" autocomplete="new-password" required minlength="8"><button type="button" class="ojo">👁</button></span></label>
+  <p class="aerr" hidden></p><button class="abtn" type="submit">Guardar contraseña</button></form>
+  <div class="anuevo"><button class="alink" id="aReenv">Enviar otro código</button> · <button class="alink fuerte" id="aIrIn">Volver a ingresar</button></div>`);
+  $('#aIrIn').onclick = () => pantallaIngreso(em);
+  $('#aReenv').onclick = async () => { try { await N.auth.emailOtp.sendVerificationOtp({ email: em, type: 'forget-password' }); aviso('Código reenviado'); } catch (x) {} };
+  $('#fCc').onsubmit = async e => {
+    e.preventDefault(); err(''); const b = e.target.querySelector('button[type=submit]'); ocupado(b, 'Guardando…');
+    try {
+      const r = await N.auth.emailOtp.resetPassword({ email: em, otp: $('#aCod').value.replace(/\D/g, ''), password: $('#aClave').value });
+      if (r && r.error) { err(trad(r.error)); ocupado(b); return; }
+      aviso('Contraseña cambiada. Ingrese con la nueva.'); pantallaIngreso(em);
+    } catch (x) { err(trad(x)); ocupado(b); }
+  };
+  setTimeout(() => $('#aCod').focus(), 50);
 }
 
 function pantallaNuevaClave(token) {
