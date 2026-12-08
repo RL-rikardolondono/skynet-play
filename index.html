@@ -363,7 +363,7 @@ body.tv .flecha{display:none}
 @media(max-width:820px){#plusBanda{bottom:74px}}
 body:has(#visor.abierto:not(.mini)) #plusBanda{display:none}
 #plusModal,#miCuenta{position:fixed;inset:0;z-index:92;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}#plusModal.on,#miCuenta.on{display:flex}
-.pmcaja,.mccaja{position:relative;width:min(520px,100%);background:linear-gradient(180deg,#1a0d12,#12141a 40%);border:1px solid rgba(255,77,94,.3);border-radius:14px;padding:28px 26px;box-shadow:0 24px 70px rgba(0,0,0,.7)}
+.pmcaja,.mccaja{max-height:calc(100dvh - 24px);overflow-y:auto;position:relative;width:min(520px,100%);background:linear-gradient(180deg,#1a0d12,#12141a 40%);border:1px solid rgba(255,77,94,.3);border-radius:14px;padding:28px 26px;box-shadow:0 24px 70px rgba(0,0,0,.7)}
 .pmx{position:absolute;top:10px;right:12px;background:none;border:0;color:#fff;font-size:22px}
 .pmtop small{color:var(--rojo2);letter-spacing:4px;font-weight:800;font-size:11px}.pmtop h2,.mccaja h2{margin:2px 0 8px;font:800 40px 'Barlow Condensed'}.pmfun{color:#ffd27a;margin:0 0 6px}
 .pmok{background:rgba(20,163,139,.15);border:1px solid rgba(20,163,139,.5);border-radius:8px;padding:10px 12px;margin:10px 0}
@@ -803,7 +803,8 @@ async function cargarPelis(){
  pintar();setTimeout(heroArrancar,document.getElementById('intro')?2400:0);cargarRadios();cargarPelis();})();
 </script>
 <script src="podcasts.js?v=3"></script><script src="biblioteca.js?v=3"></script><script src="juegos.js?v=12"></script><script src="dramas.js?v=8"></script><script src="originales.js?v=6"></script><script src="extras.js?v=35"></script><script src="juntos.js?v=4" defer></script><script src="plan10.js?v=2"></script><script src="comics.js?v=5"></script><script src="vod.js?v=5"></script>
-<script type="module" src="cuenta.js?v=16"></script>
+<script type="module" src="cuenta.js?v=17"></script>
 <script>/* si no carga el sistema de cuentas, no dejar la pantalla en espera para siempre */setTimeout(()=>{const a=document.getElementById('acceso');if(a&&a.classList.contains('cargando')){let s=null;try{s=localStorage.getItem('sp_ses')}catch(e){}if(s==='1'){a.className='';a.innerHTML='';}else{a.className='on';a.innerHTML='<div class="acaja"><h1>Sin conexión</h1><p class="asub">No pudimos conectar con SkyNet Play. Revise su internet.</p><button class="abtn" onclick="location.reload()">Reintentar</button></div>';}}},20000);</script>
+<script>document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.getElementById('plusModal');if(m)m.classList.remove('on')}});</script>
 </body>
 </html>
