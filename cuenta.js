@@ -347,14 +347,22 @@ function verPlus(funcion) {
   let o = $('#plusModal'); if (!o) { o = document.createElement('div'); o.id = 'plusModal'; document.body.appendChild(o); }
   const est = !CU ? '' : CU.estado === 'plus' ? `<p class="pmok">✓ Su plan Plus está activo hasta el <b>${fecha(CU.pagado_hasta)}</b>.</p>` : CU.estado === 'interna' ? `<p class="pmok">✓ Cuenta interna de SkyNet Genesis: Plus sin costo.</p>` : CU.estado === 'prueba' ? `<p class="pmok">⭐ Tiene Plus gratis hasta el <b>${fecha(CU.prueba_hasta)}</b>.</p>` : '';
   const pago = APP_PLAY ? `<p class="pmnota">Las compras no están disponibles en esta versión de la app.</p>` : APP_TIENDA ? `<p class="pmnota">Para activar Plus, entre desde el navegador a <b>skynetplaytv.com</b> con esta misma cuenta.</p>`
-    : `<div class="pmplanes"><button class="pmplan" data-plan="mensual"><b>Mensual</b><span>$9.900</span><small>al mes</small></button><button class="pmplan dest" data-plan="anual"><em>Ahorre 2 meses</em><b>Anual</b><span>$99.000</span><small>al año</small></button></div><p class="pmnota">Pago seguro con Bold (PSE, tarjetas, Nequi). No se renueva solo: usted decide cuándo pagar.</p>`;
+    : `<div class="pmplanes"><button class="pmplan" data-plan="mensual"><b>Mensual</b><span class="pmpre" data-full="$9.900" data-desc="$8.910">$9.900</span><small>al mes</small></button><button class="pmplan dest" data-plan="anual"><em>Ahorre 2 meses</em><b>Anual</b><span class="pmpre" data-full="$99.000" data-desc="$89.100">$99.000</span><small>al año</small></button></div>${(MON && MON.saldo >= 10) ? `<label class="pmcanje" style="display:flex;align-items:center;gap:8px;margin:10px 0;font-size:.92em;cursor:pointer"><input type="checkbox" id="pmCanje" style="width:18px;height:18px"> 🪙 Usar mis SkyCoins y pagar <b>10% menos</b> <small style="opacity:.7">(tengo ${MON.saldo} · mensual −10, anual −100)</small></label>` : ''}<p class="pmnota">Pago seguro con Bold (PSE, tarjetas, Nequi). No se renueva solo: usted decide cuándo pagar.</p>`;
   o.innerHTML = `<div class="pmcaja"><button class="pmx" aria-label="Cerrar">✕</button><div class="pmtop"><small>SKYNET PLAY</small><h2>Plus ⭐</h2>${funcion ? `<p class="pmfun">«${esc(funcion)}» es parte de Plus.</p>` : ''}</div>${est}
    <ul class="pmlista"><li>📺 <b>TODO el contenido</b>: canales, radios, series, capítulos, microdramas, cine y audiolibros (gratis: 10 %)</li><li>🚫 Sin avisos al abrir los canales</li><li>⏱ Sin límite de horas (gratis: 2 horas al día)</li><li>📺 2 pantallas a la vez (gratis: 1)</li><li>🔔 Alertas de partidos en vivo: inicio y goles</li><li>🎮 Todos los juegos (gratis: Triqui)</li><li>🎧 Audiolibros y Biblia completos (gratis: 10 %)</li><li>📱 Sigue sonando con la pantalla apagada</li><li>⏾ Temporizador para dormir</li><li>▦ Ver 4 canales a la vez</li><li>👥 Hasta 6 perfiles para la familia</li><li>🧸 Modo Niños con clave</li><li>⬇ Descargar películas para ver sin internet</li><li>⧉ Ventana flotante · CC subtítulos en español</li></ul>
    <p class="pmgratis">Plan gratis: 10 % del contenido de cada sección, 1 perfil, hasta 2 horas al día y un aviso corto de SkyNet Genesis al abrir cada canal.</p>${(CU && (CU.estado === 'plus' || CU.estado === 'interna')) ? '' : pago}</div>`;
   o.classList.add('on');
   o.querySelector('.pmx').onclick = () => o.classList.remove('on');
   o.onclick = e => { if (e.target === o) o.classList.remove('on'); };
-  o.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => pagar('skynet-play:' + b.dataset.plan, b));
+  const marcado = () => { const c = o.querySelector('#pmCanje'); return !!(c && c.checked); };
+  const pintaPrecios = () => { const on = marcado(); o.querySelectorAll('.pmplan').forEach(b => { const req = b.dataset.plan === 'anual' ? 100 : 10; const pre = b.querySelector('.pmpre'); const puede = on && MON.saldo >= req; if (pre) pre.textContent = puede ? pre.dataset.desc : pre.dataset.full; b.style.opacity = (on && !puede) ? '.55' : '1'; }); };
+  { const c = o.querySelector('#pmCanje'); if (c) c.onchange = pintaPrecios; }
+  o.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => {
+    const plan = b.dataset.plan, req = plan === 'anual' ? 100 : 10;
+    const desc = marcado() && MON.saldo >= req;
+    if (marcado() && MON.saldo < req) { aviso('Necesita ' + req + ' SkyCoins para el 10% en el plan ' + (plan === 'anual' ? 'anual' : 'mensual') + '.'); return; }
+    pagar('skynet-play:' + plan + (desc ? '-d10' : ''), b);
+  });
 }
 window.spVerPlus = verPlus;
 
