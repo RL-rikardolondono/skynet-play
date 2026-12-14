@@ -16,8 +16,8 @@ J('comics.json').forEach(c=>keys.add('comic-'+slug(c.id)));
 const L=[...keys],out={};let i=0;
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
 let fallos=0;
-async function una(k){for(let t=0;t<4;t++){try{const r=await fetch('https://abacus.jasoncameron.dev/get/skynetplay/'+k);if(r.ok){const j=await r.json();if(j.value>0)out[k]=j.value;return;}if(r.status===404)return;}catch(e){}await espera(1500*(t+1));}fallos++;}
+async function una(k){for(let t=0;t<3;t++){try{const r=await fetch('https://abacus.jasoncameron.dev/get/skynetplay/'+k,{signal:AbortSignal.timeout(45000)});if(r.ok){const j=await r.json();if(j.value>0)out[k]=j.value;return;}if(r.status===404)return;}catch(e){}await espera(1500*(t+1));}fallos++;}
 async function w(){while(i<L.length){await una(L[i++]);}}
-await Promise.all(Array.from({length:4},w));
+await Promise.all(Array.from({length:40},w));
 fs.writeFileSync('populares.json',JSON.stringify({fecha:new Date().toISOString(),v:out}));
 console.log('fallos',fallos,'claves',L.length,'con visitas',Object.keys(out).length);
