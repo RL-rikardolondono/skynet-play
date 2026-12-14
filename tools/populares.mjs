@@ -10,6 +10,7 @@ J('dramas.json').forEach(d=>keys.add('drama-'+slug(d.id)));
 J('peliculas.json').forEach(id=>keys.add('cine-'+slug(id)));
 J('dominio.json').forEach(d=>(d.items||[]).forEach(x=>keys.add('cine-'+slug(x.id))));
 keys.add('visitas-total');
+for(let k=0;k<35;k++){const d=new Date(Date.now()-k*864e5).toLocaleDateString('sv',{timeZone:'America/Bogota'});keys.add('dia-'+d);}
 J('comics.json').forEach(c=>keys.add('comic-'+slug(c.id)));
 (fs.readFileSync('juegos.js','utf8').match(/\{id:'([a-z0-9]+)'/g)||[]).forEach(m=>keys.add('juego-'+slug(m.slice(5,-1))));
 ['Inicio','Podcasts','Juegos','Microdramas','Audiolibros','Series y novelas','Países','Películas','Series','Niños','Documentales','Música','Deportes','Radio','Conciertos','Cine clásico','Dominio público','Cómics','Mi lista','Noticias','Cocina'].forEach(s=>keys.add('sec-'+slug(s)));

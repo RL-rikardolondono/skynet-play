@@ -710,7 +710,7 @@ $('#vcast').onclick=async()=>{const f=fuenteActual();if(!f){toast('Este contenid
 /* estadísticas anónimas (solo conteo, sin datos personales) */
 const slug=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
 function contar(tipo,n){try{fetch('https://abacus.jasoncameron.dev/hit/skynetplay/'+tipo+'-'+slug(n),{keepalive:true}).catch(()=>{});}catch(e){}}
-try{const d=new Date().toISOString().slice(0,10);if(sessionStorage.getItem('sp_v')!==d){sessionStorage.setItem('sp_v',d);contar('visitas','total');}}catch(e){}
+try{const d=new Date().toISOString().slice(0,10);if(sessionStorage.getItem('sp_v')!==d){sessionStorage.setItem('sp_v',d);contar('visitas','total');}const dl=new Date().toLocaleDateString('sv',{timeZone:'America/Bogota'});if(sessionStorage.getItem('sp_vd')!==dl){sessionStorage.setItem('sp_vd',dl);contar('dia',dl);}}catch(e){}
 /* recargar lo que se está viendo */
 let ultimo=null;
 $('#vrec').onclick=()=>{if(epAct){const {si,ti,k}=epAct;abrirEpisodio(si,ti,k);}else if(ultimo)ultimo();};
