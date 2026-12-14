@@ -8,8 +8,9 @@ const slug=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().re
 const J=async f=>{try{return await (await fetch(f+'?v='+Date.now(),{cache:'no-store'})).json()}catch(e){return null}};
 const conTiempo=(u,ms)=>{const a=new AbortController();setTimeout(()=>a.abort(),ms);return fetch(u,{signal:a.signal})};
 (async()=>{
- // Total de entradas en vivo (una sola consulta, máx. 8 s)
- conTiempo('https://abacus.jasoncameron.dev/get/skynetplay/visitas-total',8000).then(r=>r.json()).then(j=>{document.getElementById('tot').textContent=Number(j.value).toLocaleString('es')}).catch(()=>{J('populares.json').then(p=>{const v=p&&p.v&&p.v['visitas-total'];document.getElementById('tot').textContent=v?Number(v).toLocaleString('es')+' (de ayer)':'sin dato ahora'})});
+ // Total: primero el del resumen diario (instantáneo); luego el dato en vivo si el contador responde (puede tardar)
+ J('populares.json').then(p=>{const v=p&&p.v&&p.v['visitas-total'];const e=document.getElementById('tot');if(e.dataset.vivo)return;e.innerHTML=v?Number(v).toLocaleString('es')+' <small>(actualizando…)</small>':'<small>consultando…</small>'});
+ conTiempo('https://abacus.jasoncameron.dev/get/skynetplay/visitas-total',60000).then(r=>r.json()).then(j=>{const e=document.getElementById('tot');e.dataset.vivo=1;e.textContent=Number(j.value).toLocaleString('es')}).catch(()=>{const e=document.getElementById('tot');e.innerHTML=e.innerHTML.replace('(actualizando…)','(de hoy temprano)').replace('consultando…','el contador no respondió; intente más tarde')});
  // Lo más visto: resumen diario ya calculado (instantáneo)
  const [P,C,S,D,PE,DR,CO]=await Promise.all(['populares.json','canales.json','series.json','dominio.json','peliculas.json','dramas.json','comics.json'].map(J));
  const N={};(C||[]).forEach(c=>N['tv-'+slug(c.n)]=[c.n,'TV · '+(c.p||c.g)]);(S||[]).forEach(s=>N['serie-'+slug(s.t)]=[s.t,'Serie · '+s.g]);
