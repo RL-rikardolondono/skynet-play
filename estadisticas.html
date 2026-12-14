@@ -1,12 +1,23 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Estadísticas · SkyNet Play</title>
-<style>body{font-family:system-ui,sans-serif;background:#0a0b0f;color:#eee;margin:0;padding:24px}h1{color:#4A9BE8}table{border-collapse:collapse;width:100%;max-width:900px}td,th{padding:8px 10px;border-bottom:1px solid #222;text-align:left}td.n{text-align:right;font-weight:700}small{color:#999}</style></head><body>
-<h1>SkyNet Play · Lo más visto</h1><p id="st">Contando… (puede tardar un minuto)</p><div id="t"></div>
+<style>body{font-family:system-ui,sans-serif;background:#0a0b0f;color:#eee;margin:0;padding:24px}h1{color:#4A9BE8}table{border-collapse:collapse;width:100%;max-width:900px}td,th{padding:8px 10px;border-bottom:1px solid #222;text-align:left}td.n{text-align:right;font-weight:700}small{color:#999}.tot{font-size:40px;font-weight:800;color:#fff}.caja{background:#14161d;border-radius:12px;padding:16px 20px;max-width:860px;margin:0 0 20px}</style></head><body>
+<h1>SkyNet Play · Estadísticas</h1>
+<div class="caja"><small>Entradas a la app (una por día y por ventana)</small><div class="tot" id="tot">…</div></div>
+<p id="st">Cargando…</p><div id="t"></div>
 <script>
 const slug=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
-(async()=>{const C=await (await fetch('canales.json',{cache:'no-store'})).json(),S=await (await fetch('series.json',{cache:'no-store'})).json(),D=await (await fetch('dominio.json',{cache:'no-store'})).json(),P=await (await fetch('peliculas.json',{cache:'no-store'})).json();
-const keys=[['visitas-total','Visitas (días-usuario)','General'],...C.map(c=>['tv-'+slug(c.n),c.n,'TV · '+(c.p||c.g)]),...S.map(s=>['serie-'+slug(s.t),s.t,'Serie · '+s.g]),...D.flatMap(d=>d.items.map(x=>['cine-'+slug(x.id),d.g+' · '+x.t,'Dominio público'])),...P.map(id=>['cine-'+slug(id),id,'Cine clásico'])];
-const out=[];let i=0;async function w(){while(i<keys.length){const k=keys[i++];try{const r=await fetch('https://abacus.jasoncameron.dev/get/skynetplay/'+k[0]);if(r.ok){const j=await r.json();out.push([j.value,k[1],k[2]]);}}catch(e){}document.getElementById('st').textContent='Contando… '+i+' de '+keys.length;}}
-await Promise.all([w(),w(),w(),w(),w(),w()]);out.sort((a,b)=>b[0]-a[0]);
-document.getElementById('st').innerHTML='<small>'+out.length+' contenidos con visitas. Conteo anónimo: no se guarda ningún dato personal.</small>';
-document.getElementById('t').innerHTML='<table><tr><th>#</th><th>Contenido</th><th>Tipo</th><th>Aperturas</th></tr>'+out.map((r,k)=>`<tr><td>${k+1}</td><td>${r[1]}</td><td><small>${r[2]}</small></td><td class="n">${r[0]}</td></tr>`).join('')+'</table>';})();
+const J=async f=>{try{return await (await fetch(f+'?v='+Date.now(),{cache:'no-store'})).json()}catch(e){return null}};
+const conTiempo=(u,ms)=>{const a=new AbortController();setTimeout(()=>a.abort(),ms);return fetch(u,{signal:a.signal})};
+(async()=>{
+ // Total de entradas en vivo (una sola consulta, máx. 8 s)
+ conTiempo('https://abacus.jasoncameron.dev/get/skynetplay/visitas-total',8000).then(r=>r.json()).then(j=>{document.getElementById('tot').textContent=Number(j.value).toLocaleString('es')}).catch(()=>{J('populares.json').then(p=>{const v=p&&p.v&&p.v['visitas-total'];document.getElementById('tot').textContent=v?Number(v).toLocaleString('es')+' (de ayer)':'sin dato ahora'})});
+ // Lo más visto: resumen diario ya calculado (instantáneo)
+ const [P,C,S,D,PE,DR,CO]=await Promise.all(['populares.json','canales.json','series.json','dominio.json','peliculas.json','dramas.json','comics.json'].map(J));
+ const N={};(C||[]).forEach(c=>N['tv-'+slug(c.n)]=[c.n,'TV · '+(c.p||c.g)]);(S||[]).forEach(s=>N['serie-'+slug(s.t)]=[s.t,'Serie · '+s.g]);
+ (D||[]).forEach(d=>d.items.forEach(x=>N['cine-'+slug(x.id)]=[d.g+' · '+x.t,'Dominio público']));(PE||[]).forEach(id=>{if(!N['cine-'+slug(id)])N['cine-'+slug(id)]=[id.replace(/[-_]/g,' '),'Películas']});
+ (DR||[]).forEach(d=>N['drama-'+slug(d.id)]=[d.t,'Microdrama']);(CO||[]).forEach(c=>N['comic-'+slug(c.id)]=[c.t,'Cómic']);
+ const v=(P&&P.v)||{};const out=Object.entries(v).filter(([k])=>k!=='visitas-total'&&!k.startsWith('sec-')).map(([k,n])=>[n,...(N[k]||[k.replace(/^[a-z]+-/,'').replace(/-/g,' '),k.split('-')[0]])]).sort((a,b)=>b[0]-a[0]);
+ const f=P&&P.fecha?new Date(P.fecha).toLocaleString('es-CO',{dateStyle:'medium',timeStyle:'short'}):'';
+ document.getElementById('st').innerHTML='<small>'+out.length+' contenidos con visitas · actualizado '+f+' (se recalcula una vez al día). Conteo anónimo: no se guarda ningún dato personal.</small>';
+ document.getElementById('t').innerHTML='<table><tr><th>#</th><th>Contenido</th><th>Tipo</th><th>Aperturas</th></tr>'+out.map((r,k)=>`<tr><td>${k+1}</td><td>${r[1]}</td><td><small>${r[2]}</small></td><td class="n">${r[0]}</td></tr>`).join('')+'</table>';
+})();
 </script></body></html>

@@ -8,11 +8,16 @@ J('canales.json').forEach(c=>keys.add('tv-'+slug(c.n)));
 J('series.json').forEach(s=>keys.add('serie-'+slug(s.t)));
 J('dramas.json').forEach(d=>keys.add('drama-'+slug(d.id)));
 J('peliculas.json').forEach(id=>keys.add('cine-'+slug(id)));
+J('dominio.json').forEach(d=>(d.items||[]).forEach(x=>keys.add('cine-'+slug(x.id))));
+keys.add('visitas-total');
 J('comics.json').forEach(c=>keys.add('comic-'+slug(c.id)));
 (fs.readFileSync('juegos.js','utf8').match(/\{id:'([a-z0-9]+)'/g)||[]).forEach(m=>keys.add('juego-'+slug(m.slice(5,-1))));
 ['Inicio','Podcasts','Juegos','Microdramas','Audiolibros','Series y novelas','Países','Películas','Series','Niños','Documentales','Música','Deportes','Radio','Conciertos','Cine clásico','Dominio público','Cómics','Mi lista','Noticias','Cocina'].forEach(s=>keys.add('sec-'+slug(s)));
 const L=[...keys],out={};let i=0;
-async function w(){while(i<L.length){const k=L[i++];try{const r=await fetch('https://abacus.jasoncameron.dev/get/skynetplay/'+k);if(r.ok){const j=await r.json();if(j.value>0)out[k]=j.value;}}catch(e){}}}
-await Promise.all(Array.from({length:8},w));
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+let fallos=0;
+async function una(k){for(let t=0;t<4;t++){try{const r=await fetch('https://abacus.jasoncameron.dev/get/skynetplay/'+k);if(r.ok){const j=await r.json();if(j.value>0)out[k]=j.value;return;}if(r.status===404)return;}catch(e){}await espera(1500*(t+1));}fallos++;}
+async function w(){while(i<L.length){await una(L[i++]);}}
+await Promise.all(Array.from({length:4},w));
 fs.writeFileSync('populares.json',JSON.stringify({fecha:new Date().toISOString(),v:out}));
-console.log('claves',L.length,'con visitas',Object.keys(out).length);
+console.log('fallos',fallos,'claves',L.length,'con visitas',Object.keys(out).length);
