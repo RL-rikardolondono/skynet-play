@@ -14,4 +14,4 @@ jobs:
       - run: node tools/populares.mjs
       - run: |
           git config user.name github-actions && git config user.email actions@github.com
-          git add populares.json && git commit -qm "Lo más visto (automático)" && git push || echo "sin cambios"
+          git add populares.json && git commit -qm "Lo más visto (automático)" && (git pull --rebase -q && git push || (sleep 20 && git pull --rebase -q && git push)) || echo "sin cambios"
