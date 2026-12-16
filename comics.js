@@ -9,7 +9,7 @@ const sl=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().repl
 const vis=c=>window.vistas?vistas('comic-'+sl(c.id)):0;
 // plan gratis: 10 % de cada género (mínimo 1)
 const libre=i=>{if(plus())return true;const c=C[i];if(c.pc)return true;const L=C.map((x,k)=>x.g===c.g?k:-1).filter(k=>k>=0);return L.indexOf(i)<Math.max(1,Math.ceil(L.length*.1));};
-fetch('comics.json?v=3').then(r=>r.json()).then(j=>{C=j;if(typeof seccion!=='undefined'&&seccion==='Cómics'&&window.pintar)pintar();}).catch(()=>{});
+fetch('comics.json?v=4').then(r=>r.json()).then(j=>{C=j;if(typeof seccion!=='undefined'&&seccion==='Cómics'&&window.pintar)pintar();}).catch(()=>{});
 const POS={get(){try{return JSON.parse(localStorage.getItem('sp_cpos')||'{}')}catch(e){return {}}},set(o){try{localStorage.setItem('sp_cpos',JSON.stringify(o))}catch(e){}}};
 const tarjeta=i=>{const c=C[i],l=libre(i);return `<div class="tarjeta peli comic${l?'':' bloq'}" data-comic="${i}"><div class="img poster2" style="background-image:url('${portada(c)}')">${l?'':'<span class="plusMini">PLUS</span>'}</div><div class="nom">${esc(c.t)}</div><div class="det">${c.pc?'Pimienta y Zanahoria':esc(c.g)}${c.y?' · '+c.y:''}</div></div>`;};
 const fila=(t,items)=>`<section class="fila"><h2>${t}</h2><div class="carril"><button class="flecha izq" aria-label="Anterior">‹</button><div class="pista">${items.join('')}</div><button class="flecha der" aria-label="Siguiente">›</button></div></section>`;
