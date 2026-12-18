@@ -11,7 +11,10 @@ android {
   }
   buildFeatures { buildConfig true }
   // llave fija para el APK de descarga directa: asi las actualizaciones se instalan encima
-  signingConfigs { debug { storeFile file('skynet-debug.keystore'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' } }
+  // 18 dic 2026: la llave de firma YA NO va en el repositorio público. Se pone fuera, en android/firma/ (ignorada por git),
+// con los datos en android/firma/firma.properties (storeFile, storePassword, keyAlias, keyPassword). Respaldo en D:\NO BORRAR…\SkyNet Play\privado.
+  def firmaProps = new Properties(); def firmaArch = rootProject.file('firma/firma.properties'); if (firmaArch.exists()) firmaArch.withInputStream { firmaProps.load(it) }
+  signingConfigs { debug { if (firmaProps['storeFile']) { storeFile rootProject.file('firma/' + firmaProps['storeFile']); storePassword firmaProps['storePassword']; keyAlias firmaProps['keyAlias']; keyPassword firmaProps['keyPassword'] } } }
   buildTypes {
     // release = AAB de Google Play (sin compras); debug = APK de descarga directa
     release { minifyEnabled false; buildConfigField 'boolean', 'PLAY', 'true' }

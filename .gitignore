@@ -1,1 +1,6 @@
 tools/__pycache__/
+
+# llave de firma fuera del repo (18 dic 2026)
+android/firma/
+*.keystore
+*.jks

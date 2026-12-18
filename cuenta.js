@@ -20,7 +20,7 @@ const LSraw = { get(k) { try { return Storage.prototype.getItem.call(localStorag
 
 let CU = null, UID = null, PERFILES = [];
 window.spCuenta = () => CU;
-window.esPlus = () => !CU || ['plus', 'prueba', 'interna'].includes(CU.estado);
+window.esPlus = () => !!CU && ['plus', 'prueba', 'interna'].includes(CU.estado); // 18 dic 2026: sin cuenta cargada ya no hay Plus
 let MON = { saldo: 0, items: [] };
 window.spMonedas = () => MON;
 async function cargarMonedas() {

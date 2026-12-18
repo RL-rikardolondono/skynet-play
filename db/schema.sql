@@ -120,7 +120,8 @@ drop function if exists mi_cuenta(text, text);
 create table if not exists cuenta_vip(correo text primary key);
 alter table cuenta_vip enable row level security;
 -- VIP (Plus permanente): el señor y su familia
-insert into cuenta_vip(correo) values (correo_norm('correo-vip@privado')),(correo_norm('correo-vip@privado')),(correo_norm('correo-vip@privado')),(correo_norm('correo-vip@privado')) on conflict do nothing;
+-- La lista VIP (correos) ya NO se guarda en este archivo público (18 dic 2026). Está en la base Neon (tabla cuenta_vip)
+-- y en el respaldo privado D:\NO BORRAR SkyNet-Genesis-Respaldos-Claude\SkyNet Play\privado. Para agregar: insert into cuenta_vip(correo) values (correo_norm('...'));
 update cuenta set interna = true where correo_norm in (select correo from cuenta_vip);
 create or replace function mi_cuenta(p_nombre text default null, p_terminos text default null, p_disp text default null) returns json
 language plpgsql security definer set search_path = public, auth, pg_temp as $$

@@ -56,9 +56,4 @@ end $$;
 revoke all on function bold_pago_aprobado(text,int,numeric,text,text,text) from public, authenticated, anonymous;
 grant execute on function bold_pago_aprobado(text,int,numeric,text,text,text) to bold_pagos;
 
--- aplicar el pago de prueba del 30 nov 2026 (pago-privado, Plus mensual $9.900) que llegó sin plan
-insert into sp_pedido(referencia, user_id, plan) values ('pedido-privado','usuario-privado','skynet-play:mensual') on conflict do nothing;
-update cuenta set pagado_hasta = (greatest(coalesce(pagado_hasta, current_date), current_date) + interval '1 month')::date, plan = 'skynet-play:mensual'
-  where user_id = 'usuario-privado' and exists (select 1 from plataforma_bold where pago_id = 'pago-privado' and plan is null);
-update plataforma_bold set plan = 'skynet-play:mensual' where pago_id = 'pago-privado' and plan is null;
-select user_id, plan, pagado_hasta from cuenta where user_id = 'usuario-privado';
+-- (18 dic 2026) El arreglo puntual de un pago de prueba se movió al respaldo privado.
