@@ -717,7 +717,7 @@ $('#vrec').onclick=()=>{if(epAct){const {si,ti,k}=epAct;abrirEpisodio(si,ti,k);}
 /* la flecha atrás nunca saca de la app sin aviso */
 function toast(t){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e);}e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200);}
 let salirT=0;try{history.replaceState({sp:'base'},'');}catch(e){}
-/* 18 dic 2026: la protección del «atrás» se arma con un toque de la persona (Chrome salta las marcas puestas sin toque) */['pointerdown','touchstart','keydown','click'].forEach(n=>addEventListener(n,()=>{if(history.state&&history.state.sp==='base'&&Date.now()-salirT>2500){try{history.pushState({sp:'app'},'')}catch(e){}}},true));
+/* 18 dic 2026: la protección del «atrás» se arma con un toque de la persona (Chrome salta las marcas puestas sin toque) */['pointerdown','touchstart','keydown','click'].forEach(n=>addEventListener(n,()=>{if(window.__armT||!(history.state&&history.state.sp==='base'))return;window.__armT=setTimeout(()=>{window.__armT=0;if(history.state&&history.state.sp==='base'&&Date.now()-salirT>2500){try{history.pushState({sp:'app'},'')}catch(e){}}},350)},true));
 addEventListener('popstate',ev=>{const V=$('#visor');if(V.classList.contains('abierto')&&!V.classList.contains('mini'))return;if($('#ficha').classList.contains('abierta'))return;
  if(ev.state&&ev.state.sp==='base'){/* 18 dic 2026: el 2.º «atrás» antes de 2,5 s cierra la app */if(Date.now()-salirT<2500)return;salirT=Date.now();toast('Presione atrás otra vez para salir de SkyNet Play');}});
 
