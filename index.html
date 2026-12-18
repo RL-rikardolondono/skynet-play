@@ -718,7 +718,7 @@ $('#vrec').onclick=()=>{if(epAct){const {si,ti,k}=epAct;abrirEpisodio(si,ti,k);}
 function toast(t){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e);}e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200);}
 let salirT=0;try{history.replaceState({sp:'base'},'');history.pushState({sp:'app'},'');}catch(e){}
 addEventListener('popstate',ev=>{const V=$('#visor');if(V.classList.contains('abierto')&&!V.classList.contains('mini'))return;if($('#ficha').classList.contains('abierta'))return;
- if(ev.state&&ev.state.sp==='base'){if(Date.now()-salirT<2500){history.back();return;}salirT=Date.now();toast('Presione atrás otra vez para salir de SkyNet Play');try{history.pushState({sp:'app'},'')}catch(e){}}});
+ if(ev.state&&ev.state.sp==='base'){/* 18 dic 2026: el 2.º «atrás» antes de 2,5 s cierra la app */if(Date.now()-salirT<2500)return;salirT=Date.now();toast('Presione atrás otra vez para salir de SkyNet Play');setTimeout(()=>{try{if(history.state&&history.state.sp==='base')history.pushState({sp:'app'},'')}catch(e){}},2500);}});
 
 /* reproductor */
 let identT0=0,quietoT=null;
