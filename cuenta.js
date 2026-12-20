@@ -52,6 +52,8 @@ function trad(e) {
 const A = () => $('#acceso');
 function marco(html) {
   A().className = 'on';
+  let benef = ''; try { if (localStorage.getItem('sp_benef')) benef = `<div style="background:linear-gradient(135deg,#0B508B,#1866B0);border:1px solid #F2C14E;border-radius:14px;padding:14px 16px;margin:6px 0 14px;color:#fff;line-height:1.45"><div style="font-weight:700;color:#F2C14E;font-size:15px;margin-bottom:4px">🎓 Su beneficio de egresado POLIANDES está listo</div><div style="font-size:14px">6 meses de <b>Plus</b> gratis. Si es su <b>primera vez</b>, toque <b>«Cree su cuenta gratis»</b> y escoja una contraseña. Si ya tiene cuenta, ingrese. Al entrar, su Plus se activa solo.</div></div>`; } catch (e) {}
+  html = benef + html;
   A().innerHTML = `<div class="acaja"><div class="amarca"><svg width="40" height="40" viewBox="0 0 64 64"><defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A9BE8"/><stop offset="1" stop-color="#0B508B"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#ga)"/><path d="M25 19 L47 32 L25 45 Z" fill="#fff"/></svg>SKYNET <b>PLAY</b></div>${html}<p class="apie">Un servicio de <b>SkyNet Genesis</b> · <a href="#" data-doc="terminos">Términos</a> · <a href="#" data-doc="privacidad">Privacidad</a> · <a href="${WA}" target="_blank" rel="noopener">Ayuda por WhatsApp</a></p></div>`;
   A().querySelectorAll('[data-doc]').forEach(a => a.onclick = e => { e.preventDefault(); verDoc(a.dataset.doc); });
   A().querySelectorAll('.ojo').forEach(b => b.onclick = () => { const i = b.previousElementSibling; i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? '👁' : '🙈'; });
