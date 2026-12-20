@@ -468,8 +468,13 @@ async function canjear(cod) {
 async function canjePendiente() {
   let cod = null; try { cod = localStorage.getItem('sp_benef'); } catch (e) {}
   if (!cod) return;
+  // 20 dic 2026: justo después de crear la cuenta la sesión tarda en llegar al servidor; se reintenta varias veces
+  let d = null, ultimo = null;
+  for (let i = 0; i < 6 && !d; i++) {
+    try { d = await canjear(cod); } catch (e) { ultimo = e; if (/no válido|ya fue usado/i.test(String(e.message || e))) break; await dormir(1500 * (i + 1)); }
+  }
   try {
-    const d = await canjear(cod);
+    if (!d) throw ultimo || new Error('sin respuesta');
     try { localStorage.removeItem('sp_benef'); } catch (e) {}
     setTimeout(() => aviso(d.ya ? 'Su beneficio ya estaba activo. Plus hasta el ' + fecha(CU.pagado_hasta) + '.' : '¡Listo! Su SkyNet Play Plus quedó activo hasta el ' + fecha(CU.pagado_hasta) + '.'), 800);
   } catch (e) {
