@@ -5,7 +5,7 @@ const AUTH = 'https://ep-bitter-bonus-bd3gu0pl.neonauth.c-8.us-east-2.aws.neon.t
 const DATA = 'https://ep-bitter-bonus-bd3gu0pl.apirest.c-8.us-east-2.aws.neon.tech/neondb/rest/v1';
 const ORIGEN = (/skynetplaytv\.com$|skynetgenesis\.com$/.test(location.hostname) ? location.origin : 'https://skynetplaytv.com') + '/';
 const WA = 'https://wa.me/573044375758';
-const TERMINOS = 'v2-2026-11-30';
+const TERMINOS = 'v3-2026-12-20';
 const APP_TIENDA = /SkyNetPlayApp/.test(navigator.userAgent); // dentro de la app de tienda no van pagos Bold
 const APP_PLAY = /SkyNetPlayApp\/[\d.]+ GooglePlay/.test(navigator.userAgent); // versión de Google Play: sin compras ni enlaces de pago
 
@@ -23,6 +23,8 @@ window.spCuenta = () => CU;
 window.esPlus = () => !!CU && ['plus', 'prueba', 'interna'].includes(CU.estado); // 18 dic 2026: sin cuenta cargada ya no hay Plus
 let MON = { saldo: 0, items: [] };
 window.spMonedas = () => MON;
+window.spGanar = async tipo => { try { if (!CU) return; const r = await N.rpc('ganar_monedas', { p_tipo: tipo }); const g = r.data && r.data.ganadas; if (g > 0) { aviso('🪙 +' + g + ' SkyCoins ' + ({ diario: 'por entrar hoy', trivia: 'por el reto del día' }[tipo] || '')); cargarMonedas(); } } catch (e) {} };
+async function invitacionPendiente() { let c = null; try { c = localStorage.getItem('sp_inv'); } catch (e) {} if (!c) return; try { const r = await N.rpc('usar_invitacion', { p_codigo: c }); try { localStorage.removeItem('sp_inv'); } catch (e) {} if (r.data && r.data.ok) { setTimeout(() => aviso('🪙 +5 SkyCoins de bienvenida por venir invitado'), 2500); cargarMonedas(); } } catch (e) {} }
 async function cargarMonedas() {
   try { const r = await N.rpc('mis_monedas'); if (!r.error && r.data) { MON = { saldo: +r.data.saldo || 0, items: r.data.items || [] }; document.dispatchEvent(new Event('sp-monedas')); } } catch (e) {}
   return MON;
@@ -254,6 +256,8 @@ async function entrar(nombre, terminos) {
   try { window.menu && menu(); window.pintar && pintar(); } catch (e) {}
   revisarRegresoBold();
   canjePendiente();
+  invitacionPendiente();
+  setTimeout(() => window.spGanar('diario'), 4000);
   // aviso único cuando cambian los Términos de uso
   try { const tv = localStorage.getItem('sp_term'); if (tv !== TERMINOS) { localStorage.setItem('sp_term', TERMINOS); if (tv || !(nuevo || CU.nueva)) setTimeout(() => aviso('Actualizamos los Términos de uso (planes y monedas). Puede leerlos en Mi cuenta.'), 6000); } } catch (e) {}
   // elegir perfil como en Netflix (si hay varios)
@@ -434,7 +438,7 @@ function verCuenta() {
   o.innerHTML = `<div class="mccaja"><button class="pmx" aria-label="Cerrar">✕</button><h2>Mi cuenta</h2>
    <dl><dt>Nombre</dt><dd>${esc(CU.nombre || '—')}</dd><dt>Correo</dt><dd>${esc(CU.correo || '—')}</dd><dt>Plan</dt><dd>${est}${CU.estado === 'plus' ? ` · hasta el ${fecha(CU.pagado_hasta)}` : CU.estado === 'prueba' ? ` · hasta el ${fecha(CU.prueba_hasta)}` : ''}</dd><dt>Monedas</dt><dd>🪙 ${MON.saldo}</dd></dl>
    <div class="mcbots"><button class="abtn" id="mcPlus">${CU.estado === 'plus' ? 'Renovar Plus' : 'Ver Plus'}</button>${APP_PLAY ? '' : '<button class="abtn sec" id="mcMon">🪙 Comprar monedas</button>'}${CU.super ? '<button class="abtn sec" id="mcPanel">Panel del superadministrador</button>' : ''}<button class="abtn sec" id="mcClave">Cambiar contraseña</button><button class="abtn sec" id="mcSalir">Cerrar sesión</button></div>
-   <p class="mcleg"><a href="#" id="mcBen">Tengo un código de beneficio</a></p><p class="mcleg"><a href="#" data-doc="terminos">Términos</a> · <a href="#" data-doc="privacidad">Privacidad y datos</a> · <a href="#" id="mcBorrar">Eliminar mi cuenta</a></p></div>`;
+   <p class="mcleg"><a href="#" id="mcInv">🎁 Invitar amigos: gane 10 SkyCoins por cada uno</a> · <a href="#" id="mcBen">Tengo un código de beneficio</a></p><p class="mcleg"><a href="#" data-doc="terminos">Términos</a> · <a href="#" data-doc="privacidad">Privacidad y datos</a> · <a href="#" id="mcBorrar">Eliminar mi cuenta</a></p></div>`;
   o.classList.add('on');
   o.querySelector('.pmx').onclick = () => o.classList.remove('on');
   o.querySelectorAll('[data-doc]').forEach(a => a.onclick = e => { e.preventDefault(); verDoc(a.dataset.doc); });
@@ -442,6 +446,10 @@ function verCuenta() {
   const mm = $('#mcMon'); if (mm) mm.onclick = () => { o.classList.remove('on'); verMonedas(); };
   $('#mcBorrar').onclick = e => { e.preventDefault(); borrarCuenta(o); };
   $('#mcBen').onclick = e => { e.preventDefault(); pedirCodigo(o); };
+  $('#mcInv').onclick = async e => { e.preventDefault(); const r = await N.rpc('mi_codigo'); const link = 'https://skynetplaytv.com/?inv=' + (r.data || '');
+    o.querySelector('.mccaja').innerHTML = `<button class="pmx" aria-label="Cerrar">✕</button><h2>Invitar amigos</h2><p class="asub">Comparta este enlace. Cuando un amigo cree su cuenta nueva con él, usted gana <b>10 SkyCoins</b> y su amigo <b>5</b>.</p><p style="word-break:break-all;background:rgba(255,255,255,.06);padding:10px;border-radius:10px"><b>${esc(link)}</b></p><div class="mcbots"><button class="abtn" id="invCop">Copiar enlace</button><a class="abtn sec" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Vea televisión, series y películas gratis en SkyNet Play: ' + link)}">Enviar por WhatsApp</a></div>`;
+    o.querySelector('.pmx').onclick = () => o.classList.remove('on');
+    $('#invCop').onclick = () => { try { navigator.clipboard.writeText(link); aviso('Enlace copiado'); } catch (x) {} }; };
   $('#mcSalir').onclick = salir;
   $('#mcClave').onclick = () => cambiarClave(o);
   const p = $('#mcPanel'); if (p) p.onclick = () => { o.classList.remove('on'); panel(); };
@@ -543,6 +551,8 @@ async function panel(pest) {
 /* ================= ARRANQUE ================= */
 (async () => {
   const u = new URL(location.href);
+  const inv = u.searchParams.get('inv');
+  if (inv) { try { localStorage.setItem('sp_inv', inv); } catch (e) {} u.searchParams.delete('inv'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
   const ben = u.searchParams.get('beneficio');
   if (ben) { try { localStorage.setItem('sp_benef', ben); } catch (e) {} u.searchParams.delete('beneficio'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
   const token = u.searchParams.get('token');

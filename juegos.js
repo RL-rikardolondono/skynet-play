@@ -175,7 +175,7 @@ const JUEGOS={
   <p class="jayuda">🏆 Récords: Cine ${d.cine||0} · Cultura ${d.cultura||0} · Mezcla ${d.mixta||0}${d.racha?' · Racha de retos: '+d.racha+' días':''}</p></div>`;fin('Escoja un modo');};
  const jugar=m=>{let base=m==='cine'?CINE:m==='cultura'?CULT:[...CINE,...CULT];const r=m==='reto'?rnd('trv'+hoy):Math.random;
   const orden=[...base].map(x=>[r(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,10);let n=0,pts=0,ok=0,t=15;
-  const pinta=()=>{clearInterval(lim);if(n>=10){const d=LS2.get();let rec=false;if(m==='reto'){if(!(d.reto&&d.reto.f===hoy)){const ay=new Date(Date.now()-864e5).toISOString().slice(0,10);d.racha=d.reto&&d.reto.f===ay?(d.racha||0)+1:1;d.reto={f:hoy,p:pts};}}else if(pts>(d[m]||0)){d[m]=pts;rec=true;}LS2.set(d);
+  const pinta=()=>{clearInterval(lim);if(n>=10){const d=LS2.get();let rec=false;if(m==='reto'){if(!(d.reto&&d.reto.f===hoy)){const ay=new Date(Date.now()-864e5).toISOString().slice(0,10);d.racha=d.reto&&d.reto.f===ay?(d.racha||0)+1:1;d.reto={f:hoy,p:pts};if(pts>0&&window.spGanar)spGanar('trivia');}}else if(pts>(d[m]||0)){d[m]=pts;rec=true;}LS2.set(d);
     A.innerHTML=`<div class="mq">${pts} puntos</div><p class="jayuda">${ok} de 10 correctas${rec?' · ¡Nuevo récord! 🏆':''}${m==='reto'?' · Vuelva mañana por otro reto 📅':''}</p><div class="mops trvm"><button data-m="${m==='reto'?'mixta':m}">↻ Jugar otra vez</button><button data-m="menu">☰ Menú de la trivia</button></div>`;fin('Terminó: '+pts+' puntos');return;}
    const q=orden[n],ops=[...q[2]].sort(()=>Math.random()-.5);t=15;
    A.innerHTML=`<div class="trvbar"><i style="width:100%"></i></div><div class="acq">${esc(q[0])}</div><div class="mops">${ops.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
