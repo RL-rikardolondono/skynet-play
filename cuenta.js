@@ -251,6 +251,7 @@ async function entrar(nombre, terminos) {
   cargarMonedas();
   try { window.menu && menu(); window.pintar && pintar(); } catch (e) {}
   revisarRegresoBold();
+  canjePendiente();
   // aviso único cuando cambian los Términos de uso
   try { const tv = localStorage.getItem('sp_term'); if (tv !== TERMINOS) { localStorage.setItem('sp_term', TERMINOS); if (tv || !(nuevo || CU.nueva)) setTimeout(() => aviso('Actualizamos los Términos de uso (planes y monedas). Puede leerlos en Mi cuenta.'), 6000); } } catch (e) {}
   // elegir perfil como en Netflix (si hay varios)
@@ -431,18 +432,52 @@ function verCuenta() {
   o.innerHTML = `<div class="mccaja"><button class="pmx" aria-label="Cerrar">✕</button><h2>Mi cuenta</h2>
    <dl><dt>Nombre</dt><dd>${esc(CU.nombre || '—')}</dd><dt>Correo</dt><dd>${esc(CU.correo || '—')}</dd><dt>Plan</dt><dd>${est}${CU.estado === 'plus' ? ` · hasta el ${fecha(CU.pagado_hasta)}` : CU.estado === 'prueba' ? ` · hasta el ${fecha(CU.prueba_hasta)}` : ''}</dd><dt>Monedas</dt><dd>🪙 ${MON.saldo}</dd></dl>
    <div class="mcbots"><button class="abtn" id="mcPlus">${CU.estado === 'plus' ? 'Renovar Plus' : 'Ver Plus'}</button>${APP_PLAY ? '' : '<button class="abtn sec" id="mcMon">🪙 Comprar monedas</button>'}${CU.super ? '<button class="abtn sec" id="mcPanel">Panel del superadministrador</button>' : ''}<button class="abtn sec" id="mcClave">Cambiar contraseña</button><button class="abtn sec" id="mcSalir">Cerrar sesión</button></div>
-   <p class="mcleg"><a href="#" data-doc="terminos">Términos</a> · <a href="#" data-doc="privacidad">Privacidad y datos</a> · <a href="#" id="mcBorrar">Eliminar mi cuenta</a></p></div>`;
+   <p class="mcleg"><a href="#" id="mcBen">Tengo un código de beneficio</a></p><p class="mcleg"><a href="#" data-doc="terminos">Términos</a> · <a href="#" data-doc="privacidad">Privacidad y datos</a> · <a href="#" id="mcBorrar">Eliminar mi cuenta</a></p></div>`;
   o.classList.add('on');
   o.querySelector('.pmx').onclick = () => o.classList.remove('on');
   o.querySelectorAll('[data-doc]').forEach(a => a.onclick = e => { e.preventDefault(); verDoc(a.dataset.doc); });
   $('#mcPlus').onclick = () => { o.classList.remove('on'); verPlus(); };
   const mm = $('#mcMon'); if (mm) mm.onclick = () => { o.classList.remove('on'); verMonedas(); };
   $('#mcBorrar').onclick = e => { e.preventDefault(); borrarCuenta(o); };
+  $('#mcBen').onclick = e => { e.preventDefault(); pedirCodigo(o); };
   $('#mcSalir').onclick = salir;
   $('#mcClave').onclick = () => cambiarClave(o);
   const p = $('#mcPanel'); if (p) p.onclick = () => { o.classList.remove('on'); panel(); };
 }
 window.spVerCuenta = () => CU && verCuenta();
+
+/* ===== Beneficio de egresados: código que activa Plus al instante ===== */
+async function canjear(cod) {
+  const r = await N.rpc('canjear_beneficio', { p_codigo: cod });
+  if (r.error) throw r.error;
+  CU = await miCuenta(); CU.uid = UID;
+  document.body.classList.toggle('es-plus', window.esPlus()); pintarEstado();
+  try { window.menu && menu(); window.pintar && pintar(); } catch (e) {}
+  return r.data;
+}
+async function canjePendiente() {
+  let cod = null; try { cod = localStorage.getItem('sp_benef'); } catch (e) {}
+  if (!cod) return;
+  try {
+    const d = await canjear(cod);
+    try { localStorage.removeItem('sp_benef'); } catch (e) {}
+    setTimeout(() => aviso(d.ya ? 'Su beneficio ya estaba activo. Plus hasta el ' + fecha(CU.pagado_hasta) + '.' : '¡Listo! Su SkyNet Play Plus quedó activo hasta el ' + fecha(CU.pagado_hasta) + '.'), 800);
+  } catch (e) {
+    const m = String(e.message || e);
+    if (/no válido|ya fue usado/i.test(m)) { try { localStorage.removeItem('sp_benef'); } catch (x) {} }
+    setTimeout(() => aviso(/ya fue usado/.test(m) ? 'Ese código ya se usó en otra cuenta.' : /no válido/.test(m) ? 'El código de beneficio no es válido.' : 'No se pudo activar el beneficio. Intente de nuevo.'), 800);
+  }
+}
+function pedirCodigo(o) {
+  o.querySelector('.mccaja').innerHTML = `<button class="pmx" aria-label="Cerrar">✕</button><h2>Código de beneficio</h2>
+   <form id="fBen" class="mcform"><label>Escriba su código<input id="benTxt" autocomplete="off" placeholder="EG6-…" required></label><p class="aerr" hidden></p><button class="abtn" type="submit">Activar</button></form>`;
+  o.querySelector('.pmx').onclick = () => o.classList.remove('on');
+  $('#fBen').onsubmit = async e => {
+    e.preventDefault(); const b = e.target.querySelector('button'); const p = o.querySelector('.aerr'); p.hidden = true; b.disabled = true;
+    try { await canjear($('#benTxt').value); o.classList.remove('on'); aviso('¡Listo! Su SkyNet Play Plus quedó activo hasta el ' + fecha(CU.pagado_hasta) + '.'); }
+    catch (x) { const m = String(x.message || x); p.textContent = /ya fue usado/.test(m) ? 'Ese código ya se usó en otra cuenta.' : /no válido/.test(m) ? 'Ese código no es válido. Revíselo.' : trad(x); p.hidden = false; b.disabled = false; }
+  };
+}
 
 function borrarCuenta(o) {
   o.querySelector('.mccaja').innerHTML = `<button class="pmx" aria-label="Cerrar">✕</button><h2>Eliminar mi cuenta</h2>
@@ -506,6 +541,8 @@ async function panel(pest) {
 /* ================= ARRANQUE ================= */
 (async () => {
   const u = new URL(location.href);
+  const ben = u.searchParams.get('beneficio');
+  if (ben) { try { localStorage.setItem('sp_benef', ben); } catch (e) {} u.searchParams.delete('beneficio'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
   const token = u.searchParams.get('token');
   if (token && u.searchParams.has('nueva-clave')) { pantallaNuevaClave(token); return; }
   const lento = setTimeout(() => { if (A().classList.contains('cargando')) A().querySelector('.aspin') && (A().querySelector('.aspin').dataset.t = 'Conectando…'); }, 4000);
