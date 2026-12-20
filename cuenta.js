@@ -54,8 +54,6 @@ function trad(e) {
 const A = () => $('#acceso');
 function marco(html) {
   A().className = 'on';
-  let benef = ''; try { if (localStorage.getItem('sp_benef')) benef = `<div style="background:linear-gradient(135deg,#0B508B,#1866B0);border:1px solid #F2C14E;border-radius:14px;padding:14px 16px;margin:6px 0 14px;color:#fff;line-height:1.45"><div style="font-weight:700;color:#F2C14E;font-size:15px;margin-bottom:4px">🎓 Su beneficio de egresado POLIANDES está listo</div><div style="font-size:14px">6 meses de <b>Plus</b> gratis. Si es su <b>primera vez</b>, toque <b>«Cree su cuenta gratis»</b> y escoja una contraseña. Si ya tiene cuenta, ingrese. Al entrar, su Plus se activa solo.</div></div>`; } catch (e) {}
-  html = benef + html;
   A().innerHTML = `<div class="acaja"><div class="amarca"><svg width="40" height="40" viewBox="0 0 64 64"><defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A9BE8"/><stop offset="1" stop-color="#0B508B"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#ga)"/><path d="M25 19 L47 32 L25 45 Z" fill="#fff"/></svg>SKYNET <b>PLAY</b></div>${html}<p class="apie">Un servicio de <b>SkyNet Genesis</b> · <a href="#" data-doc="terminos">Términos</a> · <a href="#" data-doc="privacidad">Privacidad</a> · <a href="${WA}" target="_blank" rel="noopener">Ayuda por WhatsApp</a></p></div>`;
   A().querySelectorAll('[data-doc]').forEach(a => a.onclick = e => { e.preventDefault(); verDoc(a.dataset.doc); });
   A().querySelectorAll('.ojo').forEach(b => b.onclick = () => { const i = b.previousElementSibling; i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? '👁' : '🙈'; });
@@ -255,7 +253,6 @@ async function entrar(nombre, terminos) {
   cargarMonedas();
   try { window.menu && menu(); window.pintar && pintar(); } catch (e) {}
   revisarRegresoBold();
-  canjePendiente();
   invitacionPendiente();
   setTimeout(() => window.spGanar('diario'), 4000);
   // aviso único cuando cambian los Términos de uso
@@ -437,8 +434,8 @@ function verCuenta() {
   const est = { plus: '⭐ Plus activo', prueba: '⭐ Plus gratis (prueba)', interna: '⭐ Plus (cuenta interna)', gratis: 'Plan gratis' }[CU.estado] || CU.estado;
   o.innerHTML = `<div class="mccaja"><button class="pmx" aria-label="Cerrar">✕</button><h2>Mi cuenta</h2>
    <dl><dt>Nombre</dt><dd>${esc(CU.nombre || '—')}</dd><dt>Correo</dt><dd>${esc(CU.correo || '—')}</dd><dt>Plan</dt><dd>${est}${CU.estado === 'plus' ? ` · hasta el ${fecha(CU.pagado_hasta)}` : CU.estado === 'prueba' ? ` · hasta el ${fecha(CU.prueba_hasta)}` : ''}</dd><dt>Monedas</dt><dd>🪙 ${MON.saldo}</dd></dl>
-   <div class="mcbots"><button class="abtn" id="mcPlus">${CU.estado === 'plus' ? 'Renovar Plus' : 'Ver Plus'}</button>${APP_PLAY ? '' : '<button class="abtn sec" id="mcMon">🪙 Comprar monedas</button>'}${CU.super ? '<button class="abtn sec" id="mcPanel">Panel del superadministrador</button>' : ''}<button class="abtn sec" id="mcClave">Cambiar contraseña</button><button class="abtn sec" id="mcSalir">Cerrar sesión</button></div>
-   <p class="mcleg"><a href="#" id="mcInv">🎁 Invitar amigos: gane 10 SkyCoins por cada uno</a> · <a href="#" id="mcBen">Tengo un código de beneficio</a></p><p class="mcleg"><a href="#" data-doc="terminos">Términos</a> · <a href="#" data-doc="privacidad">Privacidad y datos</a> · <a href="#" id="mcBorrar">Eliminar mi cuenta</a></p></div>`;
+   <div class="mcbots"><button class="abtn" id="mcPlus">${CU.estado === 'plus' ? 'Renovar Plus' : 'Ver Plus'}</button>${APP_PLAY ? '' : '<button class="abtn sec" id="mcMon">🪙 Comprar monedas</button>'}${CU.super ? '<button class="abtn sec" id="mcPanel">Panel del superadministrador</button>' : ''}<button class="abtn sec" id="mcBen">🎓 Tengo un código de beneficio</button><button class="abtn sec" id="mcClave">Cambiar contraseña</button><button class="abtn sec" id="mcSalir">Cerrar sesión</button></div>
+   <p class="mcleg"><a href="#" id="mcInv">🎁 Invitar amigos: gane 10 SkyCoins por cada uno</a></p><p class="mcleg"><a href="#" data-doc="terminos">Términos</a> · <a href="#" data-doc="privacidad">Privacidad y datos</a> · <a href="#" id="mcBorrar">Eliminar mi cuenta</a></p></div>`;
   o.classList.add('on');
   o.querySelector('.pmx').onclick = () => o.classList.remove('on');
   o.querySelectorAll('[data-doc]').forEach(a => a.onclick = e => { e.preventDefault(); verDoc(a.dataset.doc); });
@@ -559,7 +556,9 @@ async function panel(pest) {
   const inv = u.searchParams.get('inv');
   if (inv) { try { localStorage.setItem('sp_inv', inv); } catch (e) {} u.searchParams.delete('inv'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
   const ben = u.searchParams.get('beneficio');
-  if (ben) { try { localStorage.setItem('sp_benef', ben); } catch (e) {} u.searchParams.delete('beneficio'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
+  // 20 dic 2026 (decisión del señor): el beneficio NO se activa solo; cada egresado escribe su código en Mi cuenta
+  try { localStorage.removeItem('sp_benef'); } catch (e) {}
+  if (ben) { u.searchParams.delete('beneficio'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
   const token = u.searchParams.get('token');
   if (token && u.searchParams.has('nueva-clave')) { pantallaNuevaClave(token); return; }
   const lento = setTimeout(() => { if (A().classList.contains('cargando')) A().querySelector('.aspin') && (A().querySelector('.aspin').dataset.t = 'Conectando…'); }, 4000);
