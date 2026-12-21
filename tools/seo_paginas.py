@@ -46,7 +46,7 @@ def pagina(ruta, titulo, desc, h1, cuerpo, ld=None):
 <nav><a href="/television-en-vivo/">TV</a><a href="/radio-en-vivo/">Radio</a><a href="/podcasts/">Podcasts</a><a href="/series-y-peliculas/">Series</a><a href="/microdramas/">Microdramas</a><a href="/app/">App</a></nav></header>
 <main><h1>{esc(h1)}</h1>{cuerpo}
 <p><a class="cta" href="/">▶ Entrar a SkyNet Play</a></p></main>
-<footer>SkyNet Play es un servicio de SkyNet Genesis · contacto@skynetgenesis.com · <a href="/terminos.html">Términos</a> · <a href="/privacidad.html">Privacidad</a></footer>
+<footer>SkyNet Play es un servicio de SkyNet Genesis · soporte@skynetgenesis.com · <a href="/terminos.html">Términos</a> · <a href="/privacidad.html">Privacidad</a></footer>
 </body></html>"""
     open(os.path.join(ruta.strip('/'), 'index.html') if ruta.strip('/') else 'inicio-seo.html', 'w').write(doc)
     return url
