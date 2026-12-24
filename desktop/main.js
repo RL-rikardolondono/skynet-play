@@ -13,7 +13,7 @@ function crear() {
     icon: path.join(__dirname, 'build', 'icon.png'), autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true }
   });
-  ventana.webContents.setUserAgent(ventana.webContents.getUserAgent() + ' SkyNetPlayApp/1.4 Windows');
+  ventana.webContents.setUserAgent(ventana.webContents.getUserAgent() + ' SkyNetPlayApp/1.5 Windows');
   ventana.loadURL(SITIO);
   // Enlaces a otros sitios se abren en el navegador normal
   ventana.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
