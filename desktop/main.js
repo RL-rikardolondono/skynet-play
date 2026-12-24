@@ -16,8 +16,8 @@ function crear() {
   ventana.webContents.setUserAgent(ventana.webContents.getUserAgent() + ' SkyNetPlayApp/1.4 Windows');
   ventana.loadURL(SITIO);
   // Enlaces a otros sitios se abren en el navegador normal
-  ventana.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
-  ventana.webContents.on('will-navigate', (e, url) => { if (!/^https:\/\/(www\.)?skynetplaytv\.com\//.test(url)) { e.preventDefault(); shell.openExternal(url); } });
+  ventana.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  ventana.webContents.on('will-navigate', (e, url) => { if (!/^https:\/\/(www\.)?skynetplaytv\.com\//.test(url)) { e.preventDefault(); if (/^https?:\/\//i.test(url)) shell.openExternal(url); } });
   // F11 pantalla completa, Alt+Izquierda / botón atrás del mouse = regresar
   ventana.webContents.on('before-input-event', (e, k) => {
     if (k.type !== 'keyDown') return;

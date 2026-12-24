@@ -1,6 +1,6 @@
 /* SkyNet Play · Plan gratis = 10 % del contenido (por grupo y por capítulos). Plus = todo. */
 (()=>{
-const plus=()=>!window.esPlus||esPlus();
+const plus=()=>!!(window.esPlus&&esPlus());
 const cuota=n=>Math.max(1,Math.ceil((n||0)*0.1));
 window.spCuota=cuota;
 window.spLibreIdx=(k,n)=>plus()||k<cuota(n);

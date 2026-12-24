@@ -19,7 +19,7 @@
     try {
       if (a.f === 'canal') { const i = CANALES.findIndex(c => c.n === a.n); if (i >= 0) abrirCanal(i); }
       else if (a.f === 'ep') { const si = SERIES.findIndex(s => s.t === a.t); if (si >= 0) abrirEpisodio(si, a.ti, a.k); }
-      else if (a.f === 'peli') { let L = []; try { L = PELIS; } catch (e) {} const p = L.find(x => x.id === a.p.id) || a.p; abrirPeli(p); }
+      else if (a.f === 'peli') { let L = []; try { L = PELIS; } catch (e) {} const p = L.find(x => x.id === (a.p && a.p.id)); if (p) abrirPeli(p); }
       act = a;
     } catch (e) {}
     setTimeout(() => aplicando = false, 1500);
@@ -82,7 +82,8 @@
     peer.on('error', e => { if (e.type === 'unavailable-id') { peer.destroy(); crear(); } else avisar('Ver juntos: ' + (e.type === 'network' ? 'sin conexión' : 'error ' + e.type)); });
   }
   async function unirse(cod) {
-    await cargarLib(); sala = cod.toUpperCase(); host = false;
+    cod = String(cod || '').toUpperCase(); if (!/^[A-Z0-9]{4,10}$/.test(cod)) { avisar('Código de sala no válido'); return; }
+    await cargarLib(); sala = cod; host = false;
     peer = new Peer();
     peer.on('open', () => {
       hostConn = peer.connect(PRE + sala, { reliable: true });
@@ -125,7 +126,7 @@
   function boton() {
     if ($('#vjuntos')) return; const ref = $('#vcast'); if (!ref) return;
     const b = document.createElement('button'); b.className = 'rec'; b.id = 'vjuntos'; b.title = 'Ver juntos'; b.setAttribute('aria-label', 'Ver juntos'); b.textContent = '👥';
-    b.onclick = () => { if (sala) { const p = $('#juntosP'); p && p.classList.remove('min'); return; } if (window.spRequierePlus && !spRequierePlus('Ver juntos')) return; crear(); };
+    b.onclick = () => { if (sala) { const p = $('#juntosP'); p && p.classList.remove('min'); return; } if ((!window.spRequierePlus||!spRequierePlus('Ver juntos'))) return; crear(); };
     ref.before(b);
   }
   function iniciar() {

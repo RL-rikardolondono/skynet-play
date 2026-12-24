@@ -2,7 +2,7 @@
 (()=>{
 let O=[];
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const plus=()=>!window.esPlus||esPlus();
+const plus=()=>!!(window.esPlus&&esPlus());
 const comprado=o=>!!(window.spMonedas&&spMonedas().items.includes('original:'+o.id));
 const libre=o=>o.gratis||plus()||comprado(o);
 document.addEventListener('sp-monedas',()=>{try{if(typeof pintar==='function')pintar();}catch(e){}});

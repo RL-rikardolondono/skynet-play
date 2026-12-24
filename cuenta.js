@@ -1,4 +1,5 @@
 /* SkyNet Play · cuentas (Neon Auth), plan Plus con Bold y panel del superadministrador */
+window.__spCuenta = 1;
 import { createClient } from 'https://esm.sh/@neondatabase/neon-js@0.7.0-beta';
 
 const AUTH = 'https://ep-bitter-bonus-bd3gu0pl.neonauth.c-8.us-east-2.aws.neon.tech/neondb/auth';
@@ -42,10 +43,10 @@ function trad(e) {
   if (/already exists|USER_ALREADY_EXISTS|already registered/i.test(m)) return 'Ya existe una cuenta con ese correo. Ingrese con su contraseña.';
   if (/password.*(short|least)|PASSWORD_TOO_SHORT/i.test(m)) return 'La contraseña debe tener al menos 8 caracteres.';
   if (/invalid email|INVALID_EMAIL/i.test(m)) return 'Revise el correo: no parece válido.';
-  if (/invalid otp|otp|invalid code|expired/i.test(m)) return 'Código incorrecto o vencido. Revise el número o pida uno nuevo.';
+  if (/invalid otp|invalid code|otp.*(expired|invalid)|OTP_EXPIRED|INVALID_OTP/i.test(m)) return 'Código incorrecto o vencido. Revise el número o pida uno nuevo.';
   if (/not verified|EMAIL_NOT_VERIFIED/i.test(m)) return 'Su correo aún no está confirmado. Revise su bandeja de entrada.';
   if (/too many|rate/i.test(m)) return 'Demasiados intentos. Espere un minuto y vuelva a intentar.';
-  if (/network|fetch/i.test(m)) return 'No hay conexión con el servidor. Revise su internet.';
+  if ((e instanceof TypeError && !navigator.onLine) || /^(Failed to fetch|NetworkError|Load failed)/i.test(m)) return 'No hay conexión con el servidor. Revise su internet.';
   if (/token|expired/i.test(m)) return 'El enlace ya venció. Pida uno nuevo.';
   return m || 'Ocurrió un error. Intente de nuevo.';
 }
@@ -121,7 +122,7 @@ function pantallaConfirmar(correo, clave, desdeIngreso, yaTiene) {
       if (s && s.data && s.data.user) await entrar(); else pantallaIngreso(correo);
     } catch (x) { err(trad(x)); ocupado(b); }
   };
-  if (desdeIngreso) { try { enviar(); } catch (e) {} }
+  if (desdeIngreso) { Promise.resolve().then(enviar).then(r => { if (r && r.error) err(trad(r.error)); }).catch(x => { console.error(x); err(trad(x)); }); }
   setTimeout(() => $('#aCod').focus(), 50);
 }
 
@@ -167,9 +168,17 @@ function pantallaOlvido(correo) {
     const em = $('#aCorreo').value.trim().toLowerCase();
     try {
       const r = await N.auth.emailOtp.sendVerificationOtp({ email: em, type: 'forget-password' });
-      if (r && r.error) { err(trad(r.error)); ocupado(b); return; }
+      if (r && r.error) {
+        console.error(r.error);
+        if ([400, 422, 429].includes(r.error.status)) { err(trad(r.error)); ocupado(b); return; }
+      }
       pantallaCodigoClave(em);
-    } catch (x) { err(trad(x)); ocupado(b); }
+    } catch (x) {
+      // 24 dic 2026 (ECC): el correo puede haber salido aunque la respuesta falle; se pasa igual a escribir el código
+      console.error(x);
+      if (!navigator.onLine) { err(trad(x)); ocupado(b); return; }
+      pantallaCodigoClave(em);
+    }
   };
 }
 
@@ -180,7 +189,7 @@ function pantallaCodigoClave(em) {
   <p class="aerr" hidden></p><button class="abtn" type="submit">Guardar contraseña</button></form>
   <div class="anuevo"><button class="alink" id="aReenv">Enviar otro código</button> · <button class="alink fuerte" id="aIrIn">Volver a ingresar</button></div>`);
   $('#aIrIn').onclick = () => pantallaIngreso(em);
-  $('#aReenv').onclick = async () => { try { await N.auth.emailOtp.sendVerificationOtp({ email: em, type: 'forget-password' }); aviso('Código reenviado'); } catch (x) {} };
+  $('#aReenv').onclick = async () => { try { const r = await N.auth.emailOtp.sendVerificationOtp({ email: em, type: 'forget-password' }); if (r && r.error) { console.error(r.error); err(trad(r.error)); return; } aviso('Código reenviado'); } catch (x) { console.error(x); err(trad(x)); } };
   $('#fCc').onsubmit = async e => {
     e.preventDefault(); err(''); const b = e.target.querySelector('button[type=submit]'); ocupado(b, 'Guardando…');
     try {
@@ -227,11 +236,11 @@ function miEquipo() {
   } catch (e) { return null; }
 }
 async function miCuenta(nombre, terminos) {
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 7; i++) {
     const r = await N.rpc('mi_cuenta', { p_nombre: nombre || null, p_terminos: terminos || null, p_disp: miEquipo() });
     if (!r.error) return r.data;
     if (!/Sin sesi/.test(r.error.message || '')) throw r.error;
-    await dormir(700 * (i + 1));
+    await dormir(Math.min(700 * (i + 1), 3000));
   }
   throw new Error('No se pudo abrir la sesión');
 }
@@ -252,9 +261,7 @@ async function entrar(nombre, terminos) {
   pintarEstado();
   cargarMonedas();
   try { window.menu && menu(); window.pintar && pintar(); } catch (e) {}
-  revisarRegresoBold();
-  invitacionPendiente();
-  setTimeout(() => window.spGanar('diario'), 4000);
+  revisarRegresoBold().finally(() => { invitacionPendiente(); setTimeout(() => window.spGanar('diario'), 4000); });
   // aviso único cuando cambian los Términos de uso
   try { const tv = localStorage.getItem('sp_term'); if (tv !== TERMINOS) { localStorage.setItem('sp_term', TERMINOS); if (tv || !(nuevo || CU.nueva)) setTimeout(() => aviso('Actualizamos los Términos de uso (planes y monedas). Puede leerlos en Mi cuenta.'), 6000); } } catch (e) {}
   // elegir perfil como en Netflix (si hay varios)
@@ -397,11 +404,11 @@ async function pagar(plan, boton, empresa) {
     const q = new URLSearchParams({ plan, empresa: empresa || UID, meses: '1', volver: ORIGEN });
     const j = await (await fetch('https://skynetgenesis.com/bold-firma.php?' + q)).json();
     if (!j || !j.ok) throw new Error(j && j.error || 'firma');
-    try { localStorage.setItem('sp_bold_orden', j.orderId); } catch (e) {}
+    try { localStorage.setItem('sp_bold_orden', j.orderId); localStorage.setItem('sp_bold_plan', plan); } catch (e) {}
     { const r = await N.rpc('registrar_pedido', { p_ref: j.orderId, p_plan: plan }); if (r.error) throw r.error; }
     await cargarBold();
     new window.BoldCheckout({ orderId: j.orderId, currency: j.currency || 'COP', amount: String(j.amount), apiKey: j.apiKey, integritySignature: j.signature || j.integritySignature, description: j.description, redirectionUrl: j.redirectionUrl || ORIGEN }).open();
-  } catch (x) { aviso('No se pudo abrir el pago. Intente de nuevo o escríbanos por WhatsApp.'); }
+  } catch (x) { console.error(x); aviso(/insuficientes/i.test(String(x && x.message)) ? 'No tiene suficientes SkyCoins para el descuento.' : 'No se pudo abrir el pago. Intente de nuevo o escríbanos por WhatsApp.'); }
   ocupado(boton);
 }
 window.spPagar = pagar;
@@ -413,16 +420,20 @@ async function revisarRegresoBold() {
   const volvioDeBold = u.searchParams.has('bold-order-id'), estadoBold = (u.searchParams.get('bold-tx-status') || '').toLowerCase();
   if (volvioDeBold) history.replaceState(null, '', location.pathname);
   if (/rejected|failed|declined|cancel/.test(estadoBold)) { try { localStorage.removeItem('sp_bold_orden'); } catch (e) {} aviso('El pago no se completó. Puede intentarlo de nuevo cuando quiera.'); return; }
-  const antes = CU && CU.pagado_hasta; const saldoAntes = (await cargarMonedas()).saldo;
+  const antes = CU && CU.pagado_hasta;
+  let planOrden = ''; try { planOrden = localStorage.getItem('sp_bold_plan') || ''; } catch (e) {}
+  const compraMonedas = /monedas(\d+)/.exec(planOrden), cuantas = compraMonedas ? +compraMonedas[1] : 0;
+  let saldoAntes = null;
+  try { const r0 = await N.rpc('mis_monedas'); if (!r0.error && r0.data) saldoAntes = +r0.data.saldo || 0; } catch (e) { console.error(e); }
   let pagado = false;
-  try { const v = await fetch('https://skynetgenesis.com/bold-verificar.php?ref=' + encodeURIComponent(orden) + '&app=skynet-play'); pagado = v.ok; } catch (e) {}
+  try { const v = await fetch('https://skynetgenesis.com/bold-verificar.php?ref=' + encodeURIComponent(orden) + '&app=skynet-play'); if (v.ok) { let j = null; try { j = await v.json(); } catch (e) {} pagado = !!(j && j.ok === true); } } catch (e) { console.error(e); }
   // si no hay pago y no viene de Bold, la persona cerró la ventana de pago sin pagar: no se le dice nada
   if (!pagado && !volvioDeBold) { try { localStorage.removeItem('sp_bold_orden'); } catch (e) {} return; }
   aviso('Confirmando su pago…');
   for (let i = 0; i < 24; i++) {
     await dormir(i < 6 ? 5000 : 15000);
-    try { const m = await cargarMonedas(); if (m.saldo > saldoAntes) { localStorage.removeItem('sp_bold_orden'); aviso('¡Pago recibido! Ahora tiene ' + m.saldo + ' monedas 🪙'); return; } } catch (e) {}
-    try { const c = await miCuenta(); if (c.pagado_hasta !== antes) { CU = Object.assign(c, { uid: UID }); localStorage.removeItem('sp_bold_orden'); document.body.classList.add('es-plus'); pintarEstado(); aviso('¡Pago recibido! SkyNet Play Plus está activo hasta el ' + fecha(CU.pagado_hasta)); return; } } catch (e) {}
+    if (cuantas && saldoAntes !== null) { try { const m = await cargarMonedas(); if (m.saldo >= saldoAntes + cuantas) { localStorage.removeItem('sp_bold_orden'); localStorage.removeItem('sp_bold_plan'); aviso('¡Pago recibido! Ahora tiene ' + m.saldo + ' monedas 🪙'); return; } } catch (e) { console.error(e); } }
+    try { const c = await miCuenta(); if (!cuantas && c.pagado_hasta !== antes) { CU = Object.assign(c, { uid: UID }); localStorage.removeItem('sp_bold_orden'); localStorage.removeItem('sp_bold_plan'); document.body.classList.add('es-plus'); pintarEstado(); aviso('¡Pago recibido! SkyNet Play Plus está activo hasta el ' + fecha(CU.pagado_hasta)); return; } } catch (e) {}
   }
   try { localStorage.removeItem('sp_bold_orden'); } catch (e) {}
   aviso('Su pago está en revisión. Si en unos minutos no lo ve aplicado, escríbanos por WhatsApp.');
@@ -562,14 +573,28 @@ async function panel(pest) {
   const token = u.searchParams.get('token');
   if (token && u.searchParams.has('nueva-clave')) { pantallaNuevaClave(token); return; }
   const lento = setTimeout(() => { if (A().classList.contains('cargando')) A().querySelector('.aspin') && (A().querySelector('.aspin').dataset.t = 'Conectando…'); }, 4000);
+  let s = null;
   try {
-    const s = await N.auth.getSession();
+    s = await Promise.race([N.auth.getSession(), dormir(15000).then(() => { throw new Error('timeout'); })]);
     clearTimeout(lento);
-    if (s && s.data && s.data.user) await entrar(); else pantallaIngreso();
   } catch (e) {
-    clearTimeout(lento);
+    clearTimeout(lento); console.error(e);
     // sin conexión con el servidor de cuentas: si ya había ingresado en este equipo, no se le cierra la puerta
     if (LSraw.get('sp_ses') === '1') { A().className = ''; A().innerHTML = ''; }
     else marco(`<h1>Sin conexión</h1><p class="asub">No pudimos conectar con SkyNet Play. Revise su internet.</p><button class="abtn" onclick="location.reload()">Reintentar</button>`);
+    return;
   }
+  if (!(s && s.data && s.data.user)) { pantallaIngreso(); return; }
+  // 24 dic 2026 (ECC): si la sesión existe pero la cuenta tarda (recién creada), no es «Sin conexión»
+  const abrirSesion = async () => {
+    try { await entrar(); }
+    catch (e) {
+      console.error(e);
+      if (LSraw.get('sp_ses') === '1' && !navigator.onLine) { A().className = ''; A().innerHTML = ''; return; }
+      marco(`<h1>Un momento…</h1><p class="asub">No pudimos abrir su sesión todavía. Toque para intentar de nuevo.</p><button class="abtn" id="aRe">Reintentar</button><div class="anuevo"><button class="alink" id="aOtra">Ingresar con otra cuenta</button></div>`);
+      $('#aRe').onclick = () => { marco('<p class="asub">Abriendo su sesión…</p>'); abrirSesion(); };
+      $('#aOtra').onclick = async () => { try { await N.auth.signOut(); } catch (x) {} try { localStorage.removeItem('sp_ses'); } catch (x) {} pantallaIngreso(); };
+    }
+  };
+  await abrirSesion();
 })();

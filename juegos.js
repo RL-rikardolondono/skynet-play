@@ -1,7 +1,7 @@
 /* SkyNet Play · Juegos propios (sin salir de la app). Triqui y Memoria gratis; los demás con Plus */
 (function(){
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const plus=()=>!window.esPlus||esPlus();
+const plus=()=>!!(window.esPlus&&esPlus());
 const J=[
  {id:'triqui',t:'Triqui',d:'Tres en raya contra la máquina',g:1},
  {id:'trivia',t:'Trivia de cultura y cine',d:'Preguntas con reloj, récords y reto del día',g:1},

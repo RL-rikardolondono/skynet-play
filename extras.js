@@ -24,7 +24,7 @@ function pantallaPerfiles(editar){let o=$('#perfiles');if(!o){o=document.createE
  <p class="pnota">Cada perfil guarda su propia lista, lo que va viendo y sus recomendaciones en este equipo.</p></div>`;
  o.classList.add('on');
  o.querySelectorAll('.pf').forEach(b=>b.onclick=()=>{
-  if(b.dataset.nuevo){if(perfiles().length>=1&&window.spRequierePlus&&!spRequierePlus('Perfiles para la familia'))return;const n=(prompt('Nombre del nuevo perfil')||'').trim().slice(0,16);if(!n)return;const l=perfiles();const id='p'+Date.now().toString(36);l.push({id,n,a:6+(l.length%8)});guardarPerfiles(l);editarPerfil(id,!editar);return;}
+  if(b.dataset.nuevo){if(perfiles().length>=1&&(!window.spRequierePlus||!spRequierePlus('Perfiles para la familia')))return;const n=(prompt('Nombre del nuevo perfil')||'').trim().slice(0,16);if(!n)return;const l=perfiles();const id='p'+Date.now().toString(36);l.push({id,n,a:6+(l.length%8)});guardarPerfiles(l);editarPerfil(id,!editar);return;}
   const id=b.dataset.id;if(!editar){elegirPerfil(id);return;}editarPerfil(id);});
  $('#peditar').onclick=()=>pantallaPerfiles(!editar);const pc=$('#pcuenta');if(pc)pc.onclick=()=>{o.classList.remove('on');spVerCuenta();};}
 window.spPantallaPerfiles=pantallaPerfiles;window.spPintarBotonPerfil=pintarBotonPerfil;window.spRefrescarPerfiles=()=>{const o=$('#perfiles');if(o&&o.classList.contains('on'))pantallaPerfiles(!!o.querySelector('.pf i'));};
@@ -102,7 +102,7 @@ const DESC={get(){return lsg('sp_desc',[])},set(v){lss('sp_desc',v)}};
 const DC='sp-descargas';const dkey=id=>new URL('descarga/'+encodeURIComponent(id),location.href.split('?')[0].replace(/[^/]*$/,'')).href;
 let bajando=null;
 function tarjetaDesc(d){return `<div class="tarjeta peli" data-tipo="desc" data-id="${esc(d.id)}"><div class="img" style="background-image:url('https://wsrv.nl/?w=400&url=archive.org/services/img/${esc(d.id)}')"><span class="tag">⬇ SIN INTERNET</span><button class="dborrar" data-borrar="${esc(d.id)}" aria-label="Borrar descarga">✕</button></div><div class="nom">${esc(d.t)}</div><div class="det">Descargada</div></div>`;}
-async function descargar(){if(window.spRequierePlus&&!spRequierePlus('Descargar para ver sin internet'))return;const t=$('#vtitulo').textContent;const u=ultSrc;const m=u.match(/archive\.org\/download\/([^/]+)\//);if(!m){toast('Solo se pueden descargar películas de dominio público');return;}
+async function descargar(){if((!window.spRequierePlus||!spRequierePlus('Descargar para ver sin internet')))return;const t=$('#vtitulo').textContent;const u=ultSrc;const m=u.match(/archive\.org\/download\/([^/]+)\//);if(!m){toast('Solo se pueden descargar películas de dominio público');return;}
  const id=decodeURIComponent(m[1]);if(DESC.get().some(d=>d.id===id)){toast('Esta película ya está descargada');return;}
  if(bajando){toast('Espere a que termine la descarga en curso');return;}
  if(!('caches' in window)){toast('Este navegador no permite descargas');return;}
@@ -134,7 +134,7 @@ const _pintar=pintar;window.pintar=pintar=function(){_pintar.apply(this,argument
  const q=$('#q').value.trim();
  if(!NINOS&&!q&&seccion==='Inicio'){
   insertar(fila('Descargadas para ver sin internet',DESC.get().map(tarjetaDesc)),'Seguir viendo');
-  if(!window.esPlus||esPlus())insertar(fila('Para usted',paraUsted(),'Según lo que ve '+esc(perfilActual().n)),'Seguir viendo');
+  if(!!(window.esPlus&&esPlus()))insertar(fila('Para usted',paraUsted(),'Según lo que ve '+esc(perfilActual().n)),'Seguir viendo');
    for(const h of porqueVio().reverse())insertar(h,$('#contenido .fila h2')&&[...document.querySelectorAll('#contenido .fila h2')].some(x=>x.textContent.startsWith('Para usted'))?'Para usted':'Seguir viendo');
   insertar(`<section class="fila"><div class="mosbanner" data-mos="1" tabindex="0"><div><small>NUEVO</small><h3>▦ Vea 4 canales a la vez</h3><p>Noticias, deportes o lo que quiera, en una sola pantalla. Toque un recuadro para oír su sonido.</p></div><span class="btn rojo">Abrir mosaico</span></div></section>`,'Top 10');
  }
@@ -147,7 +147,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-mos]'))mosaico(
 /* ================= MOSAICO 4 CANALES ================= */
 let MOS=null;
 function canalesMos(){return CANALES.map((c,i)=>c.u&&!c.tw&&!c.yt&&!c.ytv&&!CAIDOS.es(c)?i:-1).filter(i=>i>=0);}
-function mosaico(primero){if(window.spRequierePlus&&!spRequierePlus('Ver 4 canales a la vez'))return;const L=canalesMos();if(!L.length)return;
+function mosaico(primero){if((!window.spRequierePlus||!spRequierePlus('Ver 4 canales a la vez')))return;const L=canalesMos();if(!L.length)return;
  let sel=lsg('sp_mosaico',[]).map(n=>CANALES.findIndex(c=>c.n===n)).filter(i=>L.includes(i));
  const noti=L.filter(i=>CANALES[i].g==='Noticias');for(const i of [...noti,...L]){if(sel.length>=4)break;if(!sel.includes(i))sel.push(i);}
  if(primero!=null&&L.includes(primero)){sel=sel.filter(i=>i!==primero);sel.unshift(primero);sel=sel.slice(0,4);}
@@ -183,20 +183,20 @@ addEventListener('popstate',()=>{if(MOS)mosCerrar(true);});
 
 /* ================= VENTANA FLOTANTE (Picture in Picture) ================= */
 (function(){const b=document.createElement('button');b.className='rec';b.id='vpip';b.title='Ventana flotante';b.setAttribute('aria-label','Ventana flotante');b.textContent='⧉';$('#vcast').before(b);
- b.onclick=async()=>{if(window.spRequierePlus&&!spRequierePlus('Ventana flotante'))return;const m=$('#vmedio video#med');
+ b.onclick=async()=>{if((!window.spRequierePlus||!spRequierePlus('Ventana flotante')))return;const m=$('#vmedio video#med');
   if(m&&document.pictureInPictureEnabled){try{if(document.pictureInPictureElement)await document.exitPictureInPicture();else{await m.requestPictureInPicture();toast('El video sigue en una ventana flotante, encima de cualquier programa');}}catch(e){minimizar();}return;}
   minimizar();toast('El video sigue en la esquina mientras busca otra cosa');};})();
 
 /* ================= YOUTUBE: subtítulos en español y "Está sonando" ================= */
 let ccPref=(()=>{try{return localStorage.getItem('sp_cc')||'auto'}catch(e){return 'auto'}})();
 (function(){const b=document.createElement('button');b.id='ytcc';b.setAttribute('aria-label','Subtítulos en español');b.title='Subtítulos en español';b.textContent='CC';$('#ytmute').before(b);
- b.onclick=()=>{if(!b.classList.contains('on')&&window.spRequierePlus&&!spRequierePlus('Subtítulos en español'))return;const on=b.classList.contains('on');ccPref=on?'off':'on';try{localStorage.setItem('sp_cc',ccPref)}catch(e){}ccAplicar(true);toast(ccPref==='on'?'Subtítulos en español activados':'Subtítulos desactivados');despertar();};
+ b.onclick=()=>{if(!b.classList.contains('on')&&(!window.spRequierePlus||!spRequierePlus('Subtítulos en español')))return;const on=b.classList.contains('on');ccPref=on?'off':'on';try{localStorage.setItem('sp_cc',ccPref)}catch(e){}ccAplicar(true);toast(ccPref==='on'?'Subtítulos en español activados':'Subtítulos desactivados');despertar();};
  const s=document.createElement('div');s.id='sonando';$('#visor').appendChild(s);})();
 let ccVid='',sonVid='';const ccTry={};
 function ingles(t){t=' '+String(t||'').toLowerCase()+' ';if(/[ñáéíóú¿¡]/.test(t))return false;const en=(t.match(/ (the|and|of|you|your|has|have|how|what|with|for|this|is|are|in|to|my|we|live|official|episode|full)(?= )/g)||[]).length,es=(t.match(/ (de|la|el|los|las|y|en|con|para|que|una|un|del|por|capítulo)(?= )/g)||[]).length;return en>es;}
 function ccAplicar(forzar){if(!ytP||!ytP.getVideoData)return;const vd=ytP.getVideoData()||{};const vid=vd.video_id||'';if(!vid)return;if(!forzar&&ccVid===vid)return;ccVid=vid;
  const en=ingles(vd.title),b=$('#ytcc');
- const quiere=(!window.esPlus||esPlus())&&(ccPref==='on'||(ccPref==='auto'&&!!epAct&&en));
+ const quiere=(!!(window.esPlus&&esPlus()))&&(ccPref==='on'||(ccPref==='auto'&&!!epAct&&en));
  try{if(quiere){ytP.loadModule('captions');ytP.setOption('captions','track',en?{languageCode:'en',translationLanguage:{languageCode:'es',languageName:'Español'}}:{languageCode:'es'});b.classList.add('on');}
   else{if(forzar||b.classList.contains('on')){ytP.setOption('captions','track',{});try{ytP.unloadModule('captions')}catch(e){}}b.classList.remove('on');}}catch(e){}}
 setInterval(()=>{const V=$('#visor');if(!V.classList.contains('abierto')||!V.classList.contains('yt')||!ytP||!ytP.getPlayerState)return;let st=-1;try{st=ytP.getPlayerState()}catch(e){return}if(st!==1)return;
@@ -314,7 +314,7 @@ if(TV){document.body.classList.add('tv');
  function aSegundoPlano(){
   try{
    const v=document.getElementById('med');if(!v||v.tagName!=='VIDEO'||!(v.currentTime>0)||v.dataset.pausaUsuario==='1'||!document.getElementById('visor').classList.contains('abierto'))return;
-   if(typeof actual==='undefined'||actual<0)return;if(window.esPlus&&!esPlus())return;const c=CANALES[actual];if(!c||!c.u)return;
+   if(typeof actual==='undefined'||actual<0)return;if(!(window.esPlus&&esPlus()))return;const c=CANALES[actual];if(!c||!c.u)return;
    au=document.createElement('audio');au.id='bgaud';au.setAttribute('playsinline','');au.style.display='none';document.body.appendChild(au);
    if(/\.m3u8/i.test(c.u)&&window.Hls&&Hls.isSupported()){ah=new Hls({maxBufferLength:20});ah.loadSource(c.u);ah.attachMedia(au);}else au.src=c.u;
    au.volume=v.muted?1:v.volume;
@@ -355,7 +355,7 @@ window.spSonando=function(){
 /* ================= PLAN GRATIS vs PLUS: 2 horas al día, aviso SkyNet Genesis, temporizador ================= */
 (function(){
  const LIM=7200,K='sp_uso';
- const libre=()=>!window.esPlus||esPlus();
+ const libre=()=>!!(window.esPlus&&esPlus());
  const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
  const leer=()=>{try{const o=JSON.parse(Storage.prototype.getItem.call(localStorage,K)||'{}');return o.d===hoy()?o.s||0:0;}catch(e){return 0;}};
  const guardar=s=>{try{Storage.prototype.setItem.call(localStorage,K,JSON.stringify({d:hoy(),s}));}catch(e){}};
@@ -398,7 +398,7 @@ window.spSonando=function(){
  let tDorm=null,fin=0;const b=document.createElement('button');b.className='rec';b.id='vdormir';b.title='Temporizador para dormir';b.setAttribute('aria-label','Temporizador para dormir');b.textContent='⏾';
  const vc=document.getElementById('vcast');if(vc)vc.before(b);
  b.onclick=()=>{
-  if(window.spRequierePlus&&!spRequierePlus('Temporizador para dormir'))return;
+  if((!window.spRequierePlus||!spRequierePlus('Temporizador para dormir')))return;
   if(tDorm){clearTimeout(tDorm);tDorm=null;b.classList.remove('on');toast('Temporizador apagado');return;}
   const m=prompt('Temporizador para dormir: ¿en cuántos minutos apago? (15, 30, 60 o 90)','30');const n=parseInt(m,10);
   if(!n||n<1||n>480){if(m!==null)toast('Escriba los minutos, por ejemplo 30');return;}
@@ -465,7 +465,7 @@ window.spSonando=function(){
    const s=document.getElementById('filaPartidos');if(s)llenar(s,ir);}catch(x){}
  };
  document.addEventListener('click',ev=>{const b=ev.target.closest('[data-alerta]');if(!b)return;ev.stopPropagation();ev.preventDefault();
-  if(window.spRequierePlus&&!spRequierePlus('Alertas de partidos en vivo'))return;
+  if((!window.spRequierePlus||!spRequierePlus('Alertas de partidos en vivo')))return;
   const A=al(),id=b.dataset.alerta;if(A[id]){delete A[id];b.classList.remove('on');toast('Alerta quitada');}
   else{const p=(CACHE||[]).find(x=>x.id===id);A[id]={l:b.dataset.l,n:p?p.h.n+' vs '+p.a.n:'Partido',f:p&&p.f,est:'pre',m:''};b.classList.add('on');toast('Le avisaremos cuando empiece y en cada gol');
    if('Notification' in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});}
@@ -485,7 +485,7 @@ window.spSonando=function(){
   R.set('sp_alertas',A);
   if(CACHE&&(seccion==='Inicio'||seccion==='Deportes')){CACHE=null;const s=document.getElementById('filaPartidos');if(s)llenar(s,seccion==='Inicio');}
  }
- setInterval(()=>{if(!window.esPlus||esPlus())revisar();},60000);setTimeout(revisar,8000);
+ setInterval(()=>{if(!!(window.esPlus&&esPlus()))revisar();},60000);setTimeout(revisar,8000);
  const st=document.createElement('style');st.textContent=`.partido{flex:none;width:250px;background:#14161d;border:1px solid #262a35;border-radius:10px;padding:10px 12px;cursor:pointer;scroll-snap-align:start}.partido.vivo{border-color:rgba(255,77,94,.7)}.partido.cargando{color:#9aa0ab;display:flex;align-items:center;justify-content:center;height:120px}.pcab{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.pcab small{color:#9aa0ab;font-size:11px;text-transform:uppercase;letter-spacing:.05em}.pcamp{background:none;border:1px solid #3a3f4c;border-radius:999px;padding:2px 8px;cursor:pointer;filter:grayscale(1);opacity:.7}.pcamp.on{filter:none;opacity:1;border-color:#4A9BE8;background:rgba(255,77,94,.15)}.peq{display:flex;align-items:center;gap:8px;padding:3px 0}.peq b{flex:1;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.peq em{font-style:normal;font-weight:800;font-size:17px}.plg{width:22px;height:22px;flex:none;background:center/contain no-repeat}.pest{margin-top:6px;font-size:12px;color:#c9ccd3}.pest i{font-style:normal;color:#4A9BE8;font-weight:800}`;document.head.appendChild(st);
 })();
 document.addEventListener('click',e=>{const p=e.target.closest('.partido[data-ir]');if(p&&!e.target.closest('[data-alerta]'))ir('Deportes');});

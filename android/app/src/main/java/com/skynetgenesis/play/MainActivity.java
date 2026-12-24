@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
         Uri u = r.getUrl();
         String h = u.getHost() == null ? "" : u.getHost();
         // Todo lo de SkyNet Play y los reproductores se queda dentro de la app
-        if (h.endsWith(HOST) || h.endsWith("skynetgenesis.com") || !r.isForMainFrame()) return false;
+        if (h.equals(HOST) || h.endsWith("." + HOST) || h.equals("skynetgenesis.com") || h.endsWith(".skynetgenesis.com") || !r.isForMainFrame()) return false;
         return true; // ningún enlace saca al usuario de la app
       }
     });

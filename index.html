@@ -696,7 +696,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 let instEv=null;const UA=navigator.userAgent,ENAPP=/SkyNetPlayApp/.test(UA),WIN=/Windows/.test(UA)&&!ENAPP,AND=/Android/.test(UA)&&!ENAPP;if(WIN||AND){const b=$('#instalar');b.textContent=WIN?'⬇ App para Windows':'⬇ Descargar app';b.style.display='';}$('#instalar').onclick=async()=>{if(WIN){location.href='https://github.com/RL-rikardolondono/skynet-play/releases/latest/download/SkyNetPlay-Windows.exe';return;}if(AND){location.href='/app/';return;}if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;$('#instalar').style.display='none';};addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(WIN||AND)return;instEv=e;const b=$('#instalar');if(b)b.style.display='';});
 /* modo niños */
 function ninosAplicar(){document.body.classList.toggle('ninos',NINOS);try{localStorage.setItem('sp_ninos',NINOS?'1':'0')}catch(e){}if(NINOS){heroParar&&heroParar();}pintar();if(!NINOS){heroArrancar&&heroArrancar();}}
-$('#bninos').onclick=()=>{if(!NINOS){if(window.spRequierePlus&&!spRequierePlus('Modo Niños con clave'))return;const k=prompt('Modo Niños: escriba una clave de 4 números para poder salir después');if(!k||!/^\d{4}$/.test(k)){if(k!==null)toast('La clave debe tener 4 números');return;}try{localStorage.setItem('sp_nclave',k)}catch(e){}NINOS=true;cerrar(true);ninosAplicar();toast('Modo Niños activado');}
+$('#bninos').onclick=()=>{if(!NINOS){if((!window.spRequierePlus||!spRequierePlus('Modo Niños con clave')))return;const k=prompt('Modo Niños: escriba una clave de 4 números para poder salir después');if(!k||!/^\d{4}$/.test(k)){if(k!==null)toast('La clave debe tener 4 números');return;}try{localStorage.setItem('sp_nclave',k)}catch(e){}NINOS=true;cerrar(true);ninosAplicar();toast('Modo Niños activado');}
  else{const k=prompt('Escriba la clave para salir del Modo Niños');let ok=false;try{ok=k===localStorage.getItem('sp_nclave')}catch(e){}if(ok){NINOS=false;ninosAplicar();toast('Modo Niños desactivado');}else if(k!==null)toast('Clave incorrecta');}};
 /* enviar a la TV */
 let castCtx=null;
@@ -723,7 +723,7 @@ addEventListener('popstate',ev=>{const V=$('#visor');if(V.classList.contains('ab
 
 /* reproductor */
 let identT0=0,quietoT=null;
-function identMostrar(nombre,logo){const id=$('#ident');id.classList.remove('fuera','error');$('#ident .err').firstChild.textContent='Este canal no responde en este momento.';$('#inom').textContent=nombre;const l=$('#ilogo');l.style.backgroundImage=logo?`url('${logo}')`:'none';l.textContent=logo?'':nombre;identT0=Date.now();}
+function identMostrar(nombre,logo){if(logo&&!/^(https?:\/\/|img\/|\/)[^'"()\\\s]*$/.test(logo))logo='';const id=$('#ident');id.classList.remove('fuera','error');$('#ident .err').firstChild.textContent='Este canal no responde en este momento.';$('#inom').textContent=nombre;const l=$('#ilogo');l.style.backgroundImage=logo?`url('${logo}')`:'none';l.textContent=logo?'':nombre;identT0=Date.now();}
 function identOcultar(){ZAPERR=0;const espera=Math.max(0,1400-(Date.now()-identT0));setTimeout(()=>$('#ident').classList.add('fuera'),espera);}
 function identError(){if(actual>=0){const c=CANALES[actual];CAIDOS.add(c.n+'|'+(c.p||''));ZAPERR++;if(ZAPERR>2){ZAPERR=0;$('#inom').textContent=c.n+' no carga en este momento. Revise su conexión o elija otro canal.';$('#ident').classList.remove('fuera');return;}$('#inom').textContent=c.n+' no está transmitiendo ahora. Pasamos al siguiente…';$('#ident').classList.remove('fuera');const a=actual;setTimeout(()=>{if(actual===a)zap(1);},1800);return;}
  $('#ident').classList.remove('fuera');$('#ident').classList.add('error');}
@@ -798,14 +798,14 @@ async function cargarPelis(){
  pelisCargando=false;pintar();
 }
 (async()=>{menu();document.body.classList.toggle('ninos',NINOS);
- try{CANALES=await (await fetch('canales.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}
+ try{const r=await fetch('canales.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error(r.status);CANALES=await r.json();}catch(e){console.error('canales',e);setTimeout(()=>{if(!CANALES.length)toast('No se pudo cargar el catálogo. Revise su internet y vuelva a abrir la app.')},1500);}
  try{DOMINIO=await (await fetch('dominio.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}
  try{SERIES=await (await fetch('series.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}try{window.POP=((await (await fetch('populares.json?v='+Date.now(),{cache:'no-store'})).json()).v)||{};}catch(e){}
  pintar();setTimeout(heroArrancar,document.getElementById('intro')?2400:0);cargarRadios();cargarPelis();})();
 </script>
-<script src="podcasts.js?v=3"></script><script src="biblioteca.js?v=3"></script><script src="juegos.js?v=13"></script><script src="dramas.js?v=8"></script><script src="originales.js?v=6"></script><script src="extras.js?v=35"></script><script src="juntos.js?v=4" defer></script><script src="plan10.js?v=5"></script><script src="comics.js?v=6"></script><script src="vod.js?v=5"></script>
-<script type="module" src="cuenta.js?v=24"></script>
-<script>/* si no carga el sistema de cuentas, no dejar la pantalla en espera para siempre */setTimeout(()=>{const a=document.getElementById('acceso');if(a&&a.classList.contains('cargando')){let s=null;try{s=localStorage.getItem('sp_ses')}catch(e){}if(s==='1'){a.className='';a.innerHTML='';}else{a.className='on';a.innerHTML='<div class="acaja"><h1>Sin conexión</h1><p class="asub">No pudimos conectar con SkyNet Play. Revise su internet.</p><button class="abtn" onclick="location.reload()">Reintentar</button></div>';}}},20000);</script>
+<script src="podcasts.js?v=4"></script><script src="biblioteca.js?v=4"></script><script src="juegos.js?v=14"></script><script src="dramas.js?v=9"></script><script src="originales.js?v=7"></script><script src="extras.js?v=36"></script><script src="juntos.js?v=5" defer></script><script src="plan10.js?v=6"></script><script src="comics.js?v=7"></script><script src="vod.js?v=5"></script>
+<script type="module" src="cuenta.js?v=25"></script>
+<script>/* si no carga el sistema de cuentas, no dejar la pantalla en espera para siempre */(function(){/* 24 dic 2026 (ECC): con internet lento se espera más antes de decir «Sin conexión» */const fin=()=>{const a=document.getElementById('acceso');if(a&&a.classList.contains('cargando')){let s=null;try{s=localStorage.getItem('sp_ses')}catch(e){}if(s==='1'){a.className='';a.innerHTML='';}else{a.className='on';a.innerHTML='<div class="acaja"><h1>Sin conexión</h1><p class="asub">No pudimos conectar con SkyNet Play. Revise su internet.</p><button class="abtn" onclick="location.reload()">Reintentar</button></div>';}}};setTimeout(()=>{const a=document.getElementById('acceso');if(a&&a.classList.contains('cargando')&&navigator.onLine){const sp=a.querySelector('.aspin');if(sp)sp.dataset.t='Conectando…';setTimeout(fin,25000);}else fin();},20000);})();</script>
 <script>document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.getElementById('plusModal');if(m)m.classList.remove('on')}});</script>
 </body>
 </html>

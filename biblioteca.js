@@ -1,7 +1,7 @@
 /* SkyNet Play · Audiolibros (LibriVox en español, dominio público) y Biblia en audio (Reina-Valera 1909) */
 (function(){
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const plus=()=>!window.esPlus||esPlus();
+const plus=()=>!!(window.esPlus&&esPlus());
 const hashN=t=>{let h=0;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h);};
 const S='https://archive.org/advancedsearch.php?q=';
 const LIBROS=[],BIBLIA=[];let listo=false;

@@ -4,7 +4,7 @@ let D=[],CATS=[],vista=null,pag=60;
 const ORDEN=['Romance','Millonarios y CEO','Venganza y traición','Bebés y familia','Fantasía','Acción y mafia','Hechas con IA'];
 const EMO={'Romance':'💘','Millonarios y CEO':'💼','Venganza y traición':'🔥','Bebés y familia':'👶','Fantasía':'🐉','Acción y mafia':'⚔️','Hechas con IA':'🤖'};
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const plus=()=>!window.esPlus||esPlus();
+const plus=()=>!!(window.esPlus&&esPlus());
 let LIB=new Set();
 function preparar(){CATS=ORDEN.filter(c=>D.some(d=>d.c===c));LIB=new Set();CATS.forEach(c=>{const L=D.map((d,i)=>d.c===c?i:-1).filter(i=>i>=0);L.slice(0,Math.max(1,Math.ceil(L.length*0.1))).forEach(i=>LIB.add(i));});}
 const libre=i=>plus()||LIB.has(i);

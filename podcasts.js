@@ -74,7 +74,7 @@ function tocar(ep,cov){
  AU.play().catch(()=>{});
 }
 async function abrir(id,obj){
- const p=obj||PODS.find(x=>x.id===id);if(!p)return;if(!obj&&!p.bloq){p.bloq=(k,n)=>!(!window.esPlus||esPlus())&&k>=Math.max(1,Math.ceil(n*0.1));p.plusTxt='Todos los episodios';}
+ const p=obj||PODS.find(x=>x.id===id);if(!p)return;if(!obj&&!p.bloq){p.bloq=(k,n)=>!(!!(window.esPlus&&esPlus()))&&k>=Math.max(1,Math.ceil(n*0.1));p.plusTxt='Todos los episodios';}
  F.classList.add('ab');document.body.style.overflow='hidden';
  history.pushState&&history.pushState({pod:1},'');
  if(p.sp){F.innerHTML=`<button class="pcer" aria-label="Cerrar">✕</button><div class="pcab"><div><h3>${esc(p.t)}</h3><p class="pdes">${esc(p.d)} · ${esc(p.a)}</p></div></div><iframe src="https://open.spotify.com/embed/show/${p.sp}?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;F.querySelector('.pcer').onclick=cerrar;return;}
