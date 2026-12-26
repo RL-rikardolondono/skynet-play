@@ -460,6 +460,8 @@ body:has(#visor.abierto:not(.mini)) #plusBanda{display:none}
 </div>
 
 <script>
+/* Estreno diario: temporada con «desde» muestra «libres» capítulos y suma uno cada día */
+function estrenos(L,ahora=Date.now()){L.forEach(s=>s.temps.forEach(t=>{if(!t.desde)return;const n=Math.max(0,Math.floor((ahora-Date.parse(t.desde))/864e5)+1);t.ids=t.ids.slice(0,(t.libres||0)+n);t.c=t.ids.length;}));return L;}
 const GRUPOS=['Países','Noticias','Películas','Series','Niños','Documentales','Retro 70-80-90','Música','Cocina','Juegos y eSports','Cultura','Fe','Internacional','Deportes','Deportes extremos','Motor y taller','Cámaras en vivo','Veterinaria y zootecnia'];
 const ESNAV=(()=>{const d=new Date(),m=d.getMonth(),n=d.getDate();return (m===10&&n>=15)||m===11||(m===0&&n<=10)})();const SECCIONES=['Inicio',...(ESNAV?['Navidad']:[]),'Películas y series','Hecho en Colombia','Podcasts','Juegos','Microdramas','Audiolibros','Cómics','Series y novelas',...GRUPOS,'Radio','Conciertos','Cine clásico','Dominio público','Mi lista'];
 const SGEN=['Producciones SkyNet Genesis','Conciertos','Novelas colombianas','Novelas latinas','Series de EE. UU. y Europa','Series turcas','Realities y programas','Infantiles','Anime','Documentales'];
@@ -800,7 +802,7 @@ async function cargarPelis(){
 (async()=>{menu();document.body.classList.toggle('ninos',NINOS);
  try{const r=await fetch('canales.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error(r.status);CANALES=await r.json();}catch(e){console.error('canales',e);setTimeout(()=>{if(!CANALES.length)toast('No se pudo cargar el catálogo. Revise su internet y vuelva a abrir la app.')},1500);}
  try{DOMINIO=await (await fetch('dominio.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}
- try{SERIES=await (await fetch('series.json?v='+Date.now(),{cache:'no-store'})).json();}catch(e){}try{window.POP=((await (await fetch('populares.json?v='+Date.now(),{cache:'no-store'})).json()).v)||{};}catch(e){}
+ try{SERIES=estrenos(await (await fetch('series.json?v='+Date.now(),{cache:'no-store'})).json());}catch(e){}try{window.POP=((await (await fetch('populares.json?v='+Date.now(),{cache:'no-store'})).json()).v)||{};}catch(e){}
  pintar();setTimeout(heroArrancar,document.getElementById('intro')?2400:0);cargarRadios();cargarPelis();})();
 </script>
 <script src="podcasts.js?v=4"></script><script src="biblioteca.js?v=4"></script><script src="juegos.js?v=14"></script><script src="dramas.js?v=9"></script><script src="originales.js?v=7"></script><script src="extras.js?v=36"></script><script src="juntos.js?v=5" defer></script><script src="plan10.js?v=6"></script><script src="comics.js?v=7"></script><script src="vod.js?v=5"></script>
